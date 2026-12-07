@@ -49,7 +49,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="CS CLIENT"
+                    android:text="DEVIL CLIENT"
                     android:textColor="#FFFFFF"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -104,8 +104,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="4dp"
-                android:text="CS Client — our premier Mobile Optimized Minecraft Client featuring built-in FPS boosts, advanced rendering optimizations, custom HUD overlays, and maximum gameplay features.\n\nWe are currently at 80% completion! Want early access and release day launch?\n\nHelp us reach 1,000 Subscribers on the official Craft Studio YouTube channel and we will launch CS Client immediately!"
-                android:textColor="#EDEDF2"
+                android:text="Devil Client — our mobile-optimized Minecraft Java client featuring built-in FPS boosts, advanced rendering optimizations, custom HUD overlays, and smoother gameplay.\n\nSubscribe to TheDevilOP on YouTube (@thedevilops) for updates, showcases, and upcoming releases!"
+                android:textColor="#F2E9EC"
                 android:textSize="13.5sp" />
         </ScrollView>
 
@@ -113,11 +113,11 @@
             android:id="@+id/btn_cs_promo_youtube"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:background="@drawable/bg_youtube_cta"
+            android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="► SUBSCRIBE ON YOUTUBE (1K GOAL) — PLUS V1.0"
+            android:text="► SUBSCRIBE TO @THEDEVILOPS ON YOUTUBE"
             android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold"

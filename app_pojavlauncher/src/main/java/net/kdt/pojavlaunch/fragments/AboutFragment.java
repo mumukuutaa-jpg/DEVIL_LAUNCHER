@@ -7,30 +7,31 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.widget.Toast;
-import net.kdt.pojavlaunch.BuildConfig;
+import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
+import net.kdt.pojavlaunch.ui.CsConfirmDialog;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * About page — premium animated page with the launcher story, credits to
- * PojavLauncher and Amethyst, community links and the GPL v3 legal notice.
+ * About page for DEVIL LAUNCHER PRO — showcases creator TheDevilOP
+ * (Lead Developer / Founder), official community channels, open-source
+ * engine lineage (PojavLauncher &amp; Amethyst), and the GPL v3 legal notice.
  */
 public class AboutFragment extends Fragment {
 
     public static final String TAG = "AboutFragment";
 
-    // One source of truth (Phase 8): the home brand cluster uses the same links.
-    private static final String URL_DISCORD = net.kdt.pojavlaunch.CsLinks.DISCORD;
-    private static final String URL_WEBSITE = net.kdt.pojavlaunch.CsLinks.WEBSITE;
-    private static final String URL_GITHUB = net.kdt.pojavlaunch.CsLinks.GITHUB;
+    private static final String URL_DISCORD = CsLinks.DISCORD;
+    private static final String URL_YOUTUBE = CsLinks.YOUTUBE;
+    private static final String URL_GITHUB = CsLinks.GITHUB;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
@@ -44,7 +45,6 @@ public class AboutFragment extends Fragment {
         TextView versionChip = view.findViewById(R.id.about_version_chip);
         if (versionChip != null) {
             versionChip.setText("v1.0.0");
-            // Temporary debug/testing feature: tap version chip 20 times to unlock & view FCM token
             versionChip.setOnClickListener(new View.OnClickListener() {
                 private int clicks = 0;
                 @Override
@@ -59,7 +59,7 @@ public class AboutFragment extends Fragment {
             });
         }
 
-        // Back
+        // Back button
         View back = view.findViewById(R.id.about_back_button);
         if (back != null) {
             UiMotion.pressFeedback(back);
@@ -70,51 +70,80 @@ public class AboutFragment extends Fragment {
                     @Override public void handleOnBackPressed() { navigateBack(); }
                 });
 
-        // Links
+        // Official Channels
         wireLink(view, R.id.about_link_discord, URL_DISCORD);
-        wireLink(view, R.id.about_link_website, URL_WEBSITE);
+        wireLink(view, R.id.about_link_youtube, URL_YOUTUBE);
         wireLink(view, R.id.about_link_github, URL_GITHUB);
 
-        // ── Entrance choreography (best & fast; no-op when animations Off) ──
+        // Founder card quick social buttons
+        wireLink(view, R.id.about_founder_youtube, URL_YOUTUBE);
+        wireLink(view, R.id.about_founder_discord, URL_DISCORD);
+
+        // Official Website — currently In Progress
+        View websiteRow = view.findViewById(R.id.about_link_website);
+        if (websiteRow != null) {
+            UiMotion.pressFeedback(websiteRow);
+            websiteRow.setOnClickListener(v -> showWebsiteInProgressDialog());
+        }
+
+        // ── Entrance choreography (no-op when animations are turned off) ──
         if (MotionSpeed.isEnabled()) {
             view.post(() -> {
                 if (!isAdded() || isRemoving()) return;
-                // Welcome animation
                 View heroCard = view.findViewById(R.id.about_hero_card);
                 if (heroCard != null) {
                     heroCard.setAlpha(0f);
-                    heroCard.setScaleX(0.9f);
-                    heroCard.setScaleY(0.9f);
+                    heroCard.setScaleX(0.92f);
+                    heroCard.setScaleY(0.92f);
                     heroCard.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                            .setDuration((long)(400 * MotionSpeed.factor()))
-                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f))
+                            .setDuration((long) (380 * MotionSpeed.factor()))
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.15f))
                             .start();
                 }
-                // Hero logo pops in with a jelly overshoot
                 View logo = view.findViewById(R.id.about_cs_logo);
                 if (logo != null) UiMotion.popIn(logo);
 
-                // Staggered cascade: hero → credits → links → legal
-                cascade(view.findViewById(R.id.about_credits_heading), 100);
-                cascade(view.findViewById(R.id.about_pojav_card), 170);
-                cascade(view.findViewById(R.id.about_amethyst_card), 240);
-                cascade(view.findViewById(R.id.about_links_heading), 310);
-                cascade(view.findViewById(R.id.about_link_discord), 370);
-                cascade(view.findViewById(R.id.about_link_website), 420);
-                cascade(view.findViewById(R.id.about_link_github), 470);
-                cascade(view.findViewById(R.id.about_legal_heading), 530);
-                cascade(view.findViewById(R.id.about_legal_card), 590);
+                cascade(view.findViewById(R.id.about_credits_heading), 80);
+                cascade(view.findViewById(R.id.about_founder_card), 130);
+                cascade(view.findViewById(R.id.about_pojav_card), 200);
+                cascade(view.findViewById(R.id.about_amethyst_card), 260);
+                cascade(view.findViewById(R.id.about_links_heading), 220);
+                cascade(view.findViewById(R.id.about_link_discord), 270);
+                cascade(view.findViewById(R.id.about_link_youtube), 315);
+                cascade(view.findViewById(R.id.about_link_website), 360);
+                cascade(view.findViewById(R.id.about_link_github), 405);
+                cascade(view.findViewById(R.id.about_legal_heading), 450);
+                cascade(view.findViewById(R.id.about_legal_card), 500);
 
-                // Legal notice — TYPEWRITER reveal (user req: text appears as
-                // if being written), starts right after the legal card lands.
                 mHandler.postDelayed(() -> typewriter(
                         view.findViewById(R.id.about_legal_text),
-                        getString(R.string.cs_about_legal_text)), 950);
+                        getString(R.string.cs_about_legal_text)), 820);
             });
         } else {
-            // Animations off → show the legal text instantly.
             TextView legal = view.findViewById(R.id.about_legal_text);
             if (legal != null) legal.setText(getString(R.string.cs_about_legal_text));
+        }
+    }
+
+    private void showWebsiteInProgressDialog() {
+        if (!isAdded()) return;
+        new CsConfirmDialog(requireContext())
+                .kicker("DEVIL LAUNCHER PRO")
+                .title(getString(R.string.cs_about_website_wip_title))
+                .message(getString(R.string.cs_about_website_wip_message))
+                .detail("STATUS  ·  IN PROGRESS")
+                .icon(R.drawable.ic_website_orbit)
+                .cancelLabel("Close")
+                .primary("Join Discord", () -> openExternalUrl(URL_DISCORD))
+                .show();
+    }
+
+    private void openExternalUrl(@NonNull String url) {
+        if (!isAdded()) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Throwable t) {
+            Tools.showError(requireContext(), t);
         }
     }
 
@@ -130,7 +159,7 @@ public class AboutFragment extends Fragment {
         final String[] words = fullText.split(" ");
         tv.setText("");
         tv.setVisibility(View.VISIBLE);
-        final long stepMs = Math.max(8L, MotionSpeed.scale(18L)); // per word
+        final long stepMs = Math.max(8L, MotionSpeed.scale(16L));
         final StringBuilder sb = new StringBuilder();
         for (int i = 0; i < words.length; i++) {
             final int idx = i;
@@ -146,10 +175,10 @@ public class AboutFragment extends Fragment {
     private void cascade(@Nullable View v, long delayMs) {
         if (v == null) return;
         v.setAlpha(0f);
-        v.setTranslationY(18f * getResources().getDisplayMetrics().density);
+        v.setTranslationY(16f * getResources().getDisplayMetrics().density);
         v.animate().alpha(1f).translationY(0f)
                 .setStartDelay(MotionSpeed.scale(delayMs))
-                .setDuration(MotionSpeed.scale(300L))
+                .setDuration(MotionSpeed.scale(280L))
                 .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
                 .start();
     }
@@ -158,13 +187,7 @@ public class AboutFragment extends Fragment {
         View row = root.findViewById(id);
         if (row == null) return;
         UiMotion.pressFeedback(row);
-        row.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Throwable t) {
-                Tools.showError(requireContext(), t);
-            }
-        });
+        row.setOnClickListener(v -> openExternalUrl(url));
     }
 
     private void navigateBack() {

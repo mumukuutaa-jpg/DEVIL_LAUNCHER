@@ -1,0 +1,1150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ═══════════════════════════════════════════════════════════════════
+     DEVIL LAUNCHER PRO — FRIENDS & MULTIPLAYER HUB
+     Two-column Crimson & Obsidian layout:
+       LEFT:  player card (live MC head avatar, username, Devil Friend
+              Code with copy/share, stats, + Add Friend, Server Hub)
+       RIGHT: segmented tabs —
+              1. Friends roster (search, avatar heads, join/invite/fav)
+              2. Multiplayer & Servers (live ping, quick join, e4mc share)
+              3. Voice & Community (mic status, Simple Voice Chat, Discord)
+     ═══════════════════════════════════════════════════════════════════ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/au9_page"
+    android:orientation="vertical">
+
+    <!-- Top status & tab bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/au9_statusbar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <TextView
+            android:id="@+id/fr_back_button"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/au9_btn_ghost"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:paddingHorizontal="12dp"
+            android:text="←  BACK"
+            android:textColor="#F5ECEE"
+            android:textSize="10sp"
+            tools:ignore="HardcodedText" />
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_devil_live_dot" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.14"
+            android:maxLines="1"
+            android:text="FRIENDS  ·  MULTIPLAYER"
+            android:textColor="#C9B2B8"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
+
+        <!-- Segmented tabs -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/fr_tab_btn_friends"
+                android:layout_width="wrap_content"
+                android:layout_height="29dp"
+                android:background="@drawable/bg_devil_tab"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:letterSpacing="0.06"
+                android:paddingHorizontal="11dp"
+                android:text="FRIENDS"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:id="@+id/fr_tab_btn_multiplayer"
+                android:layout_width="wrap_content"
+                android:layout_height="29dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_devil_tab"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:letterSpacing="0.06"
+                android:paddingHorizontal="11dp"
+                android:text="MULTIPLAYER"
+                android:textColor="#D9C3C9"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:id="@+id/fr_tab_btn_voice"
+                android:layout_width="wrap_content"
+                android:layout_height="29dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_devil_tab"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:letterSpacing="0.06"
+                android:paddingHorizontal="11dp"
+                android:text="VOICE"
+                android:textColor="#D9C3C9"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Main two-column split -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <!-- ── LEFT: Player Identity Card ── -->
+        <ScrollView
+            android:layout_width="232dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/ab_hero"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/fr_profile_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:background="@drawable/bg_devil_avatar_ring_lg"
+                        android:padding="3.5dp">
+
+                        <net.kdt.pojavlaunch.ui.AvatarView
+                            android:id="@+id/fr_self_avatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_profile_player" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/fr_self_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="Player"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/fr_self_account_badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_devil_pro_badge"
+                                android:fontFamily="monospace"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.08"
+                                android:paddingHorizontal="5dp"
+                                android:paddingVertical="1.5dp"
+                                android:text="LOCAL"
+                                android:textColor="#FFFFFF"
+                                android:textSize="7sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText,SmallSp" />
+
+                            <TextView
+                                android:id="@+id/fr_self_profile_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:ellipsize="end"
+                                android:fontFamily="monospace"
+                                android:maxLines="1"
+                                android:text="default"
+                                android:textColor="#A88F96"
+                                android:textSize="7.5sp"
+                                tools:ignore="HardcodedText,SmallSp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Devil Friend Code box -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/ab_tile"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="9dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.14"
+                        android:text="YOUR FRIEND CODE"
+                        android:textColor="#FF6B76"
+                        android:textSize="7.5sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText,SmallSp" />
+
+                    <TextView
+                        android:id="@+id/fr_self_code"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:text="Player#0000"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/fr_btn_copy_code"
+                            android:layout_width="0dp"
+                            android:layout_height="26dp"
+                            android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_devil_chip_subtle"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:text="COPY"
+                            android:textColor="#F5E5E8"
+                            android:textSize="8.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:id="@+id/fr_btn_share_code"
+                            android:layout_width="0dp"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_devil_chip_subtle"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:text="SHARE"
+                            android:textColor="#FF8A93"
+                            android:textSize="8.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mini roster stats -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/ab_tile"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="7dp">
+
+                        <TextView
+                            android:id="@+id/fr_stat_total"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.1"
+                            android:text="FRIENDS"
+                            android:textColor="#A88F96"
+                            android:textSize="7sp"
+                            tools:ignore="HardcodedText,SmallSp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/ab_tile"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="7dp">
+
+                        <TextView
+                            android:id="@+id/fr_stat_favs"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0"
+                            android:textColor="#FF6B76"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.1"
+                            android:text="FAVORITES"
+                            android:textColor="#A88F96"
+                            android:textSize="7sp"
+                            tools:ignore="HardcodedText,SmallSp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Primary CTA: Add Friend -->
+                <TextView
+                    android:id="@+id/fr_btn_add_friend"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="11dp"
+                    android:background="@drawable/bg_devil_button_primary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:text="+  ADD FRIEND"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
+                <!-- Secondary CTA: Server Hub -->
+                <TextView
+                    android:id="@+id/fr_btn_open_hub_side"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_devil_chip_subtle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:letterSpacing="0.06"
+                    android:text="SERVER HUB  ↗"
+                    android:textColor="#F0DCE0"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="monospace"
+                    android:text="Saved locally on this device"
+                    android:textColor="#7D626A"
+                    android:textSize="7.5sp"
+                    tools:ignore="HardcodedText,SmallSp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ── RIGHT: Tab Content Host ── -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1">
+
+            <!-- TAB 1: FRIENDS ROSTER -->
+            <LinearLayout
+                android:id="@+id/fr_pane_friends"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <!-- Search & filter row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/fr_search_input"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_devil_input"
+                        android:hint="Search friends, tag, or server IP…"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#856A72"
+                        android:textSize="11.5sp"
+                        tools:ignore="Autofill,HardcodedText" />
+
+                    <TextView
+                        android:id="@+id/fr_btn_filter_fav"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_devil_tab"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="11dp"
+                        android:text="★ FAVS"
+                        android:textColor="#E5D2D7"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+                </LinearLayout>
+
+                <!-- Info pill about local roster / cloud presence -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/ab_legal"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="13dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:text="OFFLINE ROSTER · Save friends, fetch live Minecraft skin heads, share world invites &amp; 1-tap join their server. Real-time online presence requires a cloud backend."
+                        android:textColor="#B89EA6"
+                        android:textSize="8sp"
+                        tools:ignore="HardcodedText,SmallSp" />
+                </LinearLayout>
+
+                <!-- Empty state -->
+                <LinearLayout
+                    android:id="@+id/fr_empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_devil_founder_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="22dp"
+                    android:visibility="gone">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:background="@drawable/au9_icon_well">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nav_friends"
+                            app:tint="#FF5C69" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/fr_empty_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Build Your Squad"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:id="@+id/fr_empty_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:maxWidth="310dp"
+                        android:text="Add Minecraft usernames, save their favorite server or e4mc address, send join invites, and launch straight into their game."
+                        android:textColor="#BFAAB0"
+                        android:textSize="10.5sp"
+                        tools:ignore="HardcodedText" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/fr_empty_btn_add"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_devil_button_primary"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="16dp"
+                            android:text="+  ADD FIRST FRIEND"
+                            android:textColor="#FFFFFF"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:id="@+id/fr_empty_btn_share"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_devil_chip_subtle"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="14dp"
+                            android:text="SHARE CODE"
+                            android:textColor="#F5DCE0"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Friends RecyclerView -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/fr_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingBottom="10dp" />
+            </LinearLayout>
+
+            <!-- TAB 2: MULTIPLAYER & SERVERS -->
+            <ScrollView
+                android:id="@+id/fr_pane_multiplayer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="14dp">
+
+                    <!-- Section 01: Quick Direct Ping & Join -->
+                    <LinearLayout style="@style/AbSectionHead" android:layout_marginTop="2dp">
+                        <TextView style="@style/AbIndex" android:text="01" />
+                        <TextView style="@style/AbSectionTitle" android:text="Quick Connect &amp; Live Ping" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="JAVA EDITION" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_devil_founder_card"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Enter any Minecraft Java server IP, LAN address, or friend's e4mc relay domain to ping it live or launch straight in."
+                            android:textColor="#C9B3BA"
+                            android:textSize="10.5sp"
+                            tools:ignore="HardcodedText" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/fr_mp_address_input"
+                                android:layout_width="0dp"
+                                android:layout_height="38dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_devil_input"
+                                android:fontFamily="monospace"
+                                android:hint="play.server.net:25565"
+                                android:imeOptions="actionDone"
+                                android:inputType="textUri"
+                                android:maxLines="1"
+                                android:paddingHorizontal="12dp"
+                                android:textColor="#FFFFFF"
+                                android:textColorHint="#856A72"
+                                android:textSize="11.5sp"
+                                tools:ignore="Autofill,HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/fr_mp_btn_ping"
+                                android:layout_width="wrap_content"
+                                android:layout_height="38dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_devil_chip_subtle"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="14dp"
+                                android:text="PING"
+                                android:textColor="#FF8A93"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <!-- Live ping result box -->
+                        <LinearLayout
+                            android:id="@+id/fr_mp_ping_result_box"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="9dp"
+                            android:background="@drawable/ab_tile"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="9dp"
+                            android:visibility="gone">
+
+                            <View
+                                android:id="@+id/fr_mp_ping_dot"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:background="@drawable/bg_devil_online_dot" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="9dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/fr_mp_ping_title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="Online"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold"
+                                    tools:ignore="HardcodedText" />
+
+                                <TextView
+                                    android:id="@+id/fr_mp_ping_motd"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="2"
+                                    android:textColor="#BFAAB0"
+                                    android:textSize="9.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/fr_mp_btn_join"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_marginEnd="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_devil_button_primary"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:letterSpacing="0.06"
+                                android:text="▶  JOIN SERVER NOW"
+                                android:textColor="#FFFFFF"
+                                android:textSize="9.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/fr_mp_btn_save"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_marginStart="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_devil_chip_subtle"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:letterSpacing="0.06"
+                                android:text="SAVE TO SERVERS.DAT"
+                                android:textColor="#F5DCE0"
+                                android:textSize="9.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Section 02: Full Server Hub -->
+                    <LinearLayout style="@style/AbSectionHead">
+                        <TextView style="@style/AbIndex" android:text="02" />
+                        <TextView style="@style/AbSectionTitle" android:text="Server Hub" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="BUILT-IN" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/fr_mp_card_hub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/ab_tile"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
+
+                        <FrameLayout
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/au9_icon_well">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_nav_multiplayer"
+                                app:tint="#FF5C69" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Open Multiplayer Server Hub"
+                                android:textColor="#FFFFFF"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Browse saved servers, auto-sync servers.dat, see live MOTD &amp; player counts, and join with one tap."
+                                android:textColor="#B8A1A8"
+                                android:textSize="10sp"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="OPEN ↗"
+                            android:textColor="#FF6B76"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <!-- Section 03: Host a World (e4mc / LAN Invite) -->
+                    <LinearLayout style="@style/AbSectionHead">
+                        <TextView style="@style/AbIndex" android:text="03" />
+                        <TextView style="@style/AbSectionTitle" android:text="Host a World (e4mc / LAN)" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="NO PORT FORWARD" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/ab_tile"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:lineSpacingMultiplier="1.28"
+                            android:text="1. Install the open-source e4mc mod on a Fabric / Forge / NeoForge / Quilt profile from the built-in Mod browser.\n2. Open your singleplayer world → Pause → Open to LAN.\n3. Paste the e4mc.link address below to send a clean join invite to friends!"
+                            android:textColor="#C4AEB5"
+                            android:textSize="10sp"
+                            tools:ignore="HardcodedText" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/fr_mp_host_address"
+                                android:layout_width="0dp"
+                                android:layout_height="36dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_devil_input"
+                                android:fontFamily="monospace"
+                                android:hint="my-world.e4mc.link"
+                                android:inputType="textUri"
+                                android:maxLines="1"
+                                android:paddingHorizontal="12dp"
+                                android:textColor="#FFFFFF"
+                                android:textColorHint="#856A72"
+                                android:textSize="11sp"
+                                tools:ignore="Autofill,HardcodedText" />
+
+                            <TextView
+                                android:id="@+id/fr_mp_btn_share_world"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_devil_button_primary"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="13dp"
+                                android:text="SHARE INVITE"
+                                android:textColor="#FFFFFF"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- TAB 3: VOICE & COMMUNITY -->
+            <ScrollView
+                android:id="@+id/fr_pane_voice"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="14dp">
+
+                    <LinearLayout style="@style/AbSectionHead" android:layout_marginTop="2dp">
+                        <TextView style="@style/AbIndex" android:text="01" />
+                        <TextView style="@style/AbSectionTitle" android:text="Proximity Voice Chat" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="MICROPHONE" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_devil_founder_card"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/au9_icon_well">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_nav_voice"
+                                    app:tint="#FF5C69" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:text="Simple Voice Chat Ready"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="13sp"
+                                        android:textStyle="bold"
+                                        tools:ignore="HardcodedText" />
+
+                                    <TextView
+                                        android:id="@+id/fr_mic_status_badge"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:background="@drawable/bg_devil_wip_badge"
+                                        android:fontFamily="monospace"
+                                        android:paddingHorizontal="6dp"
+                                        android:paddingVertical="2dp"
+                                        android:text="CHECK MIC"
+                                        android:textColor="#FFBA75"
+                                        android:textSize="7sp"
+                                        android:textStyle="bold"
+                                        tools:ignore="HardcodedText,SmallSp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:lineSpacingMultiplier="1.25"
+                                    android:text="Grant Android microphone access here so in-game Simple Voice Chat (push-to-talk, voice groups &amp; proximity chat) works as soon as you join a server."
+                                    android:textColor="#C4AEB5"
+                                    android:textSize="10sp"
+                                    tools:ignore="HardcodedText" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/fr_btn_mic_perm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="11dp"
+                            android:background="@drawable/bg_devil_button_primary"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="16dp"
+                            android:text="ENABLE MICROPHONE ACCESS"
+                            android:textColor="#FFFFFF"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/AbSectionHead">
+                        <TextView style="@style/AbIndex" android:text="02" />
+                        <TextView style="@style/AbSectionTitle" android:text="Community &amp; Squad Finder" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="THEDEVILOP" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/fr_voice_discord"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/ab_tile"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="13dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_brand_discord" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Devil Launcher Pro Discord"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Voice channels, party finder, friend codes &amp; announcements · discord.gg/26MA9a2Xk"
+                                android:textColor="#B8A1A8"
+                                android:textSize="9.5sp"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="JOIN ↗"
+                            android:textColor="#FF6B76"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/fr_voice_youtube"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/ab_tile"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="13dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_brand_youtube" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TheDevilOP on YouTube"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Launcher updates, tutorials &amp; gameplay · youtube.com/@thedevilops"
+                                android:textColor="#B8A1A8"
+                                android:textSize="9.5sp"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="WATCH ↗"
+                            android:textColor="#FF6B76"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

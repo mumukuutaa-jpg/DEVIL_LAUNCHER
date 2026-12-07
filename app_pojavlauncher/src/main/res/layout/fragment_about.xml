@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     ABOUT — "BUILD MANIFEST" (Phase 9 redesign)
-     Top status bar (back · title · version key-cap), then a two-column
-     dossier: LEFT fixed identity card (logo, name, tagline, channel
-     links), RIGHT scrolling manifest with numbered sections —
-     01 TEAM (2×2 tiles) · 02 LINEAGE (Pojav / Amethyst) · 03 LEGAL.
+     DEVIL LAUNCHER PRO — ABOUT / BUILD MANIFEST
+     Two-column dossier:
+       LEFT:  identity card (logo, brand, PRO badge, channel links
+              including Official Website [IN PROGRESS])
+       RIGHT: scrolling manifest —
+              01 CREATOR (TheDevilOP — Lead Developer / Founder)
+              02 LINEAGE (PojavLauncher / Amethyst)
+              03 LEGAL   (GPL-3.0)
      Ids used by AboutFragment preserved (about_*).
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/au9_page"
     android:orientation="vertical">
 
-    <!-- status bar -->
+    <!-- Status bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="@drawable/au9_statusbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -26,26 +30,37 @@
         <TextView
             android:id="@+id/about_back_button"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:background="@drawable/au9_btn_ghost"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#E6E9EF"
-            android:textSize="10.5sp" />
+            android:textColor="#F5ECEE"
+            android:textSize="10sp"
+            tools:ignore="HardcodedText" />
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginStart="14dp"
+            android:background="@drawable/bg_devil_live_dot" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.14"
-            android:text="BUILD MANIFEST  ·  ABOUT"
-            android:textColor="#8A909C"
-            android:textSize="10sp" />
+            android:letterSpacing="0.16"
+            android:text="DEVIL LAUNCHER PRO  ·  ABOUT"
+            android:textColor="#C9B2B8"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
 
         <TextView
             android:id="@+id/about_version_chip"
@@ -56,8 +71,10 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:text="v1.0.0"
-            android:textColor="#C9CED8"
-            android:textSize="10sp" />
+            android:textColor="#FFE5E7"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
     </LinearLayout>
 
     <LinearLayout
@@ -66,123 +83,203 @@
         android:layout_weight="1"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:padding="12dp">
 
-        <!-- ── LEFT: identity card ── -->
+        <!-- ── LEFT: identity & channels card ── -->
         <LinearLayout
             android:id="@+id/about_hero_card"
-            android:layout_width="236dp"
+            android:layout_width="248dp"
             android:layout_height="match_parent"
             android:background="@drawable/ab_hero"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="14dp">
 
-            <FrameLayout
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:background="@drawable/au9_icon_well">
-
-                <ImageView
-                    android:id="@+id/about_cs_logo"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/cs_logo" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/cs_about_name"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.1"
-                android:text="@string/cs_about_tagline"
-                android:textColor="#FF6B76"
-                android:textSize="8.5sp" />
+                <FrameLayout
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:background="@drawable/au9_icon_well">
+
+                    <ImageView
+                        android:id="@+id/about_cs_logo"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/cs_logo" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.03"
+                            android:text="DEVIL LAUNCHER"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/bg_devil_pro_badge"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="0.08"
+                            android:paddingHorizontal="4.5dp"
+                            android:paddingVertical="1.5dp"
+                            android:text="PRO"
+                            android:textColor="#FFFFFF"
+                            android:textSize="7sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText,SmallSp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.08"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/cs_about_tagline"
+                        android:textColor="#FF6B76"
+                        android:textSize="7.5sp"
+                        tools:ignore="SmallSp" />
+                </LinearLayout>
+            </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="14dp"
-                android:background="#3D1C24" />
+                android:layout_marginTop="11dp"
+                android:background="#47202B" />
 
             <TextView
                 android:id="@+id/about_links_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="9dp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.16"
-                android:text="CHANNELS"
-                android:textColor="#6B7180"
-                android:textSize="9sp" />
+                android:text="OFFICIAL CHANNELS"
+                android:textColor="#A88991"
+                android:textSize="8.5sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText,SmallSp" />
 
-            <LinearLayout
-                android:id="@+id/about_link_discord"
-                style="@style/AbLink">
-
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_discord" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_discord_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_discord_sub" />
-                </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/about_link_website"
-                style="@style/AbLink">
-
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_website_orbit" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_website_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_website_sub" />
-                </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/about_link_github"
-                style="@style/AbLink">
-
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_github" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_github_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_github_sub" />
-                </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
-
-            <Space
+            <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:id="@+id/about_link_discord"
+                        style="@style/AbLink">
+
+                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_discord" />
+                        <LinearLayout style="@style/AbLinkTextCol">
+                            <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_discord_title" />
+                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_discord_sub" />
+                        </LinearLayout>
+                        <TextView style="@style/AbLinkArrow" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/about_link_youtube"
+                        style="@style/AbLink">
+
+                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_brand_youtube" />
+                        <LinearLayout style="@style/AbLinkTextCol">
+                            <TextView style="@style/AbLinkTitle" android:text="YouTube" tools:ignore="HardcodedText" />
+                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_youtube_sub" />
+                        </LinearLayout>
+                        <TextView style="@style/AbLinkArrow" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/about_link_website"
+                        style="@style/AbLink">
+
+                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_website_orbit" app:tint="#FF9F43" />
+                        <LinearLayout style="@style/AbLinkTextCol">
+                            <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_website_title" />
+                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_website_sub" android:textColor="#FFBA75" />
+                        </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_devil_wip_badge"
+                            android:fontFamily="monospace"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="0.06"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="2.5dp"
+                            android:text="IN PROGRESS"
+                            android:textColor="#FFBA75"
+                            android:textSize="6.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText,SmallSp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/about_link_github"
+                        style="@style/AbLink">
+
+                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_github" />
+                        <LinearLayout style="@style/AbLinkTextCol">
+                            <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_github_title" />
+                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_github_sub" />
+                        </LinearLayout>
+                        <TextView style="@style/AbLinkArrow" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:fontFamily="monospace"
                 android:text="@string/cs_about_footer"
-                android:textColor="#4F5460"
-                android:textSize="8.5sp" />
+                android:textColor="#7D626A"
+                android:textSize="7.5sp"
+                tools:ignore="SmallSp" />
         </LinearLayout>
 
-        <!-- ── RIGHT: manifest ── -->
+        <!-- ── RIGHT: scrolling manifest ── -->
         <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:overScrollMode="never"
             android:scrollbars="none">
@@ -191,75 +288,178 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="12dp">
+                android:paddingBottom="14dp">
 
-                <!-- 01 UPSTREAM TEAM -->
-                <LinearLayout style="@style/AbSectionHead">
+                <!-- 01 CREATOR / FOUNDER -->
+                <LinearLayout style="@style/AbSectionHead" android:layout_marginTop="2dp">
                     <TextView style="@style/AbIndex" android:text="01" />
-                    <TextView android:id="@+id/about_credits_heading" style="@style/AbSectionTitle" android:text="Upstream Credits" />
+                    <TextView android:id="@+id/about_credits_heading" style="@style/AbSectionTitle" android:text="Creator" tools:ignore="HardcodedText" />
                     <View style="@style/AbRule" />
-                    <TextView style="@style/AbSectionMeta" android:text="CRAFT STUDIO" />
+                    <TextView style="@style/AbSectionMeta" android:text="DEVIL LAUNCHER PRO" tools:ignore="HardcodedText" />
                 </LinearLayout>
 
+                <!-- Signature Founder Spotlight Card: TheDevilOP -->
                 <LinearLayout
+                    android:id="@+id/about_founder_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:background="@drawable/bg_devil_founder_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="15dp">
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_rohit" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ROHIT_45" />
-                            <TextView style="@style/AbTeamRole" android:text="LEAD DEVELOPER" />
+                    <FrameLayout
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_devil_avatar_ring_lg"
+                        android:padding="4dp">
+
+                        <net.kdt.pojavlaunch.ui.AvatarView
+                            android:id="@+id/about_founder_avatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="TheDevilOP avatar"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/devil_founder_avatar"
+                            tools:ignore="HardcodedText" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.02"
+                                android:text="TheDevilOP"
+                                android:textColor="#FFFFFF"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_devil_pro_badge"
+                                android:fontFamily="monospace"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.10"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:text="OWNER"
+                                android:textColor="#FFFFFF"
+                                android:textSize="7.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
-                    </LinearLayout>
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_notdanger" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="NOT DANGER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.12"
+                            android:text="LEAD DEVELOPER / FOUNDER"
+                            android:textColor="#FF6B76"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:lineSpacingMultiplier="1.25"
+                            android:text="Creator of DEVIL LAUNCHER PRO — custom Crimson &amp; Obsidian Minecraft: Java Edition launcher crafted for Android performance."
+                            android:textColor="#C7B2B8"
+                            android:textSize="10.5sp"
+                            tools:ignore="HardcodedText" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/about_founder_youtube"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_lh_pill_youtube"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="10dp">
+
+                                <ImageView
+                                    android:layout_width="13dp"
+                                    android:layout_height="13dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_brand_youtube" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:includeFontPadding="false"
+                                    android:text="\@thedevilops"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="9.5sp"
+                                    android:textStyle="bold"
+                                    tools:ignore="HardcodedText" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/about_founder_discord"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="7dp"
+                                android:background="@drawable/bg_lh_pill_discord"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="10dp">
+
+                                <ImageView
+                                    android:layout_width="13dp"
+                                    android:layout_height="13dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_brand_discord" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:includeFontPadding="false"
+                                    android:text="Discord"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="9.5sp"
+                                    android:textStyle="bold"
+                                    tools:ignore="HardcodedText" />
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_mineradi" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="MINER_ADI" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_ender" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ENDER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- 02 LINEAGE -->
+                <!-- 02 OPEN-SOURCE ENGINES -->
                 <LinearLayout style="@style/AbSectionHead">
                     <TextView style="@style/AbIndex" android:text="02" />
-                    <TextView style="@style/AbSectionTitle" android:text="Lineage" />
+                    <TextView style="@style/AbSectionTitle" android:text="Open-Source Engines" tools:ignore="HardcodedText" />
                     <View style="@style/AbRule" />
                     <TextView style="@style/AbSectionMeta" android:text="@string/cs_about_credit_badge" />
                 </LinearLayout>
@@ -317,9 +517,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:lineSpacingMultiplier="1.3"
-                        android:textColor="#8A909C"
-                        android:textSize="10sp" />
+                        android:lineSpacingMultiplier="1.32"
+                        android:textColor="#AE99A0"
+                        android:textSize="9.5sp" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

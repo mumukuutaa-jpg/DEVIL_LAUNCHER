@@ -32,7 +32,7 @@
 
 ## What is Devil Launcher Pro?
 
-**Devil Launcher Pro** is a custom-themed, rebranded **Minecraft: Java Edition** launcher for Android phones and tablets — forked from CS Launcher Plus (built on the PojavLauncher / Amethyst lineage). Play versions from early alphas to modern **26.x** snapshots with Forge, NeoForge, Fabric, Quilt, OptiFine, shaders, resource packs, and modpacks from Modrinth and CurseForge.
+**Devil Launcher Pro** is a custom **Minecraft: Java Edition** launcher for Android phones and tablets, created by **TheDevilOP** (Lead Developer / Founder) and built on the open-source PojavLauncher / Amethyst lineage. Play versions from early alphas to modern **26.x** snapshots with Forge, NeoForge, Fabric, Quilt, OptiFine, shaders, resource packs, and modpacks from Modrinth and CurseForge.
 
 > You need your own Minecraft: Java Edition account to play online. Devil Launcher Pro is not affiliated with Mojang Studios or Microsoft and ships none of their code or assets.
 
@@ -40,11 +40,13 @@
 
 ## Highlights & Crimson Edition GUI
 
-- **Custom Devil Launcher Pro Identity** — New beveled crimson/black **D** brand mark across launcher icons (`mdpi`–`xxxhdpi`), adaptive icons, monochrome notification silhouette, splash/opening stage, About hero, and animated boot console (`CsBlockLogoView`).
-- **Crimson & Obsidian Design System** — Redesigned dark obsidian surfaces (`#090608` / `#120A0D` / `#1B0F14`) paired with scarlet-crimson accents (`#E50914` / `#FF2A3B`), subtle glass rim highlights, and high-contrast typography across the home stage, settings deck, profile editor, dialogs, seekbars, and interactive tutorial overlays.
-- **Upgraded Home Stage** — Top-left brand pill featuring `DEVIL LAUNCHER` + glowing `PRO` badge and `CRIMSON EDITION` live indicator, floating glass vertical dock with crimson active marker bar, wider instance cards with visible version metadata, crimson-accented download/specs cards, and a signature **Devil Crimson** animated launch capsule (`PremiumPlayButtonView`) with scarlet shimmer, launch wave, ember burst particles, and high-contrast obsidian-and-crimson stop mode.
+- **Creator & Custom Identity** — Built by **TheDevilOP (Lead Developer / Founder)** with a beveled crimson/black **D** brand mark across launcher icons (`mdpi`–`xxxhdpi`), adaptive icons, monochrome notification silhouette, splash/opening stage, About dossier, and animated boot console (`CsBlockLogoView`).
+- **Crimson & Obsidian Design System** — Dual-beveled obsidian glass surfaces (`#090608` / `#120A0D` / `#1B0F14`) paired with scarlet-crimson highlights (`#E50914` / `#FF2A3B`), radial crimson arena glow, refined confirmation dialogs, and crisp high-contrast typography across every screen.
+- **Friends & Multiplayer Hub** — Accessible from the left dock and the Home top bar: save friends with live Minecraft skin head avatars, copy/share your **Devil Friend Code**, send formatted world/server invites, live-ping & direct-join servers (`--quickPlayMultiplayer`), open the built-in **Server Hub**, share **e4mc** LAN worlds, and enable microphone access for **Simple Voice Chat**.
+- **Upgraded Home Stage** — Top-left brand pill featuring `DEVIL LAUNCHER` + glowing `PRO` badge and `CRIMSON EDITION` live indicator, floating glass vertical dock with crimson active marker bar, wider instance cards with visible version metadata, crimson-accented download/specs cards, and a signature **Devil Crimson** animated launch capsule (`PremiumPlayButtonView`).
+- **Official Website** — Currently **In Progress** (marked with an `IN PROGRESS` badge in-app).
 - **Full Mod & Loader Support** — Forge, NeoForge, Fabric, Quilt, OptiFine, plus built-in Modrinth and CurseForge content browsing for mods, modpacks, shaders, and resource packs.
-- **Multiple Renderers & Controls** — Holy GL4ES, LTW, MobileGlues / CSGE, Zink, and Virgl renderers, custom cursor studio, and touch controls / keybinds.
+- **Multiple Renderers & Controls** — Holy GL4ES, LTW, MobileGlues, Zink, and Virgl renderers, custom cursor studio, and touch controls / keybinds.
 - **Accounts & Profiles** — Local, Microsoft, Ely.by, and custom Yggdrasil accounts; per-profile Java runtime / RAM specs, animated profile backgrounds, custom icons, and home-screen shortcuts.
 - **Crash Post-Mortem & Live Console** — Built-in animated boot console, log sharing, and crash analysis.
 
@@ -82,10 +84,19 @@
 
 ---
 
-## License & Upstream Credits
+## Creator
 
-Devil Launcher Pro is free software licensed under the **GNU LGPL v3** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+- **TheDevilOP** — Lead Developer / Founder
+- **Discord:** <https://discord.gg/26MA9a2Xk>
+- **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
+- **Official Website:** *In Progress*
 
-It is a fork of **CS Launcher Plus** by **Craft Studio**, built upon the **[PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)** family and **[Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)**. All bundled upstream components, authors, and open-source licenses are preserved in `NOTICE` and accessible in-app under **About › Legal › Open source notices** (including OpenJDK, LWJGL, GLFW / SDL3, Holy GL4ES, Mesa/Zink, LTW, MobileGlues, and authlib-injector).
+---
+
+## License & Open-Source Engines
+
+Devil Launcher Pro is free software licensed under the **GNU LGPL v3 / GPL v3** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+
+Built upon the open-source **[PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)** family and **[Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)**. All bundled upstream components and open-source licenses are preserved in `NOTICE` and accessible in-app under **About › Legal › Open source notices** (including OpenJDK, LWJGL, GLFW / SDL3, Holy GL4ES, Mesa/Zink, LTW, MobileGlues, and authlib-injector).
 
 Minecraft is a trademark of Mojang Synergies AB / Microsoft.

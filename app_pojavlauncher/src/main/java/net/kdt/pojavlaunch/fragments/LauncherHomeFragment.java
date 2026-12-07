@@ -210,6 +210,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View brand = view.findViewById(R.id.lh_brand_cluster);
         View yt = view.findViewById(R.id.lh_btn_youtube);
         View dc = view.findViewById(R.id.lh_btn_discord);
+        View friendsBtn = view.findViewById(R.id.lh_btn_friends);
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -220,10 +221,20 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
             net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.DISCORD);
         });
+        if (friendsBtn != null) friendsBtn.setOnClickListener(v -> {
+            net.kdt.pojavlaunch.Anime.pop(v);
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (isAdded()) {
+                Tools.swapFragment(requireActivity(), FriendsFragment.class, FriendsFragment.TAG, null);
+            }
+        });
         if (brand != null) {
             net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
             net.kdt.pojavlaunch.Anime.in(yt, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(dc, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
+            if (friendsBtn != null) {
+                net.kdt.pojavlaunch.Anime.in(friendsBtn, net.kdt.pojavlaunch.Anime.Fx.POP, 460, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
+            }
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
 

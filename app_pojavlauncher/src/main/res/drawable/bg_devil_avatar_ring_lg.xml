@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Glowing double-rim avatar ring for TheDevilOP. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:angle="135"
+                android:startColor="#FF4D5A"
+                android:centerColor="#E50914"
+                android:endColor="#6E040D" />
+        </shape>
+    </item>
+    <item android:left="2.5dp" android:top="2.5dp" android:right="2.5dp" android:bottom="2.5dp">
+        <shape android:shape="oval">
+            <solid android:color="#12080B" />
+        </shape>
+    </item>
+</layer-list>

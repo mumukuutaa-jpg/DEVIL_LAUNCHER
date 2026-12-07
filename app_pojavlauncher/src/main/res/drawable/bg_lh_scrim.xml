@@ -1,43 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — dark obsidian stage scrim with subtle crimson arena glow. -->
+<!-- DEVIL LAUNCHER PRO — Cinematic obsidian stage scrim with layered crimson arena glow. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- vertical depth: light top to heavy obsidian bottom for the library carousel -->
+    <!-- vertical depth: refined veil at top down to rich obsidian under the carousel -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#70090608"
-                android:centerColor="#5C090608"
-                android:endColor="#F5090608" />
+                android:startColor="#78090507"
+                android:centerColor="#4F090507"
+                android:endColor="#F7080406" />
         </shape>
     </item>
     <!-- left edge vignette behind floating dock -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#BA090608"
-                android:centerColor="#48090608"
-                android:endColor="#14090608" />
+                android:startColor="#C4090507"
+                android:centerColor="#4A090507"
+                android:endColor="#10090507" />
         </shape>
     </item>
     <!-- right edge soft veil -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="180"
-                android:startColor="#6E090608"
-                android:centerColor="#24090608"
-                android:endColor="#00090608" />
+                android:startColor="#7A090507"
+                android:centerColor="#28090507"
+                android:endColor="#00090507" />
         </shape>
     </item>
-    <!-- subtle crimson ember arena halo rising behind the 3D player and launch capsule -->
+    <!-- top-left brand ambient ember -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.5"
-                android:centerY="0.72"
-                android:gradientRadius="360dp"
-                android:startColor="#2CE50914"
-                android:centerColor="#108F0610"
+                android:centerX="0.12"
+                android:centerY="0.08"
+                android:gradientRadius="260dp"
+                android:startColor="#26E50914"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <!-- crimson arena halo rising behind the 3D player and launch capsule -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.50"
+                android:centerY="0.70"
+                android:gradientRadius="390dp"
+                android:startColor="#3CE50914"
+                android:centerColor="#168F0610"
                 android:endColor="#00090608" />
         </shape>
     </item>

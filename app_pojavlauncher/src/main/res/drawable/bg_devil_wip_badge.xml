@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Amber-crimson IN PROGRESS status pill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="99dp" />
+    <solid android:color="#2EFF8C32" />
+    <stroke android:width="0.9dp" android:color="#99FF9F43" />
+</shape>

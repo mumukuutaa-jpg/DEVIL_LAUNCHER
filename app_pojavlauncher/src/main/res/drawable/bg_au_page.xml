@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Obsidian page canvas with subtle top crimson bloom. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#FF0A0B0F" android:centerColor="#FF101217" android:endColor="#FF0B0D11" />
+            <gradient
+                android:angle="315"
+                android:startColor="#FF0D070A"
+                android:centerColor="#FF0A0608"
+                android:endColor="#FF070406" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#14E6E9ED" android:centerColor="#00000000" android:endColor="#0DFFFFFF" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.20"
+                android:centerY="0.06"
+                android:gradientRadius="420dp"
+                android:startColor="#24E50914"
+                android:centerColor="#0C8F0610"
+                android:endColor="#00000000" />
         </shape>
     </item>
 </layer-list>

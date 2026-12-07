@@ -28,6 +28,23 @@
     </FrameLayout>
 
     <FrameLayout
+        android:id="@+id/lh_nav_friends"
+        android:layout_width="@dimen/lh_dock_icon"
+        android:layout_height="@dimen/lh_dock_icon"
+        android:layout_marginTop="@dimen/lh_dock_gap"
+        android:background="@drawable/bg_hd_sidebar_item"
+        android:clickable="true"
+        android:focusable="true">
+        <ImageView
+            android:layout_width="@dimen/lh_dock_icon_inner"
+            android:layout_height="@dimen/lh_dock_icon_inner"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_nav_friends"
+            app:tint="#DFD0D5"
+            android:contentDescription="Friends &amp; Multiplayer" />
+    </FrameLayout>
+
+    <FrameLayout
         android:id="@+id/lh_nav_cursor"
         android:layout_width="@dimen/lh_dock_icon"
         android:layout_height="@dimen/lh_dock_icon"

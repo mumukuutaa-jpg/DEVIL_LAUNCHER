@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Signature Founder / Lead Developer spotlight card. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Radiant crimson-to-obsidian border gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="#DDE50914"
+                android:centerColor="#66B81624"
+                android:endColor="#FF3D1C24" />
+        </shape>
+    </item>
+    <!-- Deep obsidian velvet fill -->
+    <item android:left="1.25dp" android:top="1.25dp" android:right="1.25dp" android:bottom="1.25dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16.75dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="#2C1118"
+                android:centerColor="#170B0F"
+                android:endColor="#0E070A" />
+        </shape>
+    </item>
+    <!-- Soft radial crimson spotlight glow behind the founder avatar -->
+    <item android:left="1.25dp" android:top="1.25dp" android:right="1.25dp" android:bottom="1.25dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16.75dp" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.14"
+                android:centerY="0.45"
+                android:gradientRadius="190dp"
+                android:startColor="#3CE50914"
+                android:centerColor="#168F0610"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

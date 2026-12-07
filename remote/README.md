@@ -1,4 +1,4 @@
-# CS Launcher V3 — Remote Loading Video
+# Devil Launcher Pro — Remote Loading Video
 
 This folder is the launcher's **remote media store**. Everything here is
 served over GitHub Raw at launcher start — nothing inside `remote/` is
@@ -17,7 +17,7 @@ compiled into the APK, so the APK size never changes when these files change.
 {
   "loadingVideo": {
     "enabled": true,
-    "url": "https://raw.githubusercontent.com/PAPA20000/CSL/main/remote/loading.mp4"
+    "url": "https://raw.githubusercontent.com/mumukuutaa-jpg/DEVIL_LAUNCHER/main/remote/loading.mp4"
   }
 }
 ```

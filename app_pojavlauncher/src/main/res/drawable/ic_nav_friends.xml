@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Primary user head -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,11a3.75,3.75 0 1,0 0,-7.5a3.75,3.75 0 0,0 0,7.5z" />
+    <!-- Primary user shoulders -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,13c-3.87,0 -7,2.02 -7,4.5V19c0,0.55 0.45,1 1,1h12c0.55,0 1,-0.45 1,-1v-1.5C16,15.02 12.87,13 9,13z" />
+    <!-- Secondary friend head -->
+    <path
+        android:fillColor="#E0FFFFFF"
+        android:pathData="M16.5,11a2.75,2.75 0 1,0 0,-5.5a2.75,2.75 0 0,0 0,5.5z" />
+    <!-- Secondary friend shoulders -->
+    <path
+        android:fillColor="#E0FFFFFF"
+        android:pathData="M16.7,13.1c-0.75,0 -1.45,0.14 -2.08,0.38c1.45,1.02 2.38,2.45 2.38,4.02V20h4c0.55,0 1,-0.45 1,-1v-1.6C22,14.95 19.62,13.1 16.7,13.1z" />
+</vector>

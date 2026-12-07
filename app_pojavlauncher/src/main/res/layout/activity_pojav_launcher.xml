@@ -79,9 +79,9 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-        <ImageView android:layout_width="38dp" android:layout_height="38dp" android:contentDescription="@null" android:src="@mipmap/ic_launcher_round" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:letterSpacing="0.16" android:text="WELCOME BACK" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="Your profiles are ready" android:textColor="#A0A0A4" android:textSize="9sp" />
+        <ImageView android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="@null" android:src="@drawable/cs_logo" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:letterSpacing="0.18" android:text="WELCOME BACK" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:letterSpacing="0.10" android:text="DEVIL LAUNCHER PRO  ·  READY" android:textColor="#FF7A85" android:textSize="9sp" android:textStyle="bold" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
