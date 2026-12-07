@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -20,51 +20,101 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK 27.3.13750724 & Build Tools 34.0.0
+      - name: Install Android SDK 34 & NDK 27.3.13750724
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
-
-      - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found in $SDK_DIR — installing cmdline-tools"
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+            unzip -q -o /tmp/cmdline-tools.zip -d /tmp/ct
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/ct/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/ct
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
 
       - name: Populate missing prebuilt renderer libs from upstream parent release
         run: |
-          if [ ! -f app_pojavlauncher/src/main/jniLibs/arm64-v8a/libgl4es_115.so ]; then
-            curl -fsSL -o /tmp/upstream.apk \
-              "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk"
-            mkdir -p /tmp/upstream_libs
-            unzip -q -o /tmp/upstream.apk "lib/arm64-v8a/*" "lib/armeabi-v7a/*" -d /tmp/upstream_libs
-            # Remove libs compiled from this repo's own JNI sources or supplied by Gradle/AAR dependencies
-            rm -f /tmp/upstream_libs/lib/*/libpojavexec.so \
-                  /tmp/upstream_libs/lib/*/libpojavexec_awt.so \
-                  /tmp/upstream_libs/lib/*/libexithook.so \
-                  /tmp/upstream_libs/lib/*/liblinkerhook.so \
-                  /tmp/upstream_libs/lib/*/libawt_xawt.so \
-                  /tmp/upstream_libs/lib/*/libc++_shared.so \
-                  /tmp/upstream_libs/lib/*/libbytehook.so \
-                  /tmp/upstream_libs/lib/*/libjnidispatch.so \
-                  /tmp/upstream_libs/lib/*/libpl_droidsonroids_gif.so
-            mkdir -p app_pojavlauncher/src/main/jniLibs/arm64-v8a \
-                     app_pojavlauncher/src/main/jniLibs/armeabi-v7a
-            cp -rn /tmp/upstream_libs/lib/arm64-v8a/. app_pojavlauncher/src/main/jniLibs/arm64-v8a/ || true
-            cp -rn /tmp/upstream_libs/lib/armeabi-v7a/. app_pojavlauncher/src/main/jniLibs/armeabi-v7a/ || true
-            rm -rf /tmp/upstream.apk /tmp/upstream_libs
-          fi
+          python3 - <<'PY'
+          import os, shutil, urllib.request, zipfile
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+          dst_root = "app_pojavlauncher/src/main/jniLibs"
+          skip_exact = {
+              "libpojavexec.so", "libpojavexec_awt.so", "libexithook.so",
+              "liblinkerhook.so", "libawt_xawt.so", "libawt_headless.so",
+              "libc++_shared.so", "libbytehook.so", "libjnidispatch.so",
+              "libpl_droidsonroids_gif.so",
+          }
+          skip_prefixes = ("libandroidx.", "libtouchcontroller")
+
+          if os.path.exists(os.path.join(dst_root, "arm64-v8a", "libgl4es_115.so")):
+              print("Prebuilt renderer libs already present.")
+              raise SystemExit(0)
+
+          url = "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk"
+          apk_path = "/tmp/upstream.apk"
+          print("Downloading upstream parent APK for missing renderer .so files...")
+          urllib.request.urlretrieve(url, apk_path)
+          copied = 0
+          with zipfile.ZipFile(apk_path) as zf:
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  if not (info.filename.startswith("lib/arm64-v8a/") or info.filename.startswith("lib/armeabi-v7a/")):
+                      continue
+                  parts = info.filename.split("/", 2)
+                  if len(parts) != 3:
+                      continue
+                  abi, fname = parts[1], parts[2]
+                  if fname in skip_exact or fname.startswith(skip_prefixes):
+                      continue
+                  out_dir = os.path.join(dst_root, abi)
+                  os.makedirs(out_dir, exist_ok=True)
+                  out_path = os.path.join(out_dir, fname)
+                  if not os.path.exists(out_path):
+                      with zf.open(info) as src, open(out_path, "wb") as dst:
+                          shutil.copyfileobj(src, dst)
+                      copied += 1
+          os.remove(apk_path)
+          print(f"Copied {copied} prebuilt native libraries.")
+          PY
 
       - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
-        run: ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --stacktrace
+        id: gradle_build
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee /tmp/gradle_build.log
+
+      - name: Emit concise error summary on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/gradle_build.log ]; then
+            python3 - <<'PY'
+            lines = open("/tmp/gradle_build.log", errors="replace").read().splitlines()
+            interesting = [l for l in lines if any(k in l for k in (
+                "FAILURE:", "ERROR:", "error:", "What went wrong:", "Execution failed",
+                "Caused by:", "Duplicate class", "More than one file was found",
+                "AAPT:", "resource ", "cannot find symbol", "incompatible types"
+            ))]
+            tail = lines[-25:]
+            chosen = (interesting[:15] + ["--- TAIL ---"] + tail[-15:])[:25]
+            for l in chosen:
+                msg = l.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")[:500]
+                print(f"::error::{msg}")
+            PY
+          fi
 
       - name: Verify APK output
         run: |
@@ -74,11 +124,26 @@ jobs:
             cp "$FOUND" "$APK_PATH"
           fi
           ls -lh "$APK_PATH"
+          sha256sum "$APK_PATH"
 
-      - name: Upload DEVIL-LAUNCHR-1.0.0.apk
+      - name: Upload DEVIL-LAUNCHR-1.0.0.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: DEVIL-LAUNCHR-1.0.0
           path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release v1.0.0 (direct APK download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 "$APK_PATH" --clobber
+          else
+            gh release create v1.0.0 "$APK_PATH" \
+              --target "${{ github.sha }}" \
+              --title "DEVIL LAUNCHER PRO v1.0.0" \
+              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHR-1.0.0.apk\`)."
+          fi
