@@ -2,17 +2,13 @@ package com.kdt;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.BlurMaskFilter;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
-import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.PathMeasure;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.DashPathEffect;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
@@ -20,59 +16,31 @@ import android.view.animation.LinearInterpolator;
 
 import androidx.annotation.Nullable;
 
+import net.kdt.pojavlaunch.R;
+
 /**
- * The "CS" mark of the animated launch console.
+ * Animated DEVIL LAUNCHER PRO emblem for the live launch console.
  *
- * <p>The letters are real vector geometry — a swept arc for the C and a double-arc spine for the
- * S — stroked with rounded caps. Nothing here depends on a font, which is what broke the previous
- * ASCII-art version: its box-drawing characters were missing from Android's monospace font, fell
- * back to a proportional one and sheared the logo apart.
+ * <p>Displays the crimson beveled "D" brand mark with a pulsing ember halo,
+ * subtle dual crimson orbital arcs, bloom entrance reveal, and a gentle
+ * breathing float animation while Minecraft boots.
  *
- * <p>Animation timeline, replayed by {@link #startReveal()}:
- * <ol>
- *   <li><b>Draw-on</b> — each letter is stroked into existence along its own path, C first, S a
- *       beat later, with a bright tip travelling ahead of the ink.</li>
- *   <li><b>Bloom</b> — when a letter lands it flashes a soft halo that settles into a steady glow.</li>
- *   <li><b>Idle</b> — a diagonal light band keeps sweeping across the mark, the glow breathes, and
- *       the whole logo floats by a hair, so the console never looks frozen while the game loads.</li>
- * </ol>
+ * <p>Class name preserved for layout/Java compatibility.
  */
 public final class CsBlockLogoView extends View {
 
-    /** Canonical design space; everything is authored here and scaled to the view. */
-    private static final float DESIGN_W = 260f;
-    private static final float DESIGN_H = 120f;
-    private static final float STROKE = 15f;
+    private static final long REVEAL_MS = 560L;
+    private static final long IDLE_PERIOD_MS = 3400L;
 
-    private static final long DRAW_C_MS = 620L;
-    private static final long DRAW_S_MS = 700L;
-    private static final long S_DELAY_MS = 240L;
-    private static final long BLOOM_MS = 420L;
-    private static final long IDLE_PERIOD_MS = 3200L;
-
-    private final Path mPathC = new Path();
-    private final Path mPathS = new Path();
-    private final Path mScaledC = new Path();
-    private final Path mScaledS = new Path();
-
-    private final Paint mInkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mTipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint mHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mOrbitPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mOrbitSubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mDstRect = new RectF();
+    private final RectF mOrbitRect = new RectF();
 
-    private final PathMeasure mMeasure = new PathMeasure();
-    private final Matrix mScaleMatrix = new Matrix();
-    private final Matrix mShineMatrix = new Matrix();
-    private final float[] mTipPos = new float[2];
-
-    private LinearGradient mInkGradient;
-    private LinearGradient mShineGradient;
-    private RadialGradient mHaloGradient;
-
-    private float mLenC, mLenS;
-    private float mScale = 1f, mOffsetX, mOffsetY;
-
+    @Nullable
+    private Bitmap mLogoBitmap;
     private ValueAnimator mAnimator;
     private long mRevealStartedAt = -1L;
     private float mIdlePhase;
@@ -82,59 +50,22 @@ public final class CsBlockLogoView extends View {
     public CsBlockLogoView(Context context, @Nullable AttributeSet attrs) { this(context, attrs, 0); }
     public CsBlockLogoView(Context context, @Nullable AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        buildLetters();
-
-        mInkPaint.setStyle(Paint.Style.STROKE);
-        mInkPaint.setStrokeCap(Paint.Cap.ROUND);
-        mInkPaint.setStrokeJoin(Paint.Join.ROUND);
-
-        mGlowPaint.setStyle(Paint.Style.STROKE);
-        mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
-        mGlowPaint.setStrokeJoin(Paint.Join.ROUND);
-        mGlowPaint.setColor(0xFFFFFFFF);
-
-        mShinePaint.setStyle(Paint.Style.STROKE);
-        mShinePaint.setStrokeCap(Paint.Cap.ROUND);
-        mShinePaint.setStrokeJoin(Paint.Join.ROUND);
-
-        mTipPaint.setStyle(Paint.Style.FILL);
-        mTipPaint.setColor(0xFFFFFFFF);
-
+        try {
+            mLogoBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.cs_logo);
+        } catch (Throwable ignored) {
+            mLogoBitmap = null;
+        }
         mHaloPaint.setStyle(Paint.Style.FILL);
-
+        mOrbitPaint.setStyle(Paint.Style.STROKE);
+        mOrbitPaint.setStrokeCap(Paint.Cap.ROUND);
+        mOrbitPaint.setColor(0x99E50914);
+        mOrbitSubPaint.setStyle(Paint.Style.STROKE);
+        mOrbitSubPaint.setStrokeCap(Paint.Cap.ROUND);
+        mOrbitSubPaint.setColor(0x66FF7A85);
         setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
-    // ───────────────────────── geometry ─────────────────────────
-
-    private void buildLetters() {
-        // Geometry verified by rendering it out before it ever reached a device.
-        // C — one open ring, terminals at the upper and lower right.
-        RectF cRect = new RectF(14f, 12f, 116f, 108f);
-        mPathC.reset();
-        mPathC.addArc(cRect, -48f, -264f);
-
-        // S — two TANGENT bowls (the top one's bottom edge is the bottom one's top edge), so the
-        // waist is a single shared point and the curve flows without a step. arcTo (not addArc)
-        // keeps it in ONE contour, which is what lets the dash-based draw-on run cleanly from the
-        // first terminal to the last.
-        RectF sTop = new RectF(152f, 6f, 244f, 60f);
-        RectF sBottom = new RectF(152f, 60f, 244f, 114f);
-        mPathS.reset();
-        mPathS.arcTo(sTop, -20f, -250f, true);    // upper bowl: right terminal, over the top, into the waist
-        mPathS.arcTo(sBottom, 270f, 250f, false); // lower bowl: waist, around the right and bottom, to the left terminal
-
-        mMeasure.setPath(mPathC, false);
-        mLenC = mMeasure.getLength();
-        mMeasure.setPath(mPathS, false);
-        float total = mMeasure.getLength();
-        while (mMeasure.nextContour()) total += mMeasure.getLength();
-        mLenS = total;
-    }
-
-    // ───────────────────────── public API ─────────────────────────
-
-    /** Replays the full draw-on. */
+    /** Replays the full emblem reveal. */
     public void startReveal() {
         mInstant = false;
         mRevealStartedAt = -1L;
@@ -142,14 +73,12 @@ public final class CsBlockLogoView extends View {
         invalidate();
     }
 
-    /** Shows the finished mark without replaying the draw-on. */
+    /** Shows the finished mark without replaying the reveal. */
     public void showInstantly() {
         mInstant = true;
         ensureAnimator();
         invalidate();
     }
-
-    // ───────────────────────── animation ─────────────────────────
 
     private void ensureAnimator() {
         if (mAnimator != null && mAnimator.isRunning()) return;
@@ -165,166 +94,94 @@ public final class CsBlockLogoView extends View {
         mAnimator.start();
     }
 
-    @Override protected void onAttachedToWindow() {
+    @Override
+    protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         ensureAnimator();
     }
 
-    @Override protected void onDetachedFromWindow() {
-        if (mAnimator != null) { mAnimator.cancel(); mAnimator = null; }
+    @Override
+    protected void onDetachedFromWindow() {
+        if (mAnimator != null) {
+            mAnimator.cancel();
+            mAnimator = null;
+        }
         super.onDetachedFromWindow();
     }
 
-    @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = resolveSize(Math.round(dp(150)), widthMeasureSpec);
-        int desiredHeight = Math.round(width * (DESIGN_H / DESIGN_W));
-        int height = resolveSize(desiredHeight, heightMeasureSpec);
+        int height = resolveSize(Math.round(dp(76)), heightMeasureSpec);
         setMeasuredDimension(width, height);
     }
 
-    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
         if (w <= 0 || h <= 0) return;
 
-        // Leave room for the stroke and its glow so nothing clips at the edges.
-        float pad = STROKE * 0.9f;
-        mScale = Math.min(w / (DESIGN_W + pad), h / (DESIGN_H + pad));
-        mOffsetX = (w - DESIGN_W * mScale) * 0.5f;
-        mOffsetY = (h - DESIGN_H * mScale) * 0.5f;
+        float cx = w * 0.5f;
+        float cy = h * 0.5f;
+        float minSide = Math.min(w, h);
+        float haloR = Math.max(1f, minSide * 0.68f);
+        mHaloPaint.setShader(new RadialGradient(
+                cx, cy, haloR,
+                new int[]{0x52E50914, 0x1E8F0610, 0x00000000},
+                new float[]{0f, 0.52f, 1f},
+                Shader.TileMode.CLAMP));
 
-        mScaleMatrix.reset();
-        mScaleMatrix.setScale(mScale, mScale);
-        mScaleMatrix.postTranslate(mOffsetX, mOffsetY);
-        mPathC.transform(mScaleMatrix, mScaledC);
-        mPathS.transform(mScaleMatrix, mScaledS);
+        float logoSize = minSide * 0.80f;
+        mDstRect.set(cx - logoSize * 0.5f, cy - logoSize * 0.5f,
+                cx + logoSize * 0.5f, cy + logoSize * 0.5f);
 
-        float stroke = STROKE * mScale;
-        mInkPaint.setStrokeWidth(stroke);
-        mGlowPaint.setStrokeWidth(stroke * 1.05f);
-        mShinePaint.setStrokeWidth(stroke * 0.9f);
-        mGlowPaint.setMaskFilter(new BlurMaskFilter(Math.max(1f, stroke * 0.55f), BlurMaskFilter.Blur.NORMAL));
-
-        float top = mOffsetY, bottom = mOffsetY + DESIGN_H * mScale;
-        mInkGradient = new LinearGradient(0, top, 0, bottom,
-                new int[]{0xFFFFFFFF, 0xFFE3E7EF, 0xFFA8B2C2},
-                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
-        mInkPaint.setShader(mInkGradient);
-
-        // Narrow travelling band; its position is animated through a local matrix.
-        float band = Math.max(24f, w * 0.28f);
-        mShineGradient = new LinearGradient(0, 0, band, 0,
-                new int[]{0x00FFFFFF, 0x66FFFFFF, 0xFFFFFFFF, 0x66FFFFFF, 0x00FFFFFF},
-                new float[]{0f, 0.35f, 0.5f, 0.65f, 1f}, Shader.TileMode.CLAMP);
-        mShinePaint.setShader(mShineGradient);
-
-        mHaloGradient = new RadialGradient(w * 0.5f, h * 0.5f, Math.max(1f, Math.min(w, h) * 0.75f),
-                new int[]{0x2EFFFFFF, 0x12FFFFFF, 0x00FFFFFF},
-                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
-        mHaloPaint.setShader(mHaloGradient);
+        float orbitR = minSide * 0.44f;
+        mOrbitRect.set(cx - orbitR, cy - orbitR, cx + orbitR, cy + orbitR);
+        mOrbitPaint.setStrokeWidth(Math.max(1.5f, dp(1.8f)));
+        mOrbitSubPaint.setStrokeWidth(Math.max(1f, dp(1.1f)));
     }
 
-    @Override protected void onDraw(Canvas canvas) {
-        if (getWidth() <= 0 || getHeight() <= 0 || mScale <= 0f) return;
+    @Override
+    protected void onDraw(Canvas canvas) {
+        int w = getWidth();
+        int h = getHeight();
+        if (w <= 0 || h <= 0) return;
 
         long elapsed = mInstant || mRevealStartedAt < 0L
-                ? Long.MAX_VALUE / 4
+                ? REVEAL_MS
                 : SystemClock.uptimeMillis() - mRevealStartedAt;
+        float p = Math.max(0f, Math.min(1f, elapsed / (float) REVEAL_MS));
+        float eased = 1f - (1f - p) * (1f - p) * (1f - p);
 
-        float pC = clamp01(elapsed / (float) DRAW_C_MS);
-        float pS = clamp01((elapsed - S_DELAY_MS) / (float) DRAW_S_MS);
-        pC = easeOut(pC);
-        pS = easeOut(pS);
+        float breath = (float) Math.sin(mIdlePhase * Math.PI * 2.0) * 0.5f + 0.5f;
+        float floatY = p >= 1f ? (breath - 0.5f) * dp(2.0f) : 0f;
+        float cx = w * 0.5f;
+        float cy = h * 0.5f;
 
-        float bloomC = clamp01((elapsed - DRAW_C_MS) / (float) BLOOM_MS);
-        float bloomS = clamp01((elapsed - S_DELAY_MS - DRAW_S_MS) / (float) BLOOM_MS);
-        boolean settled = pC >= 1f && pS >= 1f;
+        // Pulsing crimson radial halo
+        mHaloPaint.setAlpha(Math.round((155 + breath * 95) * eased));
+        canvas.drawCircle(cx, cy, Math.min(w, h) * 0.66f, mHaloPaint);
 
-        // Gentle breathing + float once the mark has landed.
-        float breath = (float) Math.sin(mIdlePhase * Math.PI * 2f) * 0.5f + 0.5f;
-        float floatY = settled ? (breath - 0.5f) * dp(1.6f) : 0f;
+        // Sweeping crimson orbital ring arcs
+        float spinDeg = mIdlePhase * 360f;
+        mOrbitPaint.setAlpha(Math.round(165 * eased));
+        canvas.drawArc(mOrbitRect, spinDeg - 40f, 92f * eased, false, mOrbitPaint);
+        mOrbitSubPaint.setAlpha(Math.round(125 * eased));
+        canvas.drawArc(mOrbitRect, spinDeg + 145f, 64f * eased, false, mOrbitSubPaint);
 
-        canvas.save();
-        canvas.translate(0f, floatY);
-
-        // Backdrop halo — very faint, gives the mark some air on the black console.
-        if (mHaloPaint.getShader() != null) {
-            mHaloPaint.setAlpha((int) (46 + 26 * breath * (settled ? 1f : 0.3f)));
-            canvas.drawRect(0, 0, getWidth(), getHeight(), mHaloPaint);
-        }
-
-        drawLetter(canvas, mScaledC, mLenC * mScale, pC, bloomC, breath, settled);
-        drawLetter(canvas, mScaledS, mLenS * mScale, pS, bloomS, breath, settled);
-
-        if (settled) drawShine(canvas);
-
-        canvas.restore();
-    }
-
-    private void drawLetter(Canvas canvas, Path path, float length, float progress,
-                            float bloom, float breath, boolean settled) {
-        if (progress <= 0f || length <= 0f) return;
-
-        boolean partial = progress < 1f;
-        DashPathEffect effect = null;
-        if (partial) {
-            // One dash as long as the path, offset so only the drawn part shows.
-            effect = new DashPathEffect(new float[]{length, length}, length * (1f - progress));
-        }
-
-        // Glow underlay: strong while the letter lands, then a calm breathing halo.
-        float glowAlpha = settled ? 26f + 22f * breath : 30f + 70f * bloom;
-        mGlowPaint.setPathEffect(effect);
-        mGlowPaint.setAlpha((int) Math.min(255f, glowAlpha));
-        canvas.drawPath(path, mGlowPaint);
-
-        mInkPaint.setPathEffect(effect);
-        mInkPaint.setAlpha(255);
-        canvas.drawPath(path, mInkPaint);
-
-        // Bright tip riding ahead of the ink while the letter is being drawn.
-        if (partial) {
-            mMeasure.setPath(path, false);
-            float walked = 0f;
-            float target = length * progress;
-            do {
-                float segment = mMeasure.getLength();
-                if (walked + segment >= target) {
-                    if (mMeasure.getPosTan(target - walked, mTipPos, null)) {
-                        float r = mInkPaint.getStrokeWidth() * 0.62f;
-                        mTipPaint.setAlpha(210);
-                        canvas.drawCircle(mTipPos[0], mTipPos[1], r, mTipPaint);
-                        mTipPaint.setAlpha(60);
-                        canvas.drawCircle(mTipPos[0], mTipPos[1], r * 2.1f, mTipPaint);
-                    }
-                    break;
-                }
-                walked += segment;
-            } while (mMeasure.nextContour());
+        // Centered Devil "D" logo mark with entrance scale pop + subtle breathing float
+        if (mLogoBitmap != null && !mLogoBitmap.isRecycled()) {
+            float scale = 0.78f + 0.22f * eased + (p >= 1f ? (breath - 0.5f) * 0.025f : 0f);
+            mBitmapPaint.setAlpha(Math.round(255 * eased));
+            canvas.save();
+            canvas.translate(0f, floatY);
+            canvas.scale(scale, scale, cx, cy);
+            canvas.drawBitmap(mLogoBitmap, null, mDstRect, mBitmapPaint);
+            canvas.restore();
         }
     }
 
-    /** Diagonal light band travelling across both letters. */
-    private void drawShine(Canvas canvas) {
-        if (mShineGradient == null) return;
-        float w = getWidth();
-        float travel = -w * 0.4f + (mIdlePhase * (w * 1.8f));
-        mShineMatrix.reset();
-        mShineMatrix.setTranslate(travel, 0f);
-        mShineMatrix.postRotate(18f, travel, getHeight() * 0.5f);
-        mShineGradient.setLocalMatrix(mShineMatrix);
-
-        mShinePaint.setPathEffect(null);
-        mShinePaint.setAlpha(150);
-        canvas.drawPath(mScaledC, mShinePaint);
-        canvas.drawPath(mScaledS, mShinePaint);
+    private float dp(float v) {
+        return v * getResources().getDisplayMetrics().density;
     }
-
-    private static float clamp01(float v) { return v < 0f ? 0f : Math.min(v, 1f); }
-
-    private static float easeOut(float t) {
-        float inv = 1f - t;
-        return 1f - inv * inv * inv;
-    }
-
-    private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
 }

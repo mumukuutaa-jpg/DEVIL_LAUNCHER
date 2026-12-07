@@ -1,13 +1,18 @@
 plugins {
     id 'com.android.application' version '8.7.2'
-    id 'com.google.gms.google-services'
+}
+
+if (file("google-services.json").exists()) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.warn('BUILD: app_pojavlauncher/google-services.json not found — skipping google-services plugin.')
 }
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
-    // Show clean "CS Launcher Plus v3.1" style version names.
-    String semVer = "3.1.0"
+    // Show clean "Devil Launcher Pro v1.0.0" style version names.
+    String semVer = "1.0.0"
     
     // Try to get a git tag for the full version
     ByteArrayOutputStream TAG = new ByteArrayOutputStream()
@@ -114,8 +119,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "CS Launcher Plus"
-            resValue "string", "app_short_name", "CS Launcher Plus"
+            resValue "string", "app_name", "Devil Launcher Pro"
+            resValue "string", "app_short_name", "Devil Launcher Pro"
             resValue 'string', 'application_package', 'com.cslaucher.plus.debug'
             resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.scoped.gamefolder.debug'
             resValue 'string', 'shareProviderAuthority', 'com.cslaucher.plus.scoped.controlfolder.debug'
@@ -138,8 +143,8 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             signingConfig signingConfigs.release
-            resValue "string", "app_name", "CS Launcher Plus"
-            resValue "string", "app_short_name", "CS Launcher Plus"
+            resValue "string", "app_name", "Devil Launcher Pro"
+            resValue "string", "app_short_name", "Devil Launcher Pro"
             resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.gamefolder'
             resValue 'string', 'application_package', 'com.cslaucher.plus'
         }
@@ -184,6 +189,14 @@ android {
     }
 
     buildToolsVersion = '34.0.0'
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = variant.buildType.name == "release"
+                    ? "DEVIL-LAUNCHR-1.0.0.apk"
+                    : "DEVIL-LAUNCHR-1.0.0-${variant.buildType.name}.apk"
+        }
+    }
 }
 
 afterEvaluate {

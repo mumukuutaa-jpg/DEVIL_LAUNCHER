@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ✦ Compact instance chip — icon + name + ⋮ (play + favorite kept small).
-     No large background imagery: the async background slot is zero-sized. -->
+<!-- DEVIL LAUNCHER PRO — sleek two-line instance blade-chip (icon + name + version/loader + play + ⋮). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/lib_card_root"
-    android:layout_width="188dp"
-    android:layout_height="48dp"
+    android:layout_width="206dp"
+    android:layout_height="54dp"
     android:layout_marginHorizontal="4dp"
     android:background="@drawable/bg_lh_glass"
     android:stateListAnimator="@animator/card_press_anim"
@@ -19,11 +18,11 @@
         android:layout_height="0dp"
         android:visibility="gone" />
 
-    <!-- Primary indicator: slim accent strip on the leading edge -->
+    <!-- Primary indicator: glowing crimson vertical bar on the leading edge -->
     <View
         android:id="@+id/lib_card_primary"
-        android:layout_width="3dp"
-        android:layout_height="22dp"
+        android:layout_width="3.5dp"
+        android:layout_height="26dp"
         android:layout_gravity="start|center_vertical"
         android:layout_marginStart="7dp"
         android:background="@drawable/bg_lh_primary_strip" />
@@ -31,13 +30,13 @@
     <!-- Favorite star — tiny, pinned top-end -->
     <ImageView
         android:id="@+id/lib_card_fav"
-        android:layout_width="12dp"
-        android:layout_height="12dp"
+        android:layout_width="11dp"
+        android:layout_height="11dp"
         android:layout_gravity="top|end"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="30dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="31dp"
         android:src="@drawable/ic_csp_star_filled"
-        app:tint="#D8C79A"
+        app:tint="#FF6B76"
         android:contentDescription="@null" />
 
     <LinearLayout
@@ -46,46 +45,54 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_gravity="center_vertical"
-        android:paddingStart="14dp"
+        android:paddingStart="15dp"
         android:paddingEnd="4dp">
 
         <ImageView
             android:id="@+id/lib_card_icon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:scaleType="fitCenter"
             android:contentDescription="@null" />
 
-        <TextView
-            android:id="@+id/lib_card_name"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="9dp"
             android:layout_marginEnd="4dp"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:textColor="#F0F0F3"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:includeFontPadding="false" />
+            android:orientation="vertical">
 
-        <!-- Meta slot (kept for the adapter; hidden in the compact chip) -->
-        <TextView
-            android:id="@+id/lib_card_meta"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone"
-            android:textSize="9sp"
-            android:textColor="#A6A1B5"
-            android:includeFontPadding="false" />
+            <TextView
+                android:id="@+id/lib_card_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textColor="#F7F3F4"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
 
-        <!-- Quick play — small ghost circle -->
+            <!-- Version & loader sub-line surfaced for quick scannability -->
+            <TextView
+                android:id="@+id/lib_card_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="9sp"
+                android:textColor="#B59FA6"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+
+        <!-- Quick play — subtle crimson-rimmed well -->
         <FrameLayout
             android:id="@+id/lib_card_play"
             android:layout_width="28dp"
             android:layout_height="28dp"
-            android:background="@drawable/bg_cs_ghost_button"
+            android:background="@drawable/bg_lh_card_icon"
             android:clickable="true"
             android:focusable="true">
             <ImageView
@@ -93,16 +100,15 @@
                 android:layout_height="13dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_play_arrow"
-                app:tint="#C9C4D8"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
+                app:tint="#FF5C69"
                 android:contentDescription="@null" />
         </FrameLayout>
 
         <!-- ⋮ menu — always present -->
         <FrameLayout
             android:id="@+id/lib_card_more"
-            android:layout_width="34dp"
-            android:layout_height="40dp"
+            android:layout_width="32dp"
+            android:layout_height="42dp"
             android:clickable="true"
             android:focusable="true">
             <ImageView
@@ -110,8 +116,7 @@
                 android:layout_height="16dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_more_vert"
-                app:tint="#C9C4D8"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
+                app:tint="#CDBBC1"
                 android:contentDescription="Instance menu" />
         </FrameLayout>
     </LinearLayout>

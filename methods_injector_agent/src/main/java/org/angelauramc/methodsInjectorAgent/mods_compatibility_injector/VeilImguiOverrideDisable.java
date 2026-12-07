@@ -47,10 +47,10 @@ public class VeilImguiOverrideDisable extends ClassVisitor implements ClassFileT
             if (name.equals("setImGuiPath")
                     && desc.equals("()V")) {
                 try { // Minecraft makes it ugly if we use println
-                    System.out.write(("CS Launcher: Patching VeilImGuiImpl for faulty setImGuiPath()...\n" +
+                    System.out.write(("Devil Launcher Pro: Patching VeilImGuiImpl for faulty setImGuiPath()...\n" +
                             "This issue is fixed in Veil 3.1.1 and above. See https://github.com/FoundryMC/Veil/commit/8e0e09365049a106bfa3634e2ed78a0310c5b4df\n" +
-                            "The intended target of this patch is Veil 3.1.0 and below. If you see this log output without Veil 3.1.0 or lower running, please report it to Craft Studio.\n" +
-                            "https://github.com/PAPA20000/CSL/issues/new").getBytes());
+                            "The intended target of this patch is Veil 3.1.0 and below. If you see this log output without Veil 3.1.0 or lower running, please open an issue on Devil Launcher Pro.\n" +
+                            "https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER/issues/new").getBytes());
 
                     System.out.flush();
                 } catch (Exception ignored) {}

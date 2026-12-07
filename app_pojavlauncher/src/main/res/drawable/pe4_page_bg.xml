@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora page bg — deep space with teal bloom -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:startColor="#141821"
-        android:centerColor="#0D1016"
-        android:endColor="#080A0F"
-        android:centerY="0.28" />
-</shape>
+<!-- DEVIL LAUNCHER PRO — profile editor obsidian page with subtle crimson glow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#170C10"
+                android:centerColor="#0E080B"
+                android:endColor="#080507"
+                android:centerY="0.28" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.18"
+                android:centerY="0.0"
+                android:gradientRadius="560dp"
+                android:startColor="#18E50914"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

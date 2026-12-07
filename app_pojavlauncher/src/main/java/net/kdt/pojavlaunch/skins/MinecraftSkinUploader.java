@@ -30,7 +30,7 @@ public final class MinecraftSkinUploader {
         c.setRequestProperty("Authorization", "Bearer " + account.accessToken);
         c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
         c.setRequestProperty("Accept", "application/json");
-        c.setRequestProperty("User-Agent", "CSLauncher/" + BuildConfig.VERSION_NAME);
+        c.setRequestProperty("User-Agent", "DevilLauncherPro/" + BuildConfig.VERSION_NAME);
         try (OutputStream out = c.getOutputStream()) {
             write(out, "--" + boundary + "\r\nContent-Disposition: form-data; name=\"variant\"\r\n\r\n"
                     + (slim ? "slim" : "classic") + "\r\n");

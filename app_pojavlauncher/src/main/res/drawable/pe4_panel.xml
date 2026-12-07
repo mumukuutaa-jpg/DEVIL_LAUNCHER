@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora panel surface — deep glass -->
+<!-- DEVIL LAUNCHER PRO — profile editor glass panel. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="22dp" />
-    <solid android:color="#12161F" />
-    <stroke android:width="1dp" android:color="#26303E" />
+    <corners android:radius="18dp" />
+    <solid android:color="#150C10" />
+    <stroke android:width="1dp" android:color="#3B1E26" />
 </shape>

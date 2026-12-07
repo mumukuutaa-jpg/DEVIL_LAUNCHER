@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher mark tile behind the logo in the top-left brand cluster. -->
+<!-- DEVIL LAUNCHER PRO — crimson-framed obsidian mark tile behind the "D" logo. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="10dp" />
-    <gradient android:angle="270" android:startColor="#26FFFFFF" android:endColor="#0DFFFFFF" />
-    <stroke android:width="1dp" android:color="#33FFFFFF" />
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.5"
+        android:gradientRadius="26dp"
+        android:startColor="#4AE50914"
+        android:endColor="#FF0D070A" />
+    <stroke android:width="1dp" android:color="#80E50914" />
 </shape>

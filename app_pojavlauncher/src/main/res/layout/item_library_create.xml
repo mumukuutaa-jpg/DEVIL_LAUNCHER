@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "New Instance" chip — same proportions as the compact instance cards. -->
+<!-- DEVIL LAUNCHER PRO — dashed crimson "New Instance" chip matching card proportions. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/lib_create_root"
-    android:layout_width="188dp"
-    android:layout_height="48dp"
+    android:layout_width="192dp"
+    android:layout_height="54dp"
     android:layout_marginHorizontal="4dp"
     android:background="@drawable/bg_lh_create_card"
     android:clipToOutline="true"
@@ -22,7 +22,7 @@
             android:layout_width="17dp"
             android:layout_height="17dp"
             android:src="@drawable/ic_add"
-            app:tint="#C9B8FF"
+            app:tint="#FF6B76"
             android:contentDescription="@null" />
 
         <TextView
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="New Instance"
-            android:textColor="#C9B8FF"
+            android:textColor="#FF858F"
             android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.04"

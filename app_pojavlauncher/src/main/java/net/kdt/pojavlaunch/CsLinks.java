@@ -18,12 +18,11 @@ import androidx.annotation.NonNull;
  */
 public final class CsLinks {
 
-    /** Same invite as {@code AboutFragment}. */
-    public static final String DISCORD = "https://discord.gg/bpgYQMA59D";
-    /** Same channel as {@code CsClientPromoDialog}. */
-    public static final String YOUTUBE = "https://youtube.com/@craft-studio-official";
-    public static final String WEBSITE = "https://cs-launchel.vercel.app/";
-    public static final String GITHUB = "https://github.com/craftstudioteam";
+    /** Community channels for Devil Launcher Pro. */
+    public static final String DISCORD = "https://discord.gg/26MA9a2Xk";
+    public static final String YOUTUBE = "https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa";
+    public static final String WEBSITE = "https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER";
+    public static final String GITHUB = "https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER";
 
     private CsLinks() {}
 

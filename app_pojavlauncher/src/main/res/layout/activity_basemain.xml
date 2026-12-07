@@ -44,8 +44,8 @@
 					android:layout_height="wrap_content"
 					android:layout_marginTop="16dp"
 					android:letterSpacing="0.22"
-					android:text="CS LAUNCHER PLUS"
-					android:textColor="#B9BBC4"
+					android:text="DEVIL LAUNCHER PRO"
+					android:textColor="#FF6B76"
 					android:textSize="10sp"
 					android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
 					android:layout_height="wrap_content"
 					android:layout_marginTop="6dp"
 					android:text="@string/cs_stage_title"
-					android:textColor="#F2F2F6"
+					android:textColor="#F5F2F3"
 					android:textSize="17sp"
 					android:textStyle="bold" />
 
@@ -63,7 +63,7 @@
 					android:layout_height="28dp"
 					android:layout_marginTop="14dp"
 					android:indeterminate="true"
-					android:indeterminateTint="#B9BBC4" />
+					android:indeterminateTint="#E50914" />
 
 				<TextView
 					android:layout_width="wrap_content"

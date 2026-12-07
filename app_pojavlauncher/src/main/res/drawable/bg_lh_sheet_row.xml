@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Action row inside the bottom sheet. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="#33E50914">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#241B33" />
-            <corners android:radius="14dp" />
+            <solid android:color="#221116" />
+            <corners android:radius="12dp" />
+            <stroke android:width="0.75dp" android:color="#3D1C24" />
         </shape>
     </item>
 </ripple>

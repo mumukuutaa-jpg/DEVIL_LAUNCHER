@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora RAM slider track — teal progress fill -->
+<!-- DEVIL LAUNCHER PRO — profile editor RAM slider track (crimson fill). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="5dp" />
-            <solid android:color="#1A2230" />
+            <solid android:color="#261318" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -13,8 +13,9 @@
                 <corners android:radius="5dp" />
                 <gradient
                     android:angle="0"
-                    android:startColor="#D4D8E0"
-                    android:endColor="#B9BEC7" />
+                    android:startColor="#9E0611"
+                    android:centerColor="#E50914"
+                    android:endColor="#FF6B76" />
             </shape>
         </clip>
     </item>

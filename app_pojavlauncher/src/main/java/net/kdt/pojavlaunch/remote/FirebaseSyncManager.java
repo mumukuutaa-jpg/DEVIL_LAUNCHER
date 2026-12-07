@@ -105,8 +105,11 @@ public final class FirebaseSyncManager {
         String custom = dbUrlFromPrefs(ctx);
         if (!custom.isEmpty()) return custom;
         try {
-            String res = ctx.getString(R.string.firebase_database_url);
-            if (res != null && res.startsWith("https://")) return res;
+            int resId = ctx.getResources().getIdentifier("firebase_database_url", "string", ctx.getPackageName());
+            if (resId != 0) {
+                String res = ctx.getString(resId);
+                if (res != null && res.startsWith("https://")) return res;
+            }
         } catch (Throwable ignored) {}
         return "https://cs-launcher-v3-default-rtdb.asia-southeast1.firebasedatabase.app";
     }
@@ -368,7 +371,7 @@ public final class FirebaseSyncManager {
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setConnectTimeout(15000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "CSLauncher-Updater/" + version);
+                conn.setRequestProperty("User-Agent", "DevilLauncherPro-Updater/" + version);
                 conn.connect();
 
                 int responseCode = conn.getResponseCode();
@@ -655,7 +658,7 @@ public final class FirebaseSyncManager {
         if (hasUpdate()) {
             checkForUpdate(act);
         } else {
-            CsPopup.show(act, "✅ CS LAUNCHER PLUS is up to date!");
+            CsPopup.show(act, "✅ DEVIL LAUNCHER PRO is up to date!");
         }
     }
 }

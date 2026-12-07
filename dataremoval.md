@@ -1,5 +1,5 @@
-# Remove CS Launcher account data
-CS Launcher uses two types of accounts:
+# Remove Devil Launcher Pro account data
+Devil Launcher Pro supports multiple account types, including:
 - Local accounts
 - Microsoft accounts
 <br>
@@ -10,6 +10,6 @@ If you wish to remove a local account or a Microsoft account from the launcher:<
 3. All account data stored in the launcher will be removed immediately.
 <br>
 
-Your account data is not shared with any third parties (except Microsoft, of course)<br>
+Your account data is not shared with any third parties (except Microsoft, of course).<br>
 If you need to remove all of your Microsoft account data, go to:<br>
 https://aka.ms/CloseAccount

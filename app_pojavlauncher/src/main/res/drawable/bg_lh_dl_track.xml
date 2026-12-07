@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Premium determinate progress bar for the home download card.
-     Track: soft inset well. Progress: multi-stop lavender→platinum glow with
-     a bright leading edge; a secondaryProgress layer carries the animated
-     shimmer sweep (driven from code by animating secondaryProgress). -->
+<!-- DEVIL LAUNCHER PRO — fiery crimson determinate download progress bar. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="5dp" />
-            <solid android:color="#241F38" />
-            <stroke android:width="0.7dp" android:color="#3A3358" />
+            <solid android:color="#261318" />
+            <stroke android:width="0.7dp" android:color="#4D232D" />
         </shape>
     </item>
 
@@ -16,7 +13,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <solid android:color="#33B7ADE0" />
+                <solid android:color="#3DFF6B76" />
             </shape>
         </clip>
     </item>
@@ -28,9 +25,9 @@
                 <gradient
                     android:type="linear"
                     android:angle="0"
-                    android:startColor="#6C5FB8"
-                    android:centerColor="#A99BE8"
-                    android:endColor="#F3F0FF" />
+                    android:startColor="#8F0610"
+                    android:centerColor="#E50914"
+                    android:endColor="#FF8A93" />
             </shape>
         </clip>
     </item>

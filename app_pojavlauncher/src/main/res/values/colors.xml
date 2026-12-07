@@ -71,61 +71,61 @@
     <color name="ar_text_primary">#E0F7FA</color>
     <color name="ar_text_secondary">#80C8D4</color>
 
-    <!-- ── CS Launcher Plus Premium Theme (Dark Gaming Theme) ── -->
+    <!-- ── DEVIL LAUNCHER PRO Theme (Obsidian + Crimson Dark Gaming) ── -->
     <!-- Base backgrounds -->
-    <color name="bg_primary">#0B0B0E</color>
-    <color name="bg_launcher_dark">#0B0B0E</color>
-    <color name="bg_sidebar">#121212</color>
-    <color name="bg_header">#1E1E1E</color>
-    <color name="bg_bottom_bar">#222222</color>
-    <color name="bg_card">#1C1C1C</color>
-    <color name="bg_card_dark">#2C2C2C</color>
-    <color name="bg_elevated">#242424</color>
-    <color name="bg_client_features">#111217</color>
-    <color name="bg_client_features_card">#1B1C22</color>
+    <color name="bg_primary">#090608</color>
+    <color name="bg_launcher_dark">#090608</color>
+    <color name="bg_sidebar">#11090C</color>
+    <color name="bg_header">#1B0F14</color>
+    <color name="bg_bottom_bar">#1B0F14</color>
+    <color name="bg_card">#170D11</color>
+    <color name="bg_card_dark">#241218</color>
+    <color name="bg_elevated">#211116</color>
+    <color name="bg_client_features">#10090C</color>
+    <color name="bg_client_features_card">#1A0E13</color>
 
-    <!-- Accent colors (Neon Green + Purple) -->
-    <color name="accent_primary">#FFFFFF</color>
-    <color name="accent_light">#B9BBC4</color>
-    <color name="accent_purple">#D0D0D0</color>
-    <color name="accent_purple_client">#22C9CB</color>
-    <color name="accent_purple_deep">#888888</color>
-    <color name="accent_bg_subtle">#1A1C2C</color>
-    <color name="accent_border">#FFFFFF</color>
+    <!-- Accent colors (Devil Crimson + Ember Scarlet) -->
+    <color name="accent_primary">#E50914</color>
+    <color name="accent_light">#FF5C69</color>
+    <color name="accent_purple">#FF3B4A</color>
+    <color name="accent_purple_client">#FF3B4A</color>
+    <color name="accent_purple_deep">#9E0611</color>
+    <color name="accent_bg_subtle">#240E13</color>
+    <color name="accent_border">#E50914</color>
 
     <!-- Legacy/Alias colors (kept for back-compat) -->
-    <color name="accent_green">#FFFFFF</color>
-    <color name="accent_green_light">#B9BBC4</color>
-    <color name="accent_green_bg">#1A1C2C</color>
-    <color name="accent_green_border">#FFFFFF</color>
+    <color name="accent_green">#E50914</color>
+    <color name="accent_green_light">#FF6B76</color>
+    <color name="accent_green_bg">#240E13</color>
+    <color name="accent_green_border">#E50914</color>
 
     <!-- Text -->
     <color name="text_primary_white">#FFFFFF</color>
-    <color name="text_primary_light">#FFFFFF</color>
+    <color name="text_primary_light">#F5F1F2</color>
     <color name="text_primary">#FFFFFFFF</color>
-    <color name="text_secondary_light">#9CA3AF</color>
-    <color name="text_secondary_dim">#6B7280</color>
-    <color name="text_secondary">#8FFFFFFF</color>
+    <color name="text_secondary_light">#B8A8AE</color>
+    <color name="text_secondary_dim">#7A6B70</color>
+    <color name="text_secondary">#99F5EBEF</color>
 
     <!-- Dividers / Borders -->
-    <color name="border_default">#2A2A2A</color>
-    <color name="border_hover">#FFFFFF</color>
-    <color name="divider_color">#333333</color>
+    <color name="border_default">#361B23</color>
+    <color name="border_hover">#E50914</color>
+    <color name="divider_color">#381C24</color>
 
     <!-- PLAY button -->
-    <color name="play_btn_bg">#FFFFFF</color>
-    <color name="play_btn_text">#0D0D0D</color>
+    <color name="play_btn_bg">#E50914</color>
+    <color name="play_btn_text">#FFFFFF</color>
 
     <!-- Settings UI Colors -->
-    <color name="settings_bg">#080A0F</color>
-    <color name="card_bg">#0D1410</color>
-    <color name="card_bg_pressed">#162018</color>
-    <color name="neon_green">#62D99B</color>
-    <color name="neon_green_dim">#3F62D99B</color>
-    <color name="stroke_neon">#3F62D99B</color>
-    <color name="like_active">#FF4444</color>
+    <color name="settings_bg">#0A0608</color>
+    <color name="card_bg">#160B0F</color>
+    <color name="card_bg_pressed">#241117</color>
+    <color name="neon_green">#FF3B4A</color>
+    <color name="neon_green_dim">#40E50914</color>
+    <color name="stroke_neon">#52E50914</color>
+    <color name="like_active">#FF2A3B</color>
     <color name="installed_color">#22C55E</color>
 
-    <color name="bg_nav_item_active">#AAFFFFFF</color>
-    <color name="premium_cyan">#D0D0D0</color>
+    <color name="bg_nav_item_active">#CCE50914</color>
+    <color name="premium_cyan">#FF3B4A</color>
 </resources>

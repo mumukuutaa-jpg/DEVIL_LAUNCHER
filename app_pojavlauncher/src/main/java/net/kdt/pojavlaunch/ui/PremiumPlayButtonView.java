@@ -111,13 +111,13 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
 
         mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFFFAFAFC, 0xFFFFFFFF, 0xFFBFC1CB},
+                new int[]{0xFFFF2B3A, 0xFFE50914, 0xFF8B050F},
                 new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
-        mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
-                new int[]{0x00FFFFFF, 0x7FFFFFFF, 0x00FFFFFF},
+        mSheenGradient = new LinearGradient(0, 0, w * 0.34f, h,
+                new int[]{0x00FFFFFF, 0x66FFE0E3, 0x00FFFFFF},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
-                new int[]{0x00FFFFFF, 0x66FFFFFF, 0xCCD0D0D0, 0x66FFFFFF, 0x00FFFFFF},
+                new int[]{0x00FF2A3B, 0x77FF6B76, 0xCCFFD2D6, 0x77FF6B76, 0x00FF2A3B},
                 new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
         mBasePaint.setShader(mBaseGradient);
         mSheenPaint.setShader(mSheenGradient);
@@ -172,7 +172,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             android.widget.ImageView icon = (android.widget.ImageView) getChildAt(0);
             icon.setImageResource(stop ? net.kdt.pojavlaunch.R.drawable.ic_stop_square
                     : net.kdt.pojavlaunch.R.drawable.ic_play_arrow);
-            icon.setColorFilter(stop ? 0xFFFFFFFF : 0xFF0E0E11);
+            icon.setColorFilter(stop ? 0xFFFF6B76 : 0xFFFFFFFF);
         }
         invalidate();
     }
@@ -311,7 +311,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         canvas.clipPath(mRoundPath);
         if (mStopMode) {
             mBasePaint.setShader(null);
-            mBasePaint.setColor(0xFFE53945);
+            mBasePaint.setColor(0xFF280B10);
         }
         canvas.drawPath(mRoundPath, mBasePaint);
         if (mStopMode) mBasePaint.setShader(mBaseGradient);
@@ -339,12 +339,12 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x55D0D0D0);
-            mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
+            mStrokePaint.setColor(0x66FF2A3B);
+            mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.4f));
             canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0x99F3F3F7 : 0x66FFFFFF);
-        mStrokePaint.setStrokeWidth(dp(1.15f));
+        mStrokePaint.setColor(mStopMode ? 0xFFFF5C69 : mLaunching ? 0xCCFF9EA5 : 0x80FF8A93);
+        mStrokePaint.setStrokeWidth(dp(1.25f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
         drawParticles(canvas);
@@ -378,8 +378,8 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         for (int i = 0; i < PARTICLE_COUNT; i++) {
             int life = mPLife[i];
             if (life <= 0) continue;
-            int alpha = Math.min(220, life * 9);
-            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xD0D0D0 : 0xFFFFFF));
+            int alpha = Math.min(230, life * 9);
+            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xFF2A3B : (i % 3 == 1 ? 0xFF8A93 : 0xFFFFFF)));
             canvas.drawCircle(mPX[i], mPY[i], dp(i % 4 == 0 ? 1.7f : 1.1f), mParticlePaint);
         }
     }

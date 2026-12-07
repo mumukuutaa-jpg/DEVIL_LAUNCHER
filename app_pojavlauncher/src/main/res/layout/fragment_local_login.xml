@@ -172,8 +172,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="CS LAUNCHER PLUS  ·  NO PASSWORD"
-                    android:textColor="#4F5460"
+                    android:text="DEVIL LAUNCHER PRO  ·  NO PASSWORD"
+                    android:textColor="#8A6C75"
                     android:textSize="8.5sp" />
 
                 <View

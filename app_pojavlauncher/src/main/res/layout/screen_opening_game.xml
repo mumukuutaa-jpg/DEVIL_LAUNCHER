@@ -11,7 +11,7 @@
     android:id="@+id/sg_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0B0E"
+    android:background="#090608"
     android:clickable="true"
     android:focusable="true">
 
@@ -59,7 +59,7 @@
             android:layout_marginTop="22dp"
             android:letterSpacing="0.24"
             android:text="@string/sg_boot_eyebrow"
-            android:textColor="#7C7C88"
+            android:textColor="#FF5C69"
             android:textSize="10.5sp"
             android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="30dp"
         android:indeterminate="true"
-        android:indeterminateTint="#B9BBC4"
+        android:indeterminateTint="#E50914"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/sg_column" />

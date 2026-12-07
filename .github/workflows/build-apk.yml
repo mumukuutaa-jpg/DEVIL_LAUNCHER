@@ -1,0 +1,84 @@
+name: Build DEVIL-LAUNCHR-1.0.0 APK
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 27.3.13750724 & Build Tools 34.0.0
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Populate missing prebuilt renderer libs from upstream parent release
+        run: |
+          if [ ! -f app_pojavlauncher/src/main/jniLibs/arm64-v8a/libgl4es_115.so ]; then
+            curl -fsSL -o /tmp/upstream.apk \
+              "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk"
+            mkdir -p /tmp/upstream_libs
+            unzip -q -o /tmp/upstream.apk "lib/arm64-v8a/*" "lib/armeabi-v7a/*" -d /tmp/upstream_libs
+            # Remove libs compiled from this repo's own JNI sources or supplied by Gradle/AAR dependencies
+            rm -f /tmp/upstream_libs/lib/*/libpojavexec.so \
+                  /tmp/upstream_libs/lib/*/libpojavexec_awt.so \
+                  /tmp/upstream_libs/lib/*/libexithook.so \
+                  /tmp/upstream_libs/lib/*/liblinkerhook.so \
+                  /tmp/upstream_libs/lib/*/libawt_xawt.so \
+                  /tmp/upstream_libs/lib/*/libc++_shared.so \
+                  /tmp/upstream_libs/lib/*/libbytehook.so \
+                  /tmp/upstream_libs/lib/*/libjnidispatch.so \
+                  /tmp/upstream_libs/lib/*/libpl_droidsonroids_gif.so
+            mkdir -p app_pojavlauncher/src/main/jniLibs/arm64-v8a \
+                     app_pojavlauncher/src/main/jniLibs/armeabi-v7a
+            cp -rn /tmp/upstream_libs/lib/arm64-v8a/. app_pojavlauncher/src/main/jniLibs/arm64-v8a/ || true
+            cp -rn /tmp/upstream_libs/lib/armeabi-v7a/. app_pojavlauncher/src/main/jniLibs/armeabi-v7a/ || true
+            rm -rf /tmp/upstream.apk /tmp/upstream_libs
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
+        run: ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify APK output
+        run: |
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
+            cp "$FOUND" "$APK_PATH"
+          fi
+          ls -lh "$APK_PATH"
+
+      - name: Upload DEVIL-LAUNCHR-1.0.0.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEVIL-LAUNCHR-1.0.0
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk
+          if-no-files-found: error
+          retention-days: 30

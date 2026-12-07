@@ -41,7 +41,7 @@ import java.lang.ref.WeakReference;
  */
 public final class TutorialOverlayView extends FrameLayout {
 
-    private static final int SKIP_TEXT_COLOR = 0xFFA89EC8;
+    private static final int SKIP_TEXT_COLOR = 0xFFC4A1AA;
     private static final float SPOTLIGHT_GAP = 8f;
     private static final float FINGER_SIZE   = 44f;
 

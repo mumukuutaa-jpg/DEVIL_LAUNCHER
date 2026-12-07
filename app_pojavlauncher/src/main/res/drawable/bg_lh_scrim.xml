@@ -1,32 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-screen legibility treatment over the instance artwork:
-     1. vertical depth (light top → heavy bottom) for the library band,
-     2. left anchor so the 3D player separates cleanly from the scene,
-     3. soft right veil so the launch cluster stays readable.
-     Atmosphere without competing with the UI. -->
+<!-- DEVIL LAUNCHER PRO — dark obsidian stage scrim with subtle crimson arena glow. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- vertical depth: light top to heavy obsidian bottom for the library carousel -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#660B0713"
-                android:centerColor="#5C0B0713"
-                android:endColor="#F20B0713" />
+                android:startColor="#70090608"
+                android:centerColor="#5C090608"
+                android:endColor="#F5090608" />
         </shape>
     </item>
+    <!-- left edge vignette behind floating dock -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#B00B0713"
-                android:centerColor="#4D0B0713"
-                android:endColor="#140B0713" />
+                android:startColor="#BA090608"
+                android:centerColor="#48090608"
+                android:endColor="#14090608" />
         </shape>
     </item>
+    <!-- right edge soft veil -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="180"
-                android:startColor="#660B0713"
-                android:centerColor="#260B0713"
-                android:endColor="#000B0713" />
+                android:startColor="#6E090608"
+                android:centerColor="#24090608"
+                android:endColor="#00090608" />
+        </shape>
+    </item>
+    <!-- subtle crimson ember arena halo rising behind the 3D player and launch capsule -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.72"
+                android:gradientRadius="360dp"
+                android:startColor="#2CE50914"
+                android:centerColor="#108F0610"
+                android:endColor="#00090608" />
         </shape>
     </item>
 </layer-list>

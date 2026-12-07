@@ -27,7 +27,7 @@ import net.kdt.pojavlaunch.R;
 public final class CsClientPromoDialog extends DialogFragment {
 
     public static final String TAG = "CS_CLIENT_PROMO_DIALOG";
-    private static final String YOUTUBE_URL = "https://youtube.com/@craft-studio-official?si=WmZNedIAnp4QcToO";
+    private static final String YOUTUBE_URL = net.kdt.pojavlaunch.CsLinks.YOUTUBE;
 
     public static void show(@NonNull FragmentActivity activity) {
         new CsClientPromoDialog().show(activity.getSupportFragmentManager(), TAG);

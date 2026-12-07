@@ -132,7 +132,7 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         holder.fav.setVisibility(profile.favorite ? View.VISIBLE : View.GONE);
 
         holder.icon.setImageResource(R.drawable.ic_layers);
-        holder.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF8B5CF6));
+        holder.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFE50914));
         PojavApplication.sExecutorService.execute(() -> {
             Drawable icon = ProfileIconCache.fetchIcon(holder.icon.getResources(), key, profile.icon);
             Tools.runOnUiThread(() -> {

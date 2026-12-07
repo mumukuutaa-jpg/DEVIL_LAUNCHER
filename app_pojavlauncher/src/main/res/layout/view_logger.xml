@@ -392,9 +392,9 @@
                             android:gravity="center"
                             android:letterSpacing="0.22"
                             android:maxLines="1"
-                            android:text="CS LAUNCHER"
+                            android:text="DEVIL LAUNCHER"
                             android:textColor="#FFFFFF"
-                            android:textSize="19sp"
+                            android:textSize="18sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
 
@@ -404,9 +404,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:gravity="center"
-                            android:letterSpacing="0.14"
-                            android:text="PLUS  •  CRAFT STUDIO"
-                            android:textColor="#777984"
+                            android:letterSpacing="0.18"
+                            android:text="PRO  •  CRIMSON ENGINE"
+                            android:textColor="#FF6B76"
                             android:textSize="8sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />

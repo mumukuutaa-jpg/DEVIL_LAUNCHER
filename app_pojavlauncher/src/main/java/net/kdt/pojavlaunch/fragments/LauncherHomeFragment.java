@@ -253,12 +253,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // clear of a notch in fullscreen landscape regardless of dispatch.
         content.post(() -> applyCutoutPaddingDirect(content));
 
-        // Background artwork: dim + desaturate so it stays atmospheric and
-        // never competes with the player, titles or controls.
+        // Background artwork: subtle warm crimson-obsidian tone so it stays
+        // atmospheric and frames the 3D player and controls.
         android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[]{
-                0.90f, 0, 0, 0, 0,
-                0, 0.90f, 0, 0, 0,
-                0, 0, 0.94f, 0, 0,
+                0.94f, 0, 0, 0, 0,
+                0, 0.86f, 0, 0, 0,
+                0, 0, 0.88f, 0, 0,
                 0, 0, 0, 1, 0});
         android.graphics.ColorMatrixColorFilter filter = new android.graphics.ColorMatrixColorFilter(cm);
         mBgA.setColorFilter(filter);
@@ -1449,8 +1449,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LinearLayout buttons = new LinearLayout(requireContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(android.view.Gravity.END);
-        TextView cancel = pillButton("CANCEL", 0xFFC4B5FD, dp);
-        TextView delete = pillButton("DELETE", 0xFFFF6B81, dp);
+        TextView cancel = pillButton("CANCEL", 0xFFD4BEC5, dp);
+        TextView delete = pillButton("DELETE", 0xFFFF4D5A, dp);
         buttons.addView(cancel);
         buttons.addView(delete);
 
@@ -1568,7 +1568,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(0xFFC9B8FF);
+        icon.setColorFilter(0xFFFF5C69);
         int size = (int) (18 * dp);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(size, size);
         ilp.rightMargin = (int) (12 * dp);
@@ -1577,7 +1577,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView text = new TextView(ctx);
         text.setText(label);
-        text.setTextColor(0xFFEDEAF6);
+        text.setTextColor(0xFFF5F0F2);
         text.setTextSize(13.5f);
         l.addView(text);
 

@@ -164,7 +164,7 @@ public final class RemoteConfigManager {
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "CS-Launcher-V3");
+            conn.setRequestProperty("User-Agent", "Devil-Launcher-Pro");
             conn.setInstanceFollowRedirects(true);
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) return null;

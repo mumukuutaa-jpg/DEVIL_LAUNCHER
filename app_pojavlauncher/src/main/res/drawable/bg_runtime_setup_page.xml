@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-screen runtime setup page: deep charcoal with a faint warm amber
-     aura bleeding from the top — the "system install" design language. -->
+<!-- DEVIL LAUNCHER PRO — runtime setup / launch stage obsidian backdrop with crimson aura. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#0D0D11"
-                android:centerColor="#0B0B0E"
-                android:endColor="#0B0B0E"
+                android:startColor="#11090C"
+                android:centerColor="#0B0709"
+                android:endColor="#080507"
                 android:type="linear" />
         </shape>
     </item>
@@ -16,8 +15,8 @@
         <shape android:shape="oval">
             <gradient
                 android:gradientRadius="260dp"
-                android:startColor="#14D8C79A"
-                android:centerColor="#08D8C79A"
+                android:startColor="#26E50914"
+                android:centerColor="#0E9E0611"
                 android:endColor="#00000000"
                 android:type="radial" />
         </shape>

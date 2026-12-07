@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CSP SEEK THUMB — polished silver knob with obsidian core -->
+<!-- DEVIL LAUNCHER PRO — crimson seekbar knob with crisp white center. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
             <size android:width="22dp" android:height="22dp" />
-            <gradient android:angle="135" android:startColor="#FFFFFF" android:endColor="#B9BBC4" />
+            <gradient android:angle="135" android:startColor="#FF4D5A" android:endColor="#B50713" />
         </shape>
     </item>
-    <item android:width="8dp" android:height="8dp" android:gravity="center">
+    <item android:left="7dp" android:top="7dp" android:right="7dp" android:bottom="7dp">
         <shape android:shape="oval">
-            <solid android:color="#0B0B0E" />
+            <solid android:color="#FFFFFF" />
         </shape>
     </item>
 </layer-list>
