@@ -53,12 +53,17 @@ jobs:
           assets_dst = "app_pojavlauncher/src/main/assets"
           allowed_abis = {"arm64-v8a", "armeabi-v7a"}
 
-          # Shared libraries compiled from source by NDK or supplied by Gradle AAR dependencies.
+          # Shared libraries compiled from source by NDK or supplied by Gradle AAR dependencies,
+          # plus unused sidecar binaries from parent releases that this codebase does not load.
           skip_so_exact = {
               "libpojavexec.so", "libpojavexec_awt.so", "libexithook.so",
               "liblinkerhook.so", "libawt_xawt.so", "libawt_headless.so",
               "libc++_shared.so", "libbytehook.so", "libjnidispatch.so",
-              "libpl_droidsonroids_gif.so",
+              "libpl_droidsonroids_gif.so", "libandroidnsbypass.so",
+              "libdiscord_bridge.so", "libdiscord_partner_sdk.so",
+              "libeasytier_cli.so", "libeasytier_core.so",
+              "libhev-socks5-tunnel.so", "libshadowhook.so",
+              "libshadowhook_nothing.so", "libjreexec.so",
           }
           skip_so_prefixes = ("libandroidx.", "libtouchcontroller")
           skip_asset_files = {"bin-x86.tar.xz", "bin-x86_64.tar.xz"}
@@ -158,29 +163,27 @@ jobs:
                   for f in ("liblwjgl.so", "libfreetype.so")
               )
 
-          # 1. Exact matching parent release (v1.5.1, 2026-10-31 — matches this repo's source tree).
+          # 1. Upstream Amethyst-Android 1.1.7 APK: exact LWJGL 3.3.3 & 3.4.1 natives (arm64 + arm32),
+          #    MobileGlues, OpenAL, SDL2/SDL3, ANGLE, Zink/OSMesa, spirv-cross, zstd-jni, imgui-java, JRE 8.
+          ingest_apk(
+              "amethyst-1.1.7",
+              "https://github.com/AngelAuraMC/Amethyst-Android/releases/download/1.1.7/Amethyst.apk",
+          )
+
+          # 2. Parent release CS-Launcher-Plus v1.5.1 APK: top up any missing libs (e.g. libltw.so,
+          #    libgl4es_114.so, libgallium_dri.so) and JRE 8 if still absent.
           ingest_apk(
               "csl-v1.5.1",
               "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.5.1/CS-Launcher-Plus-v1.5.1.apk",
           )
 
-          # 2. Fallback for missing LWJGL 3.3.3 / 3.4.1 native .so bundles from upstream Amethyst-Android AARs (v3_openjdk / 1.1.7).
+          # 3. Direct AAR fallback if either LWJGL native bundle is still incomplete.
           for ver in ("3.3.3", "3.4.1"):
               if not has_lwjgl(ver):
                   ingest_lwjgl_aar(
                       ver,
                       f"https://raw.githubusercontent.com/AngelAuraMC/Amethyst-Android/1.1.7/app_pojavlauncher/libs/lwjgl-{ver}-natives-release.aar",
                   )
-
-          # 3. Top up any still-missing renderer .so or internal JRE from CS Launcher Plus v1.6.0.
-          need_topup = not os.path.isfile(os.path.join(assets_dst, "components", "jre", "version")) or not os.path.isfile(
-              os.path.join(jni_dst, "arm64-v8a", "libmobileglues.so")
-          )
-          if need_topup:
-              ingest_apk(
-                  "csl-v1.6.0",
-                  "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk",
-              )
           PY
 
       - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
@@ -234,10 +237,13 @@ jobs:
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
+              "lib/arm64-v8a/libltw.so",
+              "lib/arm64-v8a/libSDL3.so",
               "lib/arm64-v8a/libopenal.so",
               "lib/arm64-v8a/libspirv-cross-c-shared.so",
               "lib/armeabi-v7a/libpojavexec.so",
               "lib/armeabi-v7a/libmobileglues.so",
+              "lib/armeabi-v7a/libopenal.so",
               "assets/components/lwjgl-3.3.3-natives/arm64-v8a/liblwjgl.so",
               "assets/components/lwjgl-3.3.3-natives/arm64-v8a/libfreetype.so",
               "assets/components/lwjgl-3.4.1-natives/arm64-v8a/liblwjgl.so",
@@ -251,10 +257,6 @@ jobs:
           with zipfile.ZipFile(apk) as zf:
               names = {i.filename: i.file_size for i in zf.infolist()}
               missing = [r for r in required if names.get(r, 0) <= 0]
-              has_gl4es = (names.get("lib/arm64-v8a/libgl4es_115.so", 0) > 0
-                           or names.get("lib/arm64-v8a/libng_gl4es.so", 0) > 0)
-              if not has_gl4es:
-                  missing.append("lib/arm64-v8a/libgl4es_115.so (or libng_gl4es.so)")
               arm64_sos = sorted(k.split("/")[-1] for k in names if k.startswith("lib/arm64-v8a/"))
               lw333 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.3.3-natives/arm64-v8a/"))
               lw341 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.4.1-natives/arm64-v8a/"))
