@@ -15,7 +15,7 @@ import java.util.Set;
  * ⭐ Favorites and 🕘 Recently-Changed keys.
  *
  * Kept in its own prefs file so it never leaks into the draft/save pipeline
- * (draft init only copies primitive scalars from cslauncher_settings).
+ * (draft init only copies primitive scalars from devillauncher_settings).
  */
 public final class SettingsMetaStore {
 

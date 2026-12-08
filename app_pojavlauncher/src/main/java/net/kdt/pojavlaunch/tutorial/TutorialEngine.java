@@ -29,7 +29,7 @@ public final class TutorialEngine {
 
     private TutorialEngine() { }
 
-    private static final String PREFS_NAME = "cslauncher_settings";
+    private static final String PREFS_NAME = "devillauncher_settings";
 
     @Nullable
     private static WeakReference<TutorialOverlayView> sCurrentOverlay;

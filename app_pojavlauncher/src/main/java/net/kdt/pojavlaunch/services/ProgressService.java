@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * ProgressService — the download notification center of CS Launcher.
+ * ProgressService — the download notification center of Devil Launcher Pro.
  *
  * Keeps its original purpose (foreground process anchor while tasks run)
  * but now also renders one live grouped notification PER download record:
@@ -52,12 +52,12 @@ import java.util.Set;
 public class ProgressService extends Service implements TaskCountListener {
 
     private static final String TAG = "ProgressService";
-    private static final String GROUP_DOWNLOADS = "cs_downloads";
+    private static final String GROUP_DOWNLOADS = "devil_downloads";
     private static final int CHILD_ID_BASE = 1000;
     private static final int COMPLETE_ID_BASE = 9000;
     private static final int FAILED_ID_BASE = 7000;
-    /** Platinum accent used for icons, chronometers and the expand affordance. */
-    private static final int ACCENT_COLOR = 0xFFC9CDD8;
+    /** Devil Crimson accent used for icons, chronometers and the expand affordance. */
+    private static final int ACCENT_COLOR = 0xFFE50914;
     private static final long MIN_NOTIFY_INTERVAL_MS = 600;
     private static final long COMPLETE_TIMEOUT_MS = 5000;
     /** Heartbeat: how often the notification re-reads the truth on its own. */
@@ -179,10 +179,21 @@ public class ProgressService extends Service implements TaskCountListener {
 
     private final Map<String, RecordListener> mRecordListeners = new HashMap<>();
 
-    /** Simple wrapper to start the service */
+    /** Simple wrapper to start the service safely across Android 10-15. */
     public static void startService(Context context){
-        Intent intent = new Intent(context, ProgressService.class);
-        ContextCompat.startForegroundService(context, intent);
+        try {
+            Intent intent = new Intent(context, ProgressService.class);
+            ContextCompat.startForegroundService(context, intent);
+        } catch (Throwable t) {
+            Log.w(TAG, "Deferred foreground download service start (background restricted)", t);
+        }
+    }
+
+    /** Android 15 (API 35) dataSync FGS timeout safeguard: stop cleanly before system exception. */
+    @Override
+    public void onTimeout(int startId) {
+        Log.w(TAG, "Foreground service timeout reached; stopping cleanly");
+        stopSelf(startId);
     }
 
     @Override

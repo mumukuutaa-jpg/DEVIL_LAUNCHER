@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS — first-launch thank-you popup (Phase 10 rebuild).
+     DEVIL LAUNCHER PRO — first-launch thank-you popup (Phase 10 rebuild).
      Shown exactly once, between the runtime installer and the Home
      tutorial. The old 400dp card crammed a 700-character paragraph
      into 13sp — unreadable. Now: a wide two-pane sheet that fills the
@@ -80,7 +80,7 @@
                         android:letterSpacing="0.03"
                         android:maxLines="1"
                         android:text="@string/plus_welcome_title"
-                        android:textColor="#F4F6F9"
+                        android:textColor="#FFFFFF"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -119,7 +119,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/plus_welcome_hero"
-                android:textColor="#F4F6F9"
+                android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -130,7 +130,7 @@
                 android:layout_marginTop="10dp"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/plus_welcome_intro"
-                android:textColor="#C9CED8"
+                android:textColor="#FFD4D8"
                 android:textSize="14sp" />
 
             <View

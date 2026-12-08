@@ -51,7 +51,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="Back"
                     android:src="@drawable/ic_chevron_left"
-                    app:tint="#D2D6DE" />
+                    app:tint="#FFE2E5" />
             </FrameLayout>
 
             <LinearLayout
@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="Create Version"
-                    android:textColor="#F4F6F9"
+                    android:textColor="#FFFFFF"
                     android:textSize="17sp" />
 
                 <TextView
@@ -89,7 +89,7 @@
                 android:letterSpacing="0.05"
                 android:paddingHorizontal="14dp"
                 android:text="CUSTOM"
-                android:textColor="#C9CED8"
+                android:textColor="#FFD4D8"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -125,7 +125,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:letterSpacing="0.1"
                         android:text="PROFILE IDENTITY"
-                        android:textColor="#C9CED8"
+                        android:textColor="#FFD4D8"
                         android:textSize="10sp" />
 
                     <LinearLayout
@@ -209,7 +209,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:letterSpacing="0.05"
                             android:text="MOD LOADER ENGINE"
-                            android:textColor="#F4F6F9"
+                            android:textColor="#FFFFFF"
                             android:textSize="13sp" />
                     </LinearLayout>
 
@@ -243,7 +243,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:letterSpacing="0.08"
                             android:text="FABRIC LOADER"
-                            android:textColor="#C9CED8"
+                            android:textColor="#FFD4D8"
                             android:textSize="9sp" />
 
                         <LinearLayout
@@ -265,7 +265,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="sans-serif"
                                 android:text="Select loader version"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="13sp" />
 
                             <ImageView
@@ -273,7 +273,7 @@
                                 android:layout_height="18dp"
                                 android:contentDescription="Select"
                                 android:src="@drawable/ic_chevron_down"
-                                app:tint="#C9CED8" />
+                                app:tint="#FFD4D8" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -297,7 +297,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:letterSpacing="0.05"
                             android:text="MINECRAFT VERSION"
-                            android:textColor="#F4F6F9"
+                            android:textColor="#FFFFFF"
                             android:textSize="13sp" />
                     </LinearLayout>
 
@@ -327,7 +327,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif"
                             android:text="Select version"
-                            android:textColor="#8A909C"
+                            android:textColor="#B899A2"
                             android:textSize="13sp" />
 
                         <ImageView
@@ -335,7 +335,7 @@
                             android:layout_height="18dp"
                             android:contentDescription="Select"
                             android:src="@drawable/ic_chevron_down"
-                            app:tint="#C9CED8" />
+                            app:tint="#FFD4D8" />
                     </LinearLayout>
 
                     <TextView
@@ -381,7 +381,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Ready to create"
-                android:textColor="#F4F6F9"
+                android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 tools:ignore="HardcodedText" />
 
@@ -392,7 +392,7 @@
                 android:layout_marginTop="1dp"
                 android:fontFamily="sans-serif"
                 android:text="Pick a loader and version"
-                android:textColor="#8A909C"
+                android:textColor="#B899A2"
                 android:textSize="10sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>

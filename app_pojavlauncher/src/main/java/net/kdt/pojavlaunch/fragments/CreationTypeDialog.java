@@ -24,7 +24,7 @@ import net.kdt.pojavlaunch.UiMotion;
  * Creation-type chooser — the single popup behind the floating "+" button.
  *
  *   Normal Version → {@link VersionCreateFragment} (full-screen guided creation)
- *   Client         → {@link CsClientVersionsFragment} (existing CS Client flow)
+ *   Mod Loader Hub → {@link ProfileTypeSelectFragment} (Fabric, Forge, NeoForge, Quilt, BTA, JAR)
  *   Mod Pack       → {@link ModpackCreateFragment} (existing browse/import flow)
  *
  * Presentation: a centred graphite card, 460dp wide max and ≈300dp tall, so all
@@ -120,7 +120,7 @@ public class CreationTypeDialog extends DialogFragment {
                 navigate(VersionCreateFragment.class, VersionCreateFragment.TAG)));
 
         if (optClient != null) optClient.setOnClickListener(v -> pickAndGo(v, rows, () ->
-                navigate(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG)));
+                navigate(ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG)));
 
         if (optModpack != null) optModpack.setOnClickListener(v -> pickAndGo(v, rows, () -> {
             if (!Tools.hasOnlineProfile()) {

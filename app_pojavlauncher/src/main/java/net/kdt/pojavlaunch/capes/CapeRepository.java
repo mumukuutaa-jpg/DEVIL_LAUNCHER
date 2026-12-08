@@ -40,7 +40,7 @@ import java.util.concurrent.Executors;
  */
 public class CapeRepository {
     private static final String TAG = "CapeRepository";
-    private static final String PREFS_NAME = "cslauncher_capes_meta";
+    private static final String PREFS_NAME = "devillauncher_capes_meta";
     private static final String KEY_ACTIVE_CAPE_PREFIX = "active_cape_id_";
 
     private static CapeRepository sInstance;

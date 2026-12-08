@@ -879,7 +879,7 @@ public class ModInstallFragment extends Fragment {
         File targetDir = getContentDir();
         if (!targetDir.exists()) {
             boolean created = targetDir.mkdirs();
-            if (created) Log.d("CS_LAUNCHER", "Created directory: " + targetDir.getAbsolutePath());
+            if (created) Log.d("DevilLauncher", "Created directory: " + targetDir.getAbsolutePath());
         }
 
         ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
@@ -976,14 +976,21 @@ public class ModInstallFragment extends Fragment {
     private boolean extractZip(File zipFile, File destDir) {
         try (java.util.zip.ZipInputStream zis =
                      new java.util.zip.ZipInputStream(new java.io.FileInputStream(zipFile))) {
+            String canonicalDest = destDir.getCanonicalPath() + File.separator;
             java.util.zip.ZipEntry entry;
             byte[] buffer = new byte[4096];
             while ((entry = zis.getNextEntry()) != null) {
                 File outFile = new File(destDir, entry.getName());
+                String canonicalOut = outFile.getCanonicalPath();
+                if (!canonicalOut.startsWith(canonicalDest) && !canonicalOut.equals(destDir.getCanonicalPath())) {
+                    zis.closeEntry();
+                    continue; // Zip Slip guard
+                }
                 if (entry.isDirectory()) {
                     outFile.mkdirs();
                 } else {
-                    outFile.getParentFile().mkdirs();
+                    File parent = outFile.getParentFile();
+                    if (parent != null) parent.mkdirs();
                     try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
                         int len;
                         while ((len = zis.read(buffer)) > 0) {
@@ -1027,22 +1034,120 @@ public class ModInstallFragment extends Fragment {
             ModDetail depDetail = api.getModDetails(depItem);
             if (depDetail == null || depDetail.versionUrls == null
                     || depDetail.versionUrls.length == 0) return;
-            String depUrl = depDetail.versionUrls[0];
+
+            int matchedIdx = pickCompatibleDependencyVersion(depDetail);
+            if (matchedIdx < 0) {
+                Log.w(TAG, "No compatible version found for dependency " + projectId + "; skipping to avoid loader conflict");
+                return;
+            }
+            String depUrl = depDetail.versionUrls[matchedIdx];
+            if (depUrl == null || depUrl.isEmpty()) return;
             String depName = depUrl.substring(depUrl.lastIndexOf('/') + 1);
             if (depName.contains("?")) depName = depName.substring(0, depName.indexOf('?'));
+            try {
+                depName = java.net.URLDecoder.decode(depName, "UTF-8");
+            } catch (Exception ignored) {}
             if (!depName.endsWith(".jar")) depName += ".jar";
-            
-            String depTitle = depItem.title != null && !depItem.title.isEmpty() ? depItem.title : projectId;
-            net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper depMonitor = 
+            File depFile = new File(depDir, depName);
+            if (depFile.isFile() && depFile.length() > 0) return;
+
+            String depTitle = depDetail.title != null && !depDetail.title.isEmpty() ? depDetail.title : projectId;
+            String depVer = (depDetail.versionNames != null && matchedIdx < depDetail.versionNames.length)
+                    ? depDetail.versionNames[matchedIdx] : "";
+            net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper depMonitor =
                 new net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper(
-                    R.string.modpack_download_downloading_mods, 
-                    ProgressLayout.INSTALL_MODPACK, 
-                    depTitle, "", depItem.imageUrl, mContentType
+                    R.string.modpack_download_downloading_mods,
+                    ProgressLayout.INSTALL_MODPACK,
+                    depTitle, depVer, depDetail.imageUrl, mContentType
                 );
-            DownloadUtils.downloadFileMonitored(depUrl, new File(depDir, depName), null, depMonitor);
+            DownloadUtils.downloadFileMonitored(depUrl, depFile, null, depMonitor);
         } catch (Exception e) {
-            Log.w(TAG, "Failed to download dependency " + projectId);
+            Log.w(TAG, "Failed to download dependency " + projectId, e);
         }
+    }
+
+    /**
+     * Picks the newest dependency release compatible with both the active profile's
+     * (or selected mod's) Minecraft version AND mod loader. Prevents installing an
+     * incompatible snapshot / wrong-loader dependency jar that blocks game launch.
+     */
+    private int pickCompatibleDependencyVersion(ModDetail depDetail) {
+        java.util.Set<String> targetMcVersions = new java.util.LinkedHashSet<>();
+        java.util.Set<String> targetLoaders = new java.util.LinkedHashSet<>();
+
+        // Prefer the exact target profile's MC version and loader when known
+        try {
+            String key = mProfileKey != null ? mProfileKey
+                    : LauncherPreferences.DEFAULT_PREF.getString(
+                            LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            if (key != null && !key.isEmpty()) {
+                LauncherProfiles.load();
+                MinecraftProfile profile = LauncherProfiles.mainProfileJson.profiles.get(key);
+                if (profile != null) {
+                    String profMc = net.kdt.pojavlaunch.utils.ProfileDetection.getMcVersion(profile);
+                    if (profMc != null && !profMc.isEmpty()) targetMcVersions.add(profMc.trim());
+                    String vid = profile.lastVersionId != null ? profile.lastVersionId.toLowerCase(java.util.Locale.US) : "";
+                    if (vid.contains("neoforge")) targetLoaders.add("neoforge");
+                    else if (vid.contains("forge")) targetLoaders.add("forge");
+                    else if (vid.contains("quilt")) { targetLoaders.add("quilt"); targetLoaders.add("fabric"); }
+                    else if (vid.contains("fabric") || vid.contains("babric")) targetLoaders.add("fabric");
+                }
+            }
+        } catch (Throwable ignored) {}
+
+        // Fall back to the selected parent mod version's declared MC versions & loaders
+        if (targetMcVersions.isEmpty() && mModDetail != null && mVersionIndex >= 0) {
+            if (mModDetail.mcVersionLists != null && mVersionIndex < mModDetail.mcVersionLists.length
+                    && mModDetail.mcVersionLists[mVersionIndex] != null) {
+                for (String v : mModDetail.mcVersionLists[mVersionIndex]) {
+                    if (v != null && !v.trim().isEmpty()) targetMcVersions.add(v.trim());
+                }
+            } else if (mModDetail.mcVersionNames != null && mVersionIndex < mModDetail.mcVersionNames.length
+                    && mModDetail.mcVersionNames[mVersionIndex] != null) {
+                targetMcVersions.add(mModDetail.mcVersionNames[mVersionIndex].trim());
+            }
+        }
+        if (targetLoaders.isEmpty() && mModDetail != null && mVersionIndex >= 0
+                && mModDetail.versionLoaders != null && mVersionIndex < mModDetail.versionLoaders.length
+                && mModDetail.versionLoaders[mVersionIndex] != null) {
+            for (String l : mModDetail.versionLoaders[mVersionIndex]) {
+                if (l != null && !l.trim().isEmpty()) targetLoaders.add(l.trim().toLowerCase(java.util.Locale.US));
+            }
+        }
+
+        int count = depDetail.versionUrls.length;
+        int mcOnlyFallback = -1;
+        for (int i = 0; i < count; i++) {
+            boolean mcMatch = targetMcVersions.isEmpty();
+            if (!mcMatch) {
+                if (depDetail.mcVersionLists != null && i < depDetail.mcVersionLists.length
+                        && depDetail.mcVersionLists[i] != null) {
+                    for (String v : depDetail.mcVersionLists[i]) {
+                        if (v != null && targetMcVersions.contains(v.trim())) { mcMatch = true; break; }
+                    }
+                } else if (depDetail.mcVersionNames != null && i < depDetail.mcVersionNames.length
+                        && depDetail.mcVersionNames[i] != null) {
+                    mcMatch = targetMcVersions.contains(depDetail.mcVersionNames[i].trim());
+                }
+            }
+            boolean loaderMatch = targetLoaders.isEmpty();
+            if (!loaderMatch && depDetail.versionLoaders != null && i < depDetail.versionLoaders.length
+                    && depDetail.versionLoaders[i] != null) {
+                for (String l : depDetail.versionLoaders[i]) {
+                    if (l != null && targetLoaders.contains(l.trim().toLowerCase(java.util.Locale.US))) {
+                        loaderMatch = true;
+                        break;
+                    }
+                }
+            }
+            if (mcMatch && loaderMatch) return i;
+            if (mcMatch && mcOnlyFallback < 0) mcOnlyFallback = i;
+        }
+        // If we know the target MC version or loader and found no match at all, do NOT
+        // install a mismatched latest snapshot (e.g. 26.x on 1.21.11).
+        if (!targetLoaders.isEmpty()) return -1;
+        if (mcOnlyFallback >= 0) return mcOnlyFallback;
+        return targetMcVersions.isEmpty() ? 0 : -1;
     }
 
     private File getContentDir() {

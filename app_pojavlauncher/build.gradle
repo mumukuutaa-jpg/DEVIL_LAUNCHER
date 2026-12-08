@@ -193,8 +193,8 @@ android {
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
             outputFileName = variant.buildType.name == "release"
-                    ? "DEVIL-LAUNCHR-1.0.0.apk"
-                    : "DEVIL-LAUNCHR-1.0.0-${variant.buildType.name}.apk"
+                    ? "DEVIL-LAUNCHER-1.0.0.apk"
+                    : "DEVIL-LAUNCHER-1.0.0-${variant.buildType.name}.apk"
         }
     }
 }

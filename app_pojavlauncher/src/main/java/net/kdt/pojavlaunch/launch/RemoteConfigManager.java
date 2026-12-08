@@ -16,7 +16,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * RemoteConfigManager — GitHub Remote Config for CS Launcher Plus.
+ * RemoteConfigManager — GitHub Remote Config for Devil Launcher Pro.
  *
  * Fetches and caches remote/config.json straight from the launcher repo via
  * GitHub Raw:

@@ -361,7 +361,7 @@ public class ModrinthApi implements ModpackApi{
 
     /**
      * Installs an mrpack while reporting only to the supplied callback. This is
-     * used by the full-screen CS Client installer so the launcher's global
+     * used by the full-screen Devil Pro installer so the launcher's global
      * ProgressLayout is never started.
      */
     public ModLoader installMrpack(File mrpackFile, File instanceDestination,

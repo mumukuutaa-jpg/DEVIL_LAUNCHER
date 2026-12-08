@@ -448,7 +448,7 @@ public final class ResourceBrowserDialog extends DialogFragment {
         try {
             android.content.SharedPreferences p = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF;
             if (p == null && getContext() != null) {
-                p = getContext().getSharedPreferences("cslauncher_settings", android.content.Context.MODE_PRIVATE);
+                p = getContext().getSharedPreferences("devillauncher_settings", android.content.Context.MODE_PRIVATE);
             }
             return p != null ? p.getString(
                     net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null) : null;

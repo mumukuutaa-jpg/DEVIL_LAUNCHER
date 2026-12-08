@@ -860,7 +860,7 @@ public class CursorCustomizationFragment extends Fragment {
 
         CursorPack(String id, String name, String category, int resId,
                    Integer tint, boolean isClassic, boolean isGamepad, boolean centerHotspot) {
-            this.id = id; this.name = name; this.creator = "CS Studio"; this.category = category;
+            this.id = id; this.name = name; this.creator = "Devil Launcher Pro"; this.category = category;
             this.resId = resId; this.tint = tint;
             this.isClassic = isClassic; this.isGamepad = isGamepad; this.centerHotspot = centerHotspot;
         }

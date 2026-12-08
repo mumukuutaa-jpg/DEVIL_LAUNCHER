@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════════════
-     CS Launcher — LAUNCHER HOME "STAGE" v2 (fixes pass)
+     Devil Launcher Pro — LAUNCHER HOME "STAGE" v2 (fixes pass)
 
      Full-bleed primary-instance artwork + layered legibility scrim.
      One intentional composition:
@@ -521,7 +521,7 @@
             <!-- Signature crimson launch capsule: wave/glow morph + STOP-cancel. -->
             <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
                 android:id="@+id/lh_launch_button"
-                android:layout_width="186dp"
+                android:layout_width="212dp"
                 android:layout_height="@dimen/lh_launch_button_h"
                 android:contentDescription="Launch Minecraft">
 
@@ -531,11 +531,11 @@
                     android:layout_gravity="center"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="24dp">
+                    android:paddingHorizontal="26dp">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:src="@drawable/ic_play_arrow"
                         app:tint="#FFFFFF"
                         android:contentDescription="@null" />
@@ -545,7 +545,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:text="LAUNCH"
+                        android:text="PLAY NOW"
                         android:textColor="#FFFFFF"
                         android:textSize="15sp"
                         android:textStyle="bold"

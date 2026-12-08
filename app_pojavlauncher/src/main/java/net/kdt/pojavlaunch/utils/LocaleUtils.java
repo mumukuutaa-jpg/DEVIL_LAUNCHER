@@ -26,7 +26,7 @@ public class LocaleUtils extends ContextWrapper {
      */
     public static Context setLocale(Context context) {
         if (DEFAULT_PREF == null) {
-            DEFAULT_PREF = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+            DEFAULT_PREF = context.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
             // Too early to initialize all prefs here, as this is called by PojavApplication
             // before storage checks are done and before the storage paths are initialized.
             // So only initialize PREF_FORCE_ENGLISH for the check below.

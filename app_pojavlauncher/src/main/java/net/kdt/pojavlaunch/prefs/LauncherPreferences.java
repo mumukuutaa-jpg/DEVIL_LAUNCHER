@@ -98,7 +98,7 @@ public class LauncherPreferences {
         boolean isDevicePowerful = isDevicePowerful(ctx);
 
         if (DEFAULT_PREF == null) {
-            DEFAULT_PREF = ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+            DEFAULT_PREF = ctx.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
         }
 
         // The launcher and the game are two processes with two independent copies of this file.

@@ -37,6 +37,7 @@
         android:isGame="true"
         android:label="@string/app_name"
         android:process=":launcher"
+        android:requestLegacyExternalStorage="true"
         android:resizeableActivity="true"
         android:theme="@style/AppTheme">
         <activity
@@ -100,6 +101,7 @@
 
         <activity
             android:name=".LauncherActivity"
+            android:exported="false"
             android:label="@string/app_short_name"
             android:hardwareAccelerated="true"
             android:screenOrientation="sensorLandscape"
@@ -130,11 +132,13 @@
         </activity>
         <activity
             android:name=".FatalErrorActivity"
+            android:exported="false"
             android:process=":crash"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
         <activity
             android:name=".CrashActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:screenOrientation="sensorLandscape" />
         <activity
@@ -144,15 +148,18 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity android:name=".ShowErrorActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
         <activity
             android:name=".ExitActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
         <activity
             android:process=":gui_installer"
             android:name=".JavaGUILauncherActivity"
+            android:exported="false"
             android:theme="@style/AppTheme"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:screenOrientation="sensorLandscape" />
@@ -169,6 +176,7 @@
         </activity>
         <activity
             android:name=".MainActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:launchMode="singleTop"
             android:process=":game"
@@ -196,8 +204,10 @@
         </provider>
 
         <service android:name=".services.ProgressService"
+            android:exported="false"
             android:foregroundServiceType="dataSync"/>
         <service android:name=".services.GameService" android:process=":game"
+            android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software."/>

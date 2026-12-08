@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Featured crimson-edged obsidian card surface -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#291018"
+                android:centerColor="#170A0F"
+                android:endColor="#0C0609"
+                android:type="linear" />
+            <corners android:radius="20dp" />
+            <stroke android:width="1.3dp" android:color="#CCFF2A3B" />
+        </shape>
+    </item>
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="19dp" />
+            <stroke android:width="0.7dp" android:color="#40FF6B76" />
+        </shape>
+    </item>
+</layer-list>

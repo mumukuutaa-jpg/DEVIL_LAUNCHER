@@ -31,6 +31,7 @@ public class NativesExtractor {
      */
     private static ArrayList<String> createLibraryBlacklist() {
         String[] includedLibraryNames = new File(Tools.NATIVE_LIB_DIR).list();
+        if (includedLibraryNames == null) return new ArrayList<>(0);
         ArrayList<String> blacklist = new ArrayList<>(includedLibraryNames.length);
         for(String libraryName : includedLibraryNames) {
             // allow overriding jnidispatch (as the integrated version may be too old)
@@ -99,6 +100,9 @@ public class NativesExtractor {
         }
         // copyInputStreamToFile copies the stream to a file and then closes it.
         org.apache.commons.io.FileUtils.copyInputStreamToFile(sourceStream, entryDestination);
+        // Ensure extracted .so files remain readable and executable across Android 10-15.
+        entryDestination.setReadable(true, false);
+        entryDestination.setExecutable(true, false);
     }
 
 

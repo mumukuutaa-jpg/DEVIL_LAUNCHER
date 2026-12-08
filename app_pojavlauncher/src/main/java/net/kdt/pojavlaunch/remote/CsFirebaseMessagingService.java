@@ -21,7 +21,7 @@ import net.kdt.pojavlaunch.R;
 import java.util.Map;
 
 /**
- * CS Launcher Plus — Firebase Cloud Messaging (FCM) push notifications service.
+ * Devil Launcher Pro — Firebase Cloud Messaging (FCM) push notifications service.
  *
  * Handles registration token acquisition, automatic topic subscriptions
  * ("launcher_updates", "launcher_announcements", "server_news", "maintenance"),
@@ -31,10 +31,10 @@ import java.util.Map;
  */
 public class CsFirebaseMessagingService extends FirebaseMessagingService {
 
-    private static final String TAG = "FCM_CSLauncher";
+    private static final String TAG = "FCM_DevilLauncher";
 
-    public static final String CHANNEL_UPDATES_ID = "cs_launcher_updates";
-    public static final String CHANNEL_ANNOUNCEMENTS_ID = "cs_launcher_announcements";
+    public static final String CHANNEL_UPDATES_ID = "devil_launcher_updates";
+    public static final String CHANNEL_ANNOUNCEMENTS_ID = "devil_launcher_announcements";
 
     private static final String TOPIC_UPDATES = "launcher_updates";
     private static final String TOPIC_ANNOUNCEMENTS = "launcher_announcements";

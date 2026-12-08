@@ -97,7 +97,7 @@
         android:id="@+id/tv_fastclient_branding"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="⚡ FastClient by CS Team"
+        android:text="⚡ Powered by Devil Launcher Pro"
         android:textColor="#444444"
         android:textSize="@dimen/_11ssp"
         android:layout_marginBottom="@dimen/_16sdp"

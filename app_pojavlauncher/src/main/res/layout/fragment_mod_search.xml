@@ -41,7 +41,7 @@
                 android:contentDescription="@string/global_back"
                 android:padding="9dp"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="#D2D6DE" />
+                app:tint="#FFE2E5" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -57,7 +57,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.18"
                     android:text="STOREFRONT"
-                    android:textColor="#8A909C"
+                    android:textColor="#B899A2"
                     android:textSize="9sp" />
 
                 <TextView
@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="Download Mods"
-                    android:textColor="#F4F6F9"
+                    android:textColor="#FFFFFF"
                     android:textSize="19sp" />
             </LinearLayout>
 
@@ -115,7 +115,7 @@
                 android:layout_height="15dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_cs_search"
-                app:tint="#8A909C" />
+                app:tint="#B899A2" />
 
             <EditText
                 android:id="@+id/search_mod_edittext"
@@ -129,7 +129,7 @@
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textColor="#F4F6F9"
+                android:textColor="#FFFFFF"
                 android:textColorHint="#4F5460"
                 android:textSize="13.5sp" />
 
@@ -141,7 +141,7 @@
                 android:contentDescription="@null"
                 android:padding="8dp"
                 android:src="@drawable/ic_mr_sort"
-                app:tint="#E6E9EF" />
+                app:tint="#FAF0F2" />
         </LinearLayout>
     </LinearLayout>
 
@@ -151,7 +151,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:indeterminate="true"
-        android:indeterminateTint="#C9CED8"
+        android:indeterminateTint="#FFD4D8"
         android:progressBackgroundTint="#1C1F26"
         android:visibility="gone" />
 

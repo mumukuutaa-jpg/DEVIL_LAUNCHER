@@ -58,7 +58,7 @@
    ```bash
    ./gradlew :app_pojavlauncher:assembleRelease
    ```
-   The release APK is written to `app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk`.
+   The release APK is written to `app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk`.
 2. `google-services.json` is optional — if omitted, the Gradle `google-services` plugin is automatically skipped. Add your own `app_pojavlauncher/google-services.json` and release keystore properties to enable Firebase push notifications and custom signing.
 3. Community links live in `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/CsLinks.java`:
    - **Discord:** <https://discord.gg/26MA9a2Xk>

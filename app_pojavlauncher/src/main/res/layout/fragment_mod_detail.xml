@@ -86,7 +86,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_left"
-                    android:tint="#D2D6DE"
+                    android:tint="#FFE2E5"
                     tools:ignore="UseAppTint" />
             </FrameLayout>
 
@@ -123,7 +123,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#F4F6F9"
+                    android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     tools:text="Sodium" />
             </LinearLayout>
@@ -139,7 +139,7 @@
                 android:letterSpacing="0.08"
                 android:paddingHorizontal="10dp"
                 android:text="MOD"
-                android:textColor="#C9CED8"
+                android:textColor="#FFD4D8"
                 android:textSize="8sp"
                 tools:ignore="HardcodedText,SmallSp" />
         </LinearLayout>
@@ -238,7 +238,7 @@
                                 android:letterSpacing="0.06"
                                 android:paddingHorizontal="8dp"
                                 android:text="1 / 1"
-                                android:textColor="#E6E9EF"
+                                android:textColor="#FAF0F2"
                                 android:textSize="8sp"
                                 android:visibility="gone"
                                 tools:ignore="HardcodedText,SmallSp" />
@@ -292,7 +292,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="-0.01"
                                 android:maxLines="2"
-                                android:textColor="#F4F6F9"
+                                android:textColor="#FFFFFF"
                                 android:textSize="17sp"
                                 tools:text="Sodium" />
 
@@ -305,7 +305,7 @@
                                 android:fontFamily="sans-serif"
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="10.5sp"
                                 tools:text="by jellysquid3" />
 
@@ -334,7 +334,7 @@
                                         android:fontFamily="sans-serif-medium"
                                         android:includeFontPadding="false"
                                         android:text="—"
-                                        android:textColor="#F4F6F9"
+                                        android:textColor="#FFFFFF"
                                         android:textSize="13.5sp"
                                         tools:ignore="HardcodedText" />
 
@@ -368,7 +368,7 @@
                                         android:fontFamily="sans-serif-medium"
                                         android:includeFontPadding="false"
                                         android:text="—"
-                                        android:textColor="#F4F6F9"
+                                        android:textColor="#FFFFFF"
                                         android:textSize="13.5sp"
                                         tools:ignore="HardcodedText" />
 
@@ -403,7 +403,7 @@
                                         android:includeFontPadding="false"
                                         android:maxLines="1"
                                         android:text="—"
-                                        android:textColor="#F4F6F9"
+                                        android:textColor="#FFFFFF"
                                         android:textSize="11.5sp"
                                         tools:ignore="HardcodedText" />
 
@@ -519,7 +519,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="CHOOSE A FILE"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
 
@@ -545,7 +545,7 @@
                                 android:letterSpacing="0.04"
                                 android:paddingHorizontal="10dp"
                                 android:text="Detecting…"
-                                android:textColor="#C9CED8"
+                                android:textColor="#FFD4D8"
                                 android:textSize="9sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -595,7 +595,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:text="Loading versions…"
-                                    android:textColor="#F4F6F9"
+                                    android:textColor="#FFFFFF"
                                     android:textSize="12.5sp"
                                     tools:ignore="HardcodedText" />
 
@@ -609,7 +609,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:text="Finding the best match for your profile"
-                                    android:textColor="#8A909C"
+                                    android:textColor="#B899A2"
                                     android:textSize="9.5sp"
                                     tools:ignore="HardcodedText" />
                             </LinearLayout>
@@ -626,7 +626,7 @@
                                 android:letterSpacing="0.08"
                                 android:paddingHorizontal="8dp"
                                 android:text="…"
-                                android:textColor="#D2D6DE"
+                                android:textColor="#FFE2E5"
                                 android:textSize="7sp"
                                 tools:ignore="HardcodedText,SmallSp" />
 
@@ -644,7 +644,7 @@
                                 android:letterSpacing="0.08"
                                 android:paddingHorizontal="12dp"
                                 android:text="CHANGE  ›"
-                                android:textColor="#D2D6DE"
+                                android:textColor="#FFE2E5"
                                 android:textSize="9sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -725,7 +725,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="ABOUT"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
@@ -737,7 +737,7 @@
                             android:layout_marginTop="8dp"
                             android:fontFamily="sans-serif"
                             android:lineSpacingExtra="3dp"
-                            android:textColor="#C9CED8"
+                            android:textColor="#FFD4D8"
                             android:textSize="11sp"
                             tools:text="A Minecraft mod designed to improve frame rates." />
                     </LinearLayout>
@@ -775,7 +775,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="GALLERY"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
@@ -828,7 +828,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="AVAILABLE FILES"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
 
@@ -842,7 +842,7 @@
                                 android:includeFontPadding="false"
                                 android:paddingHorizontal="8dp"
                                 android:text="—"
-                                android:textColor="#C9CED8"
+                                android:textColor="#FFD4D8"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
@@ -887,7 +887,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="DEPENDENCIES"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
@@ -933,7 +933,7 @@
                                 android:includeFontPadding="false"
                                 android:letterSpacing="0.14"
                                 android:text="LINKS"
-                                android:textColor="#8A909C"
+                                android:textColor="#B899A2"
                                 android:textSize="8sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>

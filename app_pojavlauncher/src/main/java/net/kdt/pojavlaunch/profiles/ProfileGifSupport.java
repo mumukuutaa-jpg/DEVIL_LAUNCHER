@@ -39,7 +39,7 @@ public final class ProfileGifSupport {
     private static final String TAG = "ProfileGifSupport";
 
     /**
-     * Official default animated profile background for CS Launcher Plus.
+     * Official default animated profile background for Devil Launcher Pro.
      * Phase 8: bundled in the APK ({@code res/raw/cs_default_profile_bg.gif}) so it
      * plays instantly, offline, on a fresh install — no download, no blank card.
      * The value is a resource key understood by {@link #isBundledKey(String)}.
@@ -86,12 +86,11 @@ public final class ProfileGifSupport {
         return value != null && value.startsWith(BUNDLED_PREFIX);
     }
 
-    /** True for every spelling of "the launcher default" (bundled, legacy remote, CS alias). */
+    /** True for every spelling of "the launcher default" (bundled or legacy remote). */
     public static boolean isDefaultBackground(@Nullable String value) {
         return value == null
                 || DEFAULT_PROFILE_BG_URL.equals(value)
-                || LEGACY_REMOTE_DEFAULT_BG_URL.equals(value)
-                || "cs_client_artwork".equals(value);
+                || LEGACY_REMOTE_DEFAULT_BG_URL.equals(value);
     }
 
     /**

@@ -43,7 +43,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * CS Launcher Plus — Firebase real-time sync (admin panel driven).
+ * Devil Launcher Pro — Firebase real-time sync (admin panel driven).
  *
  * Uses the official Firebase SDK (google-services.json):
  *   • announcements  → /announcements/{id}   (popup / card / page, markdown)
@@ -111,7 +111,7 @@ public final class FirebaseSyncManager {
                 if (res != null && res.startsWith("https://")) return res;
             }
         } catch (Throwable ignored) {}
-        return "https://cs-launcher-v3-default-rtdb.asia-southeast1.firebasedatabase.app";
+        return "";
     }
 
     public static boolean isConfigured(Context ctx) {
@@ -123,7 +123,7 @@ public final class FirebaseSyncManager {
     private static SharedPreferences prefs(Context ctx) {
         return LauncherPreferences.DEFAULT_PREF != null
                 ? LauncherPreferences.DEFAULT_PREF
-                : ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                : ctx.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
     }
 
     private static String dbUrlFromPrefs(Context ctx) {
@@ -364,7 +364,7 @@ public final class FirebaseSyncManager {
             try {
                 File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (dir == null || !dir.exists()) dir = act.getCacheDir();
-                apkFile = new File(dir, "CS_LAUNCHER_PLUS_" + version + ".apk");
+                apkFile = new File(dir, "DEVIL-LAUNCHER-" + version + ".apk");
                 if (apkFile.exists()) apkFile.delete();
 
                 URL url = new URL(urlStr);

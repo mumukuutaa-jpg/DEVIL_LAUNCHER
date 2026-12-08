@@ -43,7 +43,7 @@ public class GameService extends Service {
                 , killIntent, Build.VERSION.SDK_INT >=23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
-                 PendingIntent.FLAG_IMMUTABLE);
+                Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, "channel_id")
                 .setContentTitle(getString(R.string.cs_notif_game_title))
@@ -57,7 +57,7 @@ public class GameService extends Service {
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel,  getString(R.string.notification_terminate), pendingKillIntent)
                 .setSmallIcon(R.drawable.notif_icon)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                .setColor(0xFFC9CDD8)
+                .setColor(0xFFE50914)
                 .setOngoing(true)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
@@ -65,10 +65,18 @@ public class GameService extends Service {
                 .setNotificationSilent();
 
         Notification notification = notificationBuilder.build();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NotificationUtils.NOTIFICATION_ID_GAME_SERVICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST);
-        } else {
-            startForeground(NotificationUtils.NOTIFICATION_ID_GAME_SERVICE, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NotificationUtils.NOTIFICATION_ID_GAME_SERVICE, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NotificationUtils.NOTIFICATION_ID_GAME_SERVICE, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST);
+            } else {
+                startForeground(NotificationUtils.NOTIFICATION_ID_GAME_SERVICE, notification);
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("GameService", "Unable to promote game service to foreground", t);
         }
         return START_NOT_STICKY; // non-sticky so android wont try restarting the game after the user uses the "Quit" button
     }

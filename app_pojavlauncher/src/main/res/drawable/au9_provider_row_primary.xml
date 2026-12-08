@@ -9,7 +9,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="16dp" />
-            <gradient android:angle="0" android:startColor="#E6E9EF" android:endColor="#C9CED8" />
+            <gradient android:angle="0" android:startColor="#FAF0F2" android:endColor="#FFCCD1" />
         </shape>
     </item>
 </selector>

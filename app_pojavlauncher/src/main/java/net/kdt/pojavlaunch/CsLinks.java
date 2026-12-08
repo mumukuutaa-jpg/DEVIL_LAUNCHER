@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 /**
  * Phase 8 — the launcher's community links in ONE place.
  *
- * <p>The About page, the CS Client promo and now the home brand cluster all
+ * <p>The About page, the Devil Pro promo and now the home brand cluster all
  * point at the same channels; keeping the URLs here means one edit updates
  * every button. {@link #open} tries the native app first (the YouTube /
  * Discord app claims these URLs) and falls back to the browser.

@@ -83,67 +83,114 @@ public class ModDownloadHelper {
     public static void downloadAndExtract(Context context, String name, String url, String contentType, String profileKey) {
         if (context == null || url == null || url.isEmpty()) return;
 
-        File destDir = getDestinationDir(context, contentType, profileKey);
+        final Context appCtx = context.getApplicationContext();
+        File destDir = getDestinationDir(appCtx, contentType, profileKey);
         if (!destDir.exists()) destDir.mkdirs();
 
         String filename = sanitizeName(name) + getFileExtension(contentType);
         File destFile = new File(destDir, filename);
 
-        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-        request.setTitle(name);
-        request.setDescription("Downloading " + contentType + "...");
-        request.setNotificationVisibility(
-                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        request.setDestinationUri(Uri.fromFile(destFile));
-        request.allowScanningByMediaScanner();
+        long downloadId = -1;
+        boolean queuedViaDm = false;
+        try {
+            DownloadManager dm = (DownloadManager) appCtx.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm != null) {
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                request.setTitle(name);
+                request.setDescription("Downloading " + contentType + "...");
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationUri(Uri.fromFile(destFile));
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    request.allowScanningByMediaScanner();
+                }
+                downloadId = dm.enqueue(request);
+                queuedViaDm = true;
+            }
+        } catch (Throwable ignored) {
+            queuedViaDm = false;
+        }
 
-        DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-        if (dm == null) return;
-        long downloadId = dm.enqueue(request);
+        if (!queuedViaDm) {
+            // Direct download fallback for Android 10-15 scoped-storage restrictions
+            Toast.makeText(appCtx, name + " download started!", Toast.LENGTH_SHORT).show();
+            new Thread(() -> {
+                boolean ok = false;
+                try {
+                    net.kdt.pojavlaunch.utils.DownloadUtils.downloadFile(url, destFile);
+                    if ("world".equals(contentType)) {
+                        ok = extractZip(destFile, destDir);
+                        if (ok) destFile.delete();
+                    } else {
+                        ok = destFile.isFile() && destFile.length() > 0;
+                    }
+                } catch (Throwable ignored) {
+                    ok = false;
+                }
+                final boolean result = ok;
+                new Handler(Looper.getMainLooper()).post(() ->
+                        Toast.makeText(appCtx, name + (result
+                                ? ("world".equals(contentType) ? " ready! \u2713" : " installed! \u2713")
+                                : " download failed"), Toast.LENGTH_LONG).show());
+            }).start();
+            return;
+        }
 
-        Toast.makeText(context, name + " download started!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(appCtx, name + " download started!", Toast.LENGTH_SHORT).show();
 
+        final long expectedId = downloadId;
         BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context ctx, Intent intent) {
                 long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-                if (id != downloadId) return;
+                if (id != expectedId) return;
 
-                if (contentType.equals("world")) {
+                if ("world".equals(contentType)) {
                     new Thread(() -> {
                         boolean ok = extractZip(destFile, destDir);
                         if (ok) destFile.delete();
                         new Handler(Looper.getMainLooper()).post(() ->
-                                Toast.makeText(ctx, name + (ok ? " ready! \u2713" : " extract failed"),
+                                Toast.makeText(appCtx, name + (ok ? " ready! \u2713" : " extract failed"),
                                         Toast.LENGTH_LONG).show());
                     }).start();
                 } else {
-                    Toast.makeText(ctx, name + " installed! \u2713",
+                    Toast.makeText(appCtx, name + " installed! \u2713",
                             Toast.LENGTH_LONG).show();
                 }
 
-                ctx.unregisterReceiver(this);
+                try {
+                    appCtx.unregisterReceiver(this);
+                } catch (IllegalArgumentException ignored) {}
             }
         };
 
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        // DownloadManager broadcasts originate from the system Downloads provider,
+        // so API 33+ (Android 13-15) requires RECEIVER_EXPORTED to receive them.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            appCtx.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         } else {
-            context.registerReceiver(receiver, filter);
+            appCtx.registerReceiver(receiver, filter);
         }
     }
 
     private static boolean extractZip(File zipFile, File destDir) {
         try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
+            String canonicalDest = destDir.getCanonicalPath() + File.separator;
             ZipEntry entry;
             byte[] buffer = new byte[4096];
             while ((entry = zis.getNextEntry()) != null) {
                 File outFile = new File(destDir, entry.getName());
+                String canonicalOut = outFile.getCanonicalPath();
+                if (!canonicalOut.startsWith(canonicalDest) && !canonicalOut.equals(destDir.getCanonicalPath())) {
+                    zis.closeEntry();
+                    continue; // Zip Slip protection
+                }
                 if (entry.isDirectory()) {
                     outFile.mkdirs();
                 } else {
-                    outFile.getParentFile().mkdirs();
+                    File parent = outFile.getParentFile();
+                    if (parent != null) parent.mkdirs();
                     try (FileOutputStream fos = new FileOutputStream(outFile)) {
                         int len;
                         while ((len = zis.read(buffer)) > 0) {

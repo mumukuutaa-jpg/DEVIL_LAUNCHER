@@ -965,7 +965,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
         mPrimaryKey = mKeys.get(0);
         MinecraftProfile p = mProfiles.get(0);
-        mLaunchLabel.setText("LAUNCH");
+        mLaunchLabel.setText("PLAY NOW");
         mLaunchButton.setContentDescription("Launch " + (p.name != null ? p.name : "instance"));
 
         if (mLaunchSpecs != null) {

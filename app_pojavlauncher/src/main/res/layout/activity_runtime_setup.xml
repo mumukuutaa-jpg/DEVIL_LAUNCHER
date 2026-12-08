@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ═══════════════════════════════════════════════════════════════════
-  CS LAUNCHER PLUS — RUNTIME INSTALLER (V4 REDESIGN)
+  DEVIL LAUNCHER PRO — RUNTIME INSTALLER (V4 REDESIGN)
   Brand new dark graphite + obsidian landscape console.
   Left pane: Title + live installation telemetry deck with ring view.
   Right pane: Scrollable list of selectable Java runtimes.
@@ -319,7 +319,7 @@
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
                 android:text="@string/rs_skip"
-                android:textColor="#C9CED8"
+                android:textColor="#FFD4D8"
                 android:textSize="14sp" />
 
             <TextView

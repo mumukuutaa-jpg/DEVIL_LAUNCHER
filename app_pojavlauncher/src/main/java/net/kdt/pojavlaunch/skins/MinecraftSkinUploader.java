@@ -22,7 +22,7 @@ public final class MinecraftSkinUploader {
         if (!account.isMicrosoft || account.accessToken == null || "0".equals(account.accessToken)) {
             throw new IllegalStateException("A valid Microsoft Minecraft session is required");
         }
-        String boundary = "----CSLauncherSkin" + System.currentTimeMillis();
+        String boundary = "----DevilLauncherSkin" + System.currentTimeMillis();
         HttpURLConnection c = (HttpURLConnection) new URL(
                 "https://api.minecraftservices.com/minecraft/profile/skins").openConnection();
         c.setRequestMethod("POST"); c.setDoOutput(true);

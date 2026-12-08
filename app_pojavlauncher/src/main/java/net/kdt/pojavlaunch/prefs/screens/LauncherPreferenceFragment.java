@@ -652,7 +652,7 @@ public class LauncherPreferenceFragment extends Fragment {
         try {
             net.kdt.pojavlaunch.prefs.SharedSettings.syncIntoPreferences(context);
         } catch (Throwable ignored) {}
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
         SharedPreferences draftPrefs = SettingsSaveManager.getDraftPrefs(context);
         SharedPreferences.Editor editor = draftPrefs.edit();
         editor.clear();
@@ -1036,7 +1036,7 @@ public class LauncherPreferenceFragment extends Fragment {
                                 .setMessage("Are you sure you want to reset all settings to defaults?")
                                 .setPositiveButton("Reset", (dialog, which) -> {
                                     mDraftPrefs.edit().clear().commit();
-                                    requireContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE).edit().clear().commit();
+                                    requireContext().getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE).edit().clear().commit();
                                     LauncherPreferences.loadPreferences(requireContext());
                                     Toast.makeText(requireContext(), "Settings reset successfully", Toast.LENGTH_SHORT).show();
                                     requireActivity().recreate();
@@ -1470,7 +1470,7 @@ public class LauncherPreferenceFragment extends Fragment {
         boolean prevLandscape = mDraftPrefs.getBoolean("force_landscape", false);
         boolean prevNotch = LauncherPreferences.PREF_IGNORE_NOTCH;
 
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = mainPrefs.edit();
         for (Map.Entry<String, ?> entry : mDraftPrefs.getAll().entrySet()) {
             String key = entry.getKey();
@@ -1512,7 +1512,7 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private boolean verifySavedSettings(Context context) {
-        SharedPreferences mainPrefs = context.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+        SharedPreferences mainPrefs = context.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
         SharedPreferences draftPrefs = SettingsSaveManager.getDraftPrefs(context);
         Map<String, ?> mainMap = mainPrefs.getAll();
         Map<String, ?> draftMap = draftPrefs.getAll();
@@ -1932,7 +1932,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         }
                     });
 
-                    // O9 (CS Launcher interaction): tapping the value chip (e.g.
+                    // O9 (Devil Launcher Pro interaction): tapping the value chip (e.g.
                     // "4096 MB") opens a dialog to type an exact number, clamped
                     // to the slider's min/max — no more dragging through steps.
                     tvVal.setClickable(true);
@@ -2469,7 +2469,7 @@ public class LauncherPreferenceFragment extends Fragment {
             try {
                 android.content.SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : ctx.getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                        : ctx.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
                 android.content.SharedPreferences.Editor e = p.edit();
                 e.putInt("allocation", ram);
                 e.putInt("resolutionRatio", resolution);
@@ -2526,7 +2526,7 @@ public class LauncherPreferenceFragment extends Fragment {
             try {
                 android.content.SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : panel.getContext().getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                        : panel.getContext().getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
                 cur = p.getString("perfPreset", null);
             } catch (Throwable ignored) {}
             if ("low".equals(cur)) { state.setText("4GB ACTIVE"); state.setVisibility(View.VISIBLE); }

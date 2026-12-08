@@ -40,9 +40,14 @@ public class CommonApi implements ModpackApi {
     private final ModpackApi[] mModpackApis;
 
     public CommonApi(String curseforgeApiKey) {
-        mCurseforgeApi = new CurseforgeApi(curseforgeApiKey);
+        boolean hasValidCfKey = curseforgeApiKey != null
+                && !curseforgeApiKey.trim().isEmpty()
+                && !"DUMMY".equalsIgnoreCase(curseforgeApiKey.trim());
+        mCurseforgeApi = new CurseforgeApi(hasValidCfKey ? curseforgeApiKey : "");
         mModrinthApi = new ModrinthApi();
-        mModpackApis = new ModpackApi[]{mModrinthApi, mCurseforgeApi};
+        mModpackApis = hasValidCfKey
+                ? new ModpackApi[]{mModrinthApi, mCurseforgeApi}
+                : new ModpackApi[]{mModrinthApi};
     }
 
     @Override

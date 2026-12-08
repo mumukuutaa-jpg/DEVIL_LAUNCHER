@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHR-1.0.0 APK
+name: Build DEVIL-LAUNCHER-1.0.0 APK
 
 on:
   push:
@@ -199,7 +199,7 @@ jobs:
                   )
           PY
 
-      - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.0.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -227,7 +227,7 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
@@ -246,7 +246,7 @@ jobs:
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -292,11 +292,11 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHR-1.0.0.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.0.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHR-1.0.0
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk
+          name: DEVIL-LAUNCHER-1.0.0
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -304,12 +304,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
           if gh release view v1.0.0 >/dev/null 2>&1; then
             gh release upload v1.0.0 "$APK_PATH" --clobber
           else
             gh release create v1.0.0 "$APK_PATH" \
               --target "${{ github.sha }}" \
               --title "DEVIL LAUNCHER PRO v1.0.0" \
-              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHR-1.0.0.apk\`)."
+              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHER-1.0.0.apk\`)."
           fi

@@ -170,8 +170,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
-        // Start the service a bit early
-        ContextCompat.startForegroundService(this, gameServiceIntent);
+        // Start the service a bit early (guarded against Android 12-15 background FGS restrictions)
+        try {
+            ContextCompat.startForegroundService(this, gameServiceIntent);
+        } catch (Throwable t) {
+            Log.w("MainActivity", "Deferred GameService foreground start", t);
+        }
         initLayout(R.layout.activity_basemain);
         CallbackBridge.addGrabListener(touchpad);
         CallbackBridge.addGrabListener(minecraftGLView);
@@ -182,7 +186,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(PREF_USE_ALTERNATE_SURFACE) getWindow().setBackgroundDrawable(null);
         else getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
 
-        // CS PERFORMANCE ENGINE: no window-level performance flags are set at all. Sustained
+        // DEVIL PERFORMANCE ENGINE: no window-level performance flags are set at all. Sustained
         // performance mode used to be applied from here and it is a frame-rate ceiling in disguise,
         // so the game window is left to the system and to Minecraft's own video settings.
 
@@ -415,7 +419,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
-        // CS PERFORMANCE ENGINE: raise the game threads for as long as the session is
+        // DEVIL PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(true);
@@ -517,7 +521,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF
-                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                    : getSharedPreferences("devillauncher_settings", MODE_PRIVATE);
             return p.getBoolean(key, false);
         } catch (Throwable ignored) { return false; }
     }
@@ -678,7 +682,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     // Item-2: the live FPS overlay is user-draggable anywhere on screen.
-    // Position persists per device (cslauncher_settings → fpsChipTx/Ty) and is
+    // Position persists per device (devillauncher_settings → fpsChipTx/Ty) and is
     // restored the next time the chip appears. Clamp keeps the chip fully
     // inside the content frame; a light press-scale gives premium feedback.
     private boolean mFpsDragArmed;
@@ -719,7 +723,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         try {
                             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                                     ? LauncherPreferences.DEFAULT_PREF
-                                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                                    : getSharedPreferences("devillauncher_settings", MODE_PRIVATE);
                             p.edit()
                                     .putInt(keyX, (int) v.getTranslationX())
                                     .putInt(keyY, (int) v.getTranslationY())
@@ -744,7 +748,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             try {
                 SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                         ? LauncherPreferences.DEFAULT_PREF
-                        : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                        : getSharedPreferences("devillauncher_settings", MODE_PRIVATE);
                 float tx = p.getInt(keyX, 0);
                 float ty = p.getInt(keyY, 0);
                 View parent = (View) chip.getParent();
@@ -769,7 +773,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             SharedPreferences p = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF
-                    : getSharedPreferences("cslauncher_settings", MODE_PRIVATE);
+                    : getSharedPreferences("devillauncher_settings", MODE_PRIVATE);
             showFps = p.getBoolean("showFpsCounter", false);
             showMem = p.getBoolean("showMemoryChip", false);
         } catch (Throwable ignored) {}
@@ -944,7 +948,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // boundary. Re-reading async SharedPreferences here could select a stale
         // local account and wrongly enable the offline skin injector.
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, mLaunchAccountName);
-        try { if(net.kdt.pojavlaunch.csclient.CsClientManagedFiles.ensureForProfile(this,minecraftProfile)) Log.i("CSClient","Bundled managed core verified before launch"); } catch(Exception updateError){ throw new RuntimeException("Unable to verify bundled CS Client",updateError); }
         JREUtils.redirectAndPrintJRELog();
         LauncherProfiles.load();
         int requiredJavaVersion = 8;

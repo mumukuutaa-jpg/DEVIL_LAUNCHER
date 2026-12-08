@@ -69,7 +69,19 @@ public class AsyncAssetManager {
             try {
                 // Minecraft owns options.txt and its graphics defaults. Never seed
                 // launcher-chosen render/FPS/VSync/quality values into a new profile.
-                Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+                File defaultCtrlFile = new File(Tools.CTRLMAP_PATH, "default.json");
+                boolean overwriteDefaultCtrl = !defaultCtrlFile.exists();
+                if (!overwriteDefaultCtrl) {
+                    try {
+                        String existing = Tools.read(defaultCtrlFile);
+                        // Upgrade untouched legacy default layout (had the old "login " macro key)
+                        // to Devil Launcher Pro's ergonomic touch controls once, preserving user layouts.
+                        if (existing != null && existing.contains("\"name\": \"login \"")) {
+                            overwriteDefaultCtrl = true;
+                        }
+                    } catch (IOException ignored) {}
+                }
+                Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, overwriteDefaultCtrl);
 
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
@@ -110,6 +122,32 @@ public class AsyncAssetManager {
      */
     public static synchronized void ensureLwjglNatives(Context ctx) throws IOException {
         unpackLwjglNatives(ctx);
+    }
+
+    /**
+     * Synchronously guarantees LWJGL natives, LWJGL bridge JARs, Caciocavallo,
+     * log4j security patches, and mod-compatibility agents are extracted before
+     * booting Minecraft (prevents fast-launch crashes with mods when startup
+     * background unpacking is still running).
+     */
+    public static synchronized void ensureRuntimeComponents(Context ctx) throws IOException {
+        unpackLwjglNatives(ctx);
+        String[] externalComponents = {"caciocavallo", "caciocavallo17", "lwjgl3/3.3.3", "lwjgl3/3.4.1"};
+        for (String comp : externalComponents) {
+            try {
+                unpackComponent(ctx, comp, false);
+            } catch (IOException e) {
+                Log.w("AsyncAssetManager", "Failed to verify component " + comp, e);
+            }
+        }
+        String[] privateComponents = {"security", "arc_dns_injector", "methods_injector_agent", "forge_installer", "authlib-injector"};
+        for (String comp : privateComponents) {
+            try {
+                unpackComponent(ctx, comp, true);
+            } catch (IOException e) {
+                Log.w("AsyncAssetManager", "Failed to verify private component " + comp, e);
+            }
+        }
     }
 
     private static synchronized void unpackLwjglNatives(Context ctx) throws IOException {

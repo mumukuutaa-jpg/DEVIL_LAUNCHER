@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
  *
  * <p><b>Why this exists.</b> The launcher runs in {@code :launcher} and the game activity runs in
  * {@code :game} (see AndroidManifest). Both of them read and write the same
- * {@code cslauncher_settings} SharedPreferences, but SharedPreferences opened with
+ * {@code devillauncher_settings} SharedPreferences, but SharedPreferences opened with
  * {@code MODE_PRIVATE} keeps a <i>per-process in-memory copy</i> of the whole file and rewrites
  * that whole copy on every commit. So whatever process writes last silently throws away every
  * change the other process made since it started — which is exactly how the saved server IP and

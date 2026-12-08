@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ════════════════════════════════════════════════════════════════
-     AURORA KIT — CS Launcher Plus V1.0 design system.
+     AURORA KIT — Devil Launcher Pro V1.0 design system.
      Deep-space graphite, luminous teal-accent edges, 22dp radius,
-     layered glass. Shared by the whole CS Client suite.
+     layered glass. Shared by the whole Devil Pro suite.
      ════════════════════════════════════════════════════════════════ -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">

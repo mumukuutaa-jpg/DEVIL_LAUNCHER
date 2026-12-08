@@ -432,7 +432,7 @@ public class MinecraftDownloader {
                 versionJsonFile = createGameJsonPath(versionName);
             }
         }
-        Log.d("CS_LAUNCHER", "Version JSON path: " + versionJsonFile.getAbsolutePath());
+        Log.d("DevilLauncher", "Version JSON path: " + versionJsonFile.getAbsolutePath());
         if(!isVersionJsonUsable(versionJsonFile)) {
             // Explain the real reason instead of the blanket "re-install" advice.
             String detail;
@@ -444,7 +444,7 @@ public class MinecraftDownloader {
                 detail = "it was not found in Mojang's version list and has no valid local installation - please re-install the version";
             }
             String message = "Failed to load version: " + versionName + " (" + detail + ").";
-            Log.e("CS_LAUNCHER", message);
+            Log.e("DevilLauncher", message);
             new Handler(Looper.getMainLooper()).post(() -> {
                 if(activity != null && !activity.isFinishing()) {
                     Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
@@ -642,10 +642,17 @@ public class MinecraftDownloader {
                 }
             }
             if(url == null) {
-                url = (dependentLibrary.url == null
+                String baseUrl = dependentLibrary.url == null
                         ? "https://libraries.minecraft.net/"
-                        : dependentLibrary.url.replace("http://","https://")) + libArtifactPath;
-                skipIfFailed = true;
+                        : dependentLibrary.url.replace("http://", "https://");
+                if (!baseUrl.endsWith("/")) baseUrl += "/";
+                url = baseUrl + libArtifactPath;
+                boolean isCoreLoaderLib = dependentLibrary.url != null && dependentLibrary.name != null && (
+                        dependentLibrary.name.startsWith("net.fabricmc:")
+                                || dependentLibrary.name.startsWith("org.quiltmc:")
+                                || dependentLibrary.name.startsWith("org.ow2.asm:")
+                );
+                skipIfFailed = !isCoreLoaderLib;
             }
             if(!LauncherPreferences.PREF_CHECK_LIBRARY_SHA) sha1 = null;
             scheduleDownload(new File(Tools.DIR_HOME_LIBRARY, libArtifactPath),
@@ -765,8 +772,8 @@ public class MinecraftDownloader {
          * this when downloading libraries without hashes in the json.
          */
         private void tryGetLibrarySha1() throws IOException {
-            File sha1CacheDir = new File(Tools.DIR_CACHE + "/sha1hashes");
-            File cacheFile = new File(sha1CacheDir.getAbsolutePath() + FileUtils.getFileName(mTargetUrl) + ".sha");
+            File sha1CacheDir = new File(Tools.DIR_CACHE, "sha1hashes");
+            File cacheFile = new File(sha1CacheDir, FileUtils.getFileName(mTargetUrl) + ".sha");
 
             // Only use cache when its offline. No point in having cache invalidation now!
             if (!isOnline || !LauncherPreferences.PREF_CHECK_LIBRARY_SHA) { // Well not only offlines..this setting speeds up launch times at least!

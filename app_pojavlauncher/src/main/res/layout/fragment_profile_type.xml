@@ -52,7 +52,7 @@
                 android:layout_marginTop="6dp"
                 android:lineSpacingExtra="2dp"
                 android:text="@string/pt_subtitle"
-                android:textColor="#9C9CA8"
+                android:textColor="#BA9DA5"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -93,7 +93,7 @@
                         android:id="@+id/modded_profile_bta"
                         android:layout_width="154dp"
                         android:layout_height="134dp"
-                        android:background="@drawable/bg_cs_client_promo_card"
+                        android:background="@drawable/bg_devil_featured_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:stateListAnimator="@animator/card_press_anim">
@@ -508,7 +508,7 @@
                         android:layout_width="154dp"
                         android:layout_height="134dp"
                         android:layout_marginStart="10dp"
-                        android:background="@drawable/bg_cs_client_promo_card"
+                        android:background="@drawable/bg_devil_featured_card"
                         android:clickable="true"
                         android:focusable="true"
                         android:stateListAnimator="@animator/card_press_anim">

@@ -14,7 +14,7 @@ import java.util.Map;
  * Keeps the handful of settings that <b>both</b> processes can change in sync.
  *
  * <p>The launcher ({@code :launcher}) and the game ({@code :game}) each hold their own in-memory
- * copy of {@code cslauncher_settings}. Whichever one commits last rewrites the entire file from
+ * copy of {@code devillauncher_settings}. Whichever one commits last rewrites the entire file from
  * its own stale copy, so a value changed on the other side is silently reverted — that is why the
  * in-game FPS toggle (and friends) came back off after every relaunch, and why the launcher's
  * "Save" button could undo what the player had just changed in game.
@@ -194,6 +194,6 @@ public final class SharedSettings {
     private static SharedPreferences prefs(@NonNull Context ctx) {
         if (LauncherPreferences.DEFAULT_PREF != null) return LauncherPreferences.DEFAULT_PREF;
         return ctx.getApplicationContext()
-                .getSharedPreferences("cslauncher_settings", Context.MODE_PRIVATE);
+                .getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE);
     }
 }

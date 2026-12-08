@@ -76,7 +76,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/loader_installer_sub"
-                    android:textColor="#9C9CA8"
+                    android:textColor="#BA9DA5"
                     android:textSize="11sp" />
 
                 <ProgressBar
@@ -166,7 +166,7 @@
                         android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:text="Please check your connection and try again."
-                        android:textColor="#9C9CA8"
+                        android:textColor="#BA9DA5"
                         android:textSize="10.5sp" />
 
                     <Button
@@ -236,7 +236,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
                         android:text="Review the selected loader before install"
-                        android:textColor="#9C9CA8"
+                        android:textColor="#BA9DA5"
                         android:textSize="9.8sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -301,7 +301,7 @@
                             android:layout_marginTop="4dp"
                             android:gravity="center"
                             android:text="@string/loader_installer_summary_sub"
-                            android:textColor="#9C9CA8"
+                            android:textColor="#BA9DA5"
                             android:textSize="11sp" />
 
                         <TextView
@@ -343,7 +343,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="• Required installer files will be downloaded automatically"
-                            android:textColor="#9C9CA8"
+                            android:textColor="#BA9DA5"
                             android:textSize="10.8sp" />
 
                         <TextView
@@ -351,7 +351,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="• Version-specific data will be prepared for your selected game version"
-                            android:textColor="#9C9CA8"
+                            android:textColor="#BA9DA5"
                             android:textSize="10.8sp" />
 
                         <TextView
@@ -359,7 +359,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="• Installation may take a moment depending on network speed"
-                            android:textColor="#9C9CA8"
+                            android:textColor="#BA9DA5"
                             android:textSize="10.8sp" />
                     </LinearLayout>
 
@@ -386,7 +386,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_download_trend"
-                                app:tint="#9C9CA8" />
+                                app:tint="#BA9DA5" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -409,7 +409,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="3dp"
                                 android:text="If this loader supports multiple branches, choose the one matching your Minecraft version exactly."
-                                android:textColor="#9C9CA8"
+                                android:textColor="#BA9DA5"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
                     </LinearLayout>

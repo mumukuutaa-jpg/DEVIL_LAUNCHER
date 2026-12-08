@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     MOBILE-FIRST CS CLIENT: CLIENT FEATURES MODAL
+     MOBILE-FIRST DEVIL PRO: CLIENT FEATURES MODAL
      All IDs and View types strictly preserved.
      ═══════════════════════════════════════════════════════════════════ -->
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -82,7 +82,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
                 android:text="PLUS"
-                android:textColor="#00C8E0"
+                android:textColor="#E50914"
                 android:textSize="9sp"
                 android:fontFamily="sans-serif-medium" />
         </LinearLayout>
@@ -140,7 +140,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
                                 android:text="OPTIX CLIENT ACTIVE"
-                                android:textColor="#00C8E0"
+                                android:textColor="#E50914"
                                 android:textSize="13sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:letterSpacing="0.05" />

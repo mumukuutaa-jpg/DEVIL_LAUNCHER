@@ -134,7 +134,7 @@ public class ProfileTypeSelectFragment extends Fragment {
 
         b = view.findViewById(R.id.modded_profile_bta);
         if (b != null) {
-            b.setOnClickListener(v -> navigateTo(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG, null));
+            b.setOnClickListener(v -> tryInstall(BTAInstallFragment.class, BTAInstallFragment.TAG));
             setupTouchAnimation(b);
         }
     }

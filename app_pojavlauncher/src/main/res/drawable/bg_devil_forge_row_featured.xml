@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FF4D5B">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="14dp" />
+                    <gradient
+                        android:angle="0"
+                        android:startColor="#3B0B14"
+                        android:centerColor="#240A11"
+                        android:endColor="#16080D" />
+                    <stroke
+                        android:width="1.2dp"
+                        android:color="#CCE50914" />
+                </shape>
+            </item>
+            <!-- Signature vertical crimson blade bar on the left edge -->
+            <item android:left="2dp" android:top="10dp" android:bottom="10dp" android:gravity="left">
+                <shape android:shape="rectangle">
+                    <size android:width="3dp" />
+                    <corners android:radius="2dp" />
+                    <gradient
+                        android:angle="270"
+                        android:startColor="#FFFF4D5B"
+                        android:endColor="#FFE50914" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

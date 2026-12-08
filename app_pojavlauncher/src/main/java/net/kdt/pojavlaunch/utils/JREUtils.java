@@ -259,7 +259,7 @@ public class JREUtils {
             envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "panfrost");
             envMap.put("GALLIUM_DRIVER", "panfrost");
         }
-        // ── CS PERFORMANCE ENGINE: driver tuning, gated on the renderer actually selected ──
+        // ── DEVIL PERFORMANCE ENGINE: driver tuning, gated on the renderer actually selected ──
         // Nothing is written for a non-Mesa renderer, and the balanced profile writes nothing at all:
         // the previous code applied MESA_*/TU_* variables whatever the renderer was, including a
         // 512 MB shader-cache budget and a mailbox present mode that overrode the vsync preference.
@@ -502,7 +502,7 @@ public class JREUtils {
         Log.i("ProfileLaunch", "Effective JVM RAM: -Xms" + initialRam
                 + "M -Xmx" + effectiveRam + "M (mobile adaptive heap)");
 
-        // ── CS PERFORMANCE ENGINE ──
+        // ── DEVIL PERFORMANCE ENGINE ──
         // Every argument comes from the one resolved policy, and the purge of the managed prefixes
         // happens BEFORE they are appended, so a flag can no longer survive its own purge and make an
         // A/B run measure the same command line twice. `developer_gc_variant=ergonomic_defaults` is the
@@ -540,8 +540,19 @@ public class JREUtils {
         int processorCount = perfPolicy != null ? perfPolicy.device.cores
                 : java.lang.Runtime.getRuntime().availableProcessors();
         userArgs.add("-XX:ActiveProcessorCount=" + Math.max(1, Math.min(processorCount, 8)));
-        // Adds/changes methods for compatibility
-        userArgs.add("-javaagent:"+new File(Tools.DIR_DATA,"methods_injector_agent/methods_injector_agent.jar").getAbsolutePath());
+        // Adds/changes methods for compatibility (self-heal if background asset unpack lagged)
+        File methodsInjectorFile = new File(Tools.DIR_DATA, "methods_injector_agent/methods_injector_agent.jar");
+        if (!methodsInjectorFile.isFile()) {
+            try {
+                Tools.copyAssetFile(activity, "components/methods_injector_agent/methods_injector_agent.jar",
+                        Tools.DIR_DATA + "/methods_injector_agent", "methods_injector_agent.jar", true);
+            } catch (Throwable t) {
+                Log.w("JREUtils", "Could not copy methods_injector_agent.jar from assets", t);
+            }
+        }
+        if (methodsInjectorFile.isFile()) {
+            userArgs.add("-javaagent:" + methodsInjectorFile.getAbsolutePath());
+        }
 
         // === STEP 4: Add authlib-injector BEFORE JVMArgs (which contains main class + game args) ===
         File authlibFile = new File(Tools.DIR_DATA, "authlib-injector/authlib-injector.jar");
@@ -663,7 +674,16 @@ public class JREUtils {
                 "-Djdk.lang.Process.launchMechanism=FORK" // Default is POSIX_SPAWN which requires starting jspawnhelper, which doesn't work on Android
         ));
         if(LauncherPreferences.PREF_ARC_CAPES) {
-            overridableArguments.add("-javaagent:"+new File(Tools.DIR_DATA,"arc_dns_injector/arc_dns_injector.jar").getAbsolutePath()+"=23.95.137.176");
+            File arcDnsFile = new File(Tools.DIR_DATA, "arc_dns_injector/arc_dns_injector.jar");
+            if (!arcDnsFile.isFile()) {
+                try {
+                    Tools.copyAssetFile(ctx, "components/arc_dns_injector/arc_dns_injector.jar",
+                            Tools.DIR_DATA + "/arc_dns_injector", "arc_dns_injector.jar", true);
+                } catch (Throwable ignored) {}
+            }
+            if (arcDnsFile.isFile()) {
+                overridableArguments.add("-javaagent:" + arcDnsFile.getAbsolutePath() + "=23.95.137.176");
+            }
         }
         List<String> additionalArguments = new ArrayList<>();
         for(String arg : overridableArguments) {

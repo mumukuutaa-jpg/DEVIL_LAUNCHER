@@ -406,7 +406,7 @@ public final class Tools {
                 minecraftAccount, controlFile);
         Log.i("LaunchSnapshot", "mods=" + sLaunchSnapshot.modFileNames.size()
                 + " fingerprint=" + sLaunchSnapshot.modDirectoryFingerprint);
-        // CS PERFORMANCE ENGINE: one decision for the whole launch. The snapshot already knows the
+        // DEVIL PERFORMANCE ENGINE: one decision for the whole launch. The snapshot already knows the
         // version, the runtime, the renderer and the mod set, so the policy is resolved from it and
         // frozen here — before the JVM is created — and read back by the JVM, the driver-environment
         // and the session lifecycle. Nothing else gets to re-decide mid-flight.
@@ -475,12 +475,12 @@ public final class Tools {
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
 
-        // Self-heal: ensure LWJGL native .so files are extracted before building classpath/launching
-        // (covers launching immediately after install before background unpacking completes).
+        // Self-heal: ensure LWJGL natives, LWJGL JARs, Caciocavallo, security patches, and
+        // mod-compatibility agents are extracted before building classpath/launching.
         try {
-            AsyncAssetManager.ensureLwjglNatives(activity);
+            AsyncAssetManager.ensureRuntimeComponents(activity);
         } catch (Throwable t) {
-            Logger.appendToLog("WARNING: Failed to verify/extract LWJGL natives before launch: " + t);
+            Logger.appendToLog("WARNING: Failed to verify/extract runtime components before launch: " + t);
         }
 
         String launchClasspath = generateLaunchClasspath(versionInfo, versionId);
@@ -498,6 +498,12 @@ public final class Tools {
         }
 
         File versionSpecificNativesDir = new File(Tools.DIR_CACHE, "natives/"+versionId);
+        if (!versionSpecificNativesDir.isDirectory() && isValidString(versionInfo.inheritsFrom)) {
+            File inheritedNativesDir = new File(Tools.DIR_CACHE, "natives/" + versionInfo.inheritsFrom);
+            if (inheritedNativesDir.isDirectory()) {
+                versionSpecificNativesDir = inheritedNativesDir;
+            }
+        }
         StringBuilder javaLibraryPath = new StringBuilder();
 
         // Add which lwjgl natives to use into classpath
@@ -533,8 +539,9 @@ public final class Tools {
         // Snapshot-backed compatibility detection: scan /mods once per launch.
         boolean hasSodiumMod = hasMods(sodiumMods);
         if (hasSodiumMod) {
+            File targetGameDir = gamedir != null ? gamedir : getGameDir();
             for (String modName : sodiumMods) {
-                File mixinPropertiesConfigFile = new File(getGameDir(), "config/" + modName + "-mixins.properties");
+                File mixinPropertiesConfigFile = new File(targetGameDir, "config/" + modName + "-mixins.properties");
                 if (!mixinPropertiesConfigFile.isFile()) continue;
                 String[] propertiesToAdd = {
                         "mixin.features.buffer_builder.intrinsics=false",
@@ -978,7 +985,7 @@ public final class Tools {
     public static String generateLaunchClasspath(JMinecraftVersionList.Version info, String actualname) {
         StringBuilder launchClasspath = new StringBuilder(); //versnDir + "/" + version + "/" + version + ".jar:";
         String libClasspath = getLibClasspath(info); // Sets lwjglVersion, janky, but we can't get it any simpler
-        // Match the CS Launcher packaged bridge selection: 3.4.1 is the newest
+        // Match the Devil Launcher Pro packaged bridge selection: 3.4.1 is the newest
         // bundled component and serves current modern snapshots.
         String internalLwjglVersion = iLwjglVersion >= 341 ? "3.4.1" : "3.3.3";
         File lwjgl3Folder = new File(Tools.DIR_GAME_HOME, "lwjgl3/"+internalLwjglVersion);
@@ -1024,7 +1031,12 @@ public final class Tools {
             displayMetrics = activity.getResources().getDisplayMetrics();
         }else{
             if (SDK_INT >= Build.VERSION_CODES.R) {
-                activity.getDisplay().getRealMetrics(displayMetrics);
+                android.view.Display display = activity.getDisplay();
+                if (display != null) {
+                    display.getRealMetrics(displayMetrics);
+                } else {
+                    activity.getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
+                }
             } else { // Removed the clause for devices with unofficial notch support, since it also ruins all devices with virtual nav bars before P
                 activity.getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
             }
@@ -1246,14 +1258,41 @@ public final class Tools {
         return true; // allow if none match
     }
 
+    private static int parseLeadingInt(String segment, int fallback) {
+        if (segment == null || segment.isEmpty()) return fallback;
+        int end = 0;
+        while (end < segment.length() && Character.isDigit(segment.charAt(end))) end++;
+        if (end == 0) return fallback;
+        try {
+            return Integer.parseInt(segment.substring(0, end));
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /** Extract group:artifact[:classifier] key so 4-part Forge/NeoForge Maven coords merge safely. */
+    private static String mavenArtifactKey(String name) {
+        if (name == null) return "";
+        String[] parts = name.split(":");
+        if (parts.length >= 4) return parts[0] + ":" + parts[1] + ":" + parts[3];
+        if (parts.length >= 2) return parts[0] + ":" + parts[1];
+        return name;
+    }
+
     public static void preProcessLibraries(DependentLibrary[] libraries) {
+        if (libraries == null) return;
         for (int i = 0; i < libraries.length; i++) {
             DependentLibrary libItem = libraries[i];
-            String[] version = libItem.name.split(":")[2].split("\\.");
+            if (libItem == null || libItem.name == null) continue;
+            String[] coords = libItem.name.split(":");
+            if (coords.length < 3) continue;
+            String[] version = coords[2].split("\\.");
+            int major = version.length > 0 ? parseLeadingInt(version[0], 0) : 0;
+            int minor = version.length > 1 ? parseLeadingInt(version[1], 0) : 0;
             if (libItem.name.startsWith("net.java.dev.jna:jna:")) {
                 // Special handling for LabyMod 1.8.9, Forge 1.12.2(?) and oshi
                 // we have libjnidispatch 5.13.0 in jniLibs directory
-                if (Integer.parseInt(version[0]) >= 5 && Integer.parseInt(version[1]) >= 13) continue;
+                if (major > 5 || (major == 5 && minor >= 13)) continue;
                 Log.d(APP_NAME, "Library " + libItem.name + " has been changed to version 5.13.0");
                 createLibraryInfo(libItem);
                 libItem.name = "net.java.dev.jna:jna:5.13.0";
@@ -1261,10 +1300,7 @@ public final class Tools {
                 libItem.downloads.artifact.sha1 = "1200e7ebeedbe0d10062093f32925a912020e747";
                 libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar";
             } else if (libItem.name.startsWith("com.github.oshi:oshi-core:")) {
-                //if (Integer.parseInt(version[0]) >= 6 && Integer.parseInt(version[1]) >= 3) return;
-                // FIXME: ensure compatibility
-
-                if (Integer.parseInt(version[0]) != 6 || Integer.parseInt(version[1]) != 2) continue;
+                if (major != 6 || minor != 2) continue;
                 Log.d(APP_NAME, "Library " + libItem.name + " has been changed to version 6.3.0");
                 createLibraryInfo(libItem);
                 libItem.name = "com.github.oshi:oshi-core:6.3.0";
@@ -1272,10 +1308,10 @@ public final class Tools {
                 libItem.downloads.artifact.sha1 = "9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac";
                 libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar";
             } else if (libItem.name.startsWith("org.ow2.asm:asm-all:")) {
-                // Early versions of the ASM library get repalced with 5.0.4 because Pojav's LWJGL is compiled for
+                // Early versions of the ASM library get replaced with 5.0.4 because LWJGL is compiled for
                 // Java 8, which is not supported by old ASM versions. Mod loaders like Forge, which depend on this
                 // library, often include lwjgl in their class transformations, which causes errors with old ASM versions.
-                if(Integer.parseInt(version[0]) >= 5) continue;
+                if (major >= 5) continue;
                 Log.d(APP_NAME, "Library " + libItem.name + " has been changed to version 5.0.4");
                 createLibraryInfo(libItem);
                 libItem.name = "org.ow2.asm:asm-all:5.0.4";
@@ -1293,8 +1329,10 @@ public final class Tools {
     }
 
     public static String[] generateLibClasspath(JMinecraftVersionList.Version info) {
+        iLwjglVersion = 0;
         List<String> libDir = new ArrayList<>();
-        for (DependentLibrary libItem: info.libraries) {
+        if (info.libraries != null) for (DependentLibrary libItem: info.libraries) {
+            if (libItem == null || libItem.name == null) continue;
             // Look for LWJGL version
             int libItemVersionStringOffset = 0;
             if(libItem.name.startsWith("org.lwjgl.lwjgl:lwjgl:")) {
@@ -1373,36 +1411,45 @@ public final class Tools {
                 );
 
                 // Go through the libraries, remove the ones overridden by the custom version
-                List<DependentLibrary> inheritLibraryList = new ArrayList<>(Arrays.asList(inheritsVer.libraries));
-                outer_loop:
-                for(DependentLibrary library : customVer.libraries){
-                    // Clean libraries overridden by the custom version
-                    String libName = library.name.substring(0, library.name.lastIndexOf(":"));
+                List<DependentLibrary> inheritLibraryList = new ArrayList<>();
+                if (inheritsVer.libraries != null) {
+                    inheritLibraryList.addAll(Arrays.asList(inheritsVer.libraries));
+                }
+                if (customVer.libraries != null) {
+                    outer_loop:
+                    for(DependentLibrary library : customVer.libraries){
+                        if (library == null || library.name == null) continue;
+                        // Match by group:artifact[:classifier] so Forge/NeoForge 4-part coords override properly
+                        String libName = mavenArtifactKey(library.name);
 
-                    for(DependentLibrary inheritLibrary : inheritLibraryList) {
-                        String inheritLibName = inheritLibrary.name.substring(0, inheritLibrary.name.lastIndexOf(":"));
+                        for(DependentLibrary inheritLibrary : inheritLibraryList) {
+                            if (inheritLibrary == null || inheritLibrary.name == null) continue;
+                            String inheritLibName = mavenArtifactKey(inheritLibrary.name);
 
-                        if(libName.equals(inheritLibName)){
-                            Log.d(APP_NAME, "Library " + libName + ": Replaced version " +
-                                    libName.substring(libName.lastIndexOf(":") + 1) + " with " +
-                                    inheritLibName.substring(inheritLibName.lastIndexOf(":") + 1));
+                            if(libName.equals(inheritLibName)){
+                                Log.d(APP_NAME, "Library " + libName + ": Replaced " +
+                                        inheritLibrary.name + " with " + library.name);
 
-                            // Remove the library , superseded by the overriding libs
-                            inheritLibraryList.remove(inheritLibrary);
-                            continue outer_loop;
+                                // Remove the library, superseded by the overriding lib
+                                inheritLibraryList.remove(inheritLibrary);
+                                continue outer_loop;
+                            }
                         }
                     }
+                    // Fuse libraries
+                    inheritLibraryList.addAll(Arrays.asList(customVer.libraries));
                 }
-
-                // Fuse libraries
-                inheritLibraryList.addAll(Arrays.asList(customVer.libraries));
                 inheritsVer.libraries = inheritLibraryList.toArray(new DependentLibrary[0]);
                 preProcessLibraries(inheritsVer.libraries);
 
 
-                // Inheriting Minecraft 1.13+ with append custom args
-                if (inheritsVer.arguments != null && customVer.arguments != null) {
-                    List totalArgList = new ArrayList(Arrays.asList(inheritsVer.arguments.game));
+                // Inheriting Minecraft 1.13+ with append custom args (null-safe for Fabric/Quilt/NeoForge JSONs)
+                if (inheritsVer.arguments != null && customVer.arguments != null
+                        && customVer.arguments.game != null) {
+                    List totalArgList = new ArrayList();
+                    if (inheritsVer.arguments.game != null) {
+                        totalArgList.addAll(Arrays.asList(inheritsVer.arguments.game));
+                    }
 
                     int nskip = 0;
                     for (int i = 0; i < customVer.arguments.game.length; i++) {
@@ -1416,11 +1463,9 @@ public final class Tools {
                             String perCustomArgStr = (String) perCustomArg;
                             // Check if there is a duplicate argument on combine
                             if (perCustomArgStr.startsWith("--") && totalArgList.contains(perCustomArgStr)) {
-                                perCustomArg = customVer.arguments.game[i + 1];
-                                if (perCustomArg instanceof String) {
-                                    perCustomArgStr = (String) perCustomArg;
-                                    // If the next is argument value, skip it
-                                    if (!perCustomArgStr.startsWith("--")) {
+                                if (i + 1 < customVer.arguments.game.length) {
+                                    Object nextArg = customVer.arguments.game[i + 1];
+                                    if (nextArg instanceof String && !((String) nextArg).startsWith("--")) {
                                         nskip++;
                                     }
                                 }
