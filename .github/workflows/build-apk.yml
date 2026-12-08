@@ -82,11 +82,11 @@ jobs:
                   shutil.copyfileobj(src, dst)
               return True
 
-          def ingest_apk(label, url):
+          def ingest_apk(label, url, allow_so_only=None):
               tmp_path = f"/tmp/{label}.apk"
               print(f"Downloading {label}: {url}")
               urllib.request.urlretrieve(url, tmp_path)
-              libs_added = 0
+              libs_added = []
               assets_added = 0
               asset_bytes = 0
               groups = {}
@@ -101,8 +101,10 @@ jobs:
                               abi, fname = parts[1], parts[2]
                               if fname in skip_so_exact or fname.startswith(skip_so_prefixes):
                                   continue
+                              if allow_so_only is not None and fname not in allow_so_only:
+                                  continue
                               if copy_stream_if_missing(zf, info, os.path.join(jni_dst, abi, fname)):
-                                  libs_added += 1
+                                  libs_added.append(f"{abi}/{fname}")
                       elif name.startswith("assets/components/"):
                           rel = name[len("assets/"):]  # components/<group>/...
                           parts = rel.split("/")
@@ -120,9 +122,10 @@ jobs:
                               asset_bytes += info.file_size
                               groups[parts[1]] = groups.get(parts[1], 0) + 1
               os.remove(tmp_path)
-              msg = f"[{label}] added {libs_added} .so libs, {assets_added} assets ({asset_bytes/1048576:.2f} MB) groups={sorted(groups.items())}"
+              extra = f" libs={sorted(set(x.split('/')[-1] for x in libs_added))}" if allow_so_only is not None else ""
+              msg = f"[{label}] added {len(libs_added)} .so libs, {assets_added} assets ({asset_bytes/1048576:.2f} MB) groups={sorted(groups.items())}{extra}"
               print(msg)
-              print(f"::notice::{msg}")
+              print(f"::notice::{msg[:900]}")
 
           def ingest_lwjgl_aar(ver, url):
               tmp_path = f"/tmp/lwjgl-{ver}.aar"
@@ -163,18 +166,28 @@ jobs:
                   for f in ("liblwjgl.so", "libfreetype.so")
               )
 
-          # 1. Upstream Amethyst-Android 1.1.7 APK: exact LWJGL 3.3.3 & 3.4.1 natives (arm64 + arm32),
-          #    MobileGlues, OpenAL, SDL2/SDL3, ANGLE, Zink/OSMesa, spirv-cross, zstd-jni, imgui-java, JRE 8.
-          ingest_apk(
-              "amethyst-1.1.7",
-              "https://github.com/AngelAuraMC/Amethyst-Android/releases/download/1.1.7/Amethyst.apk",
-          )
-
-          # 2. Parent release CS-Launcher-Plus v1.5.1 APK: top up any missing libs (e.g. libltw.so,
-          #    libgl4es_114.so, libgallium_dri.so) and JRE 8 if still absent.
+          # 1. Exact matching parent release (CS-Launcher-Plus v1.5.1, 2026-10-31):
+          #    proven-clean renderer/runtime .so libs (MobileGlues, LTW, SDL3, ANGLE, OpenAL,
+          #    spirv-cross, EGL_mesa, freedreno, gl4es_114) + internal JRE 8.
           ingest_apk(
               "csl-v1.5.1",
               "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.5.1/CS-Launcher-Plus-v1.5.1.apk",
+          )
+
+          # 2. Upstream Amethyst-Android 1.1.7 APK: LWJGL 3.3.3 & 3.4.1 native .so bundles
+          #    (arm64-v8a + armeabi-v7a) plus targeted missing shared libs referenced by our code.
+          ingest_apk(
+              "amethyst-1.1.7",
+              "https://github.com/AngelAuraMC/Amethyst-Android/releases/download/1.1.7/Amethyst.apk",
+              allow_so_only={
+                  "libSDL2.so",
+                  "libOSMesa.so",
+                  "libglxshim.so",
+                  "libgl4es_115.so",
+                  "libng_gl4es.so",
+                  "libzstd-jni-1.5.7-6-dhcompat.so",
+                  "libimgui-java.so",
+              },
           )
 
           # 3. Direct AAR fallback if either LWJGL native bundle is still incomplete.
@@ -196,21 +209,21 @@ jobs:
       - name: Emit concise error summary on failure
         if: failure()
         run: |
-          if [ -f /tmp/gradle_build.log ]; then
-            python3 - <<'PY'
-            lines = open("/tmp/gradle_build.log", errors="replace").read().splitlines()
-            interesting = [l for l in lines if any(k in l for k in (
-                "FAILURE:", "ERROR:", "error:", "What went wrong:", "Execution failed",
-                "Caused by:", "Duplicate class", "More than one file was found",
-                "AAPT:", "resource ", "cannot find symbol", "incompatible types"
-            ))]
-            tail = lines[-25:]
-            chosen = (interesting[:15] + ["--- TAIL ---"] + tail[-15:])[:25]
-            for l in chosen:
-                msg = l.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")[:500]
-                print(f"::error::{msg}")
-            PY
-          fi
+          python3 - <<'PY'
+          import os
+          log = "/tmp/gradle_build.log"
+          if not os.path.isfile(log):
+              raise SystemExit(0)
+          lines = open(log, errors="replace").read().splitlines()
+          keys = ("FAILURE:", "ERROR:", "error:", "What went wrong:", "Execution failed",
+                  "Caused by:", "Duplicate class", "More than one file was found",
+                  "AAPT:", "cannot find symbol", "incompatible types", "files found with path")
+          interesting = [l for l in lines if any(k in l for k in keys)]
+          chosen = (interesting[:15] + ["--- TAIL ---"] + lines[-15:])[:25]
+          for l in chosen:
+              msg = l.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")[:500]
+              print(f"::error::{msg}")
+          PY
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
