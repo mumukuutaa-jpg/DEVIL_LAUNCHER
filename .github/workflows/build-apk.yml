@@ -44,14 +44,16 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
 
-      - name: Populate missing prebuilt native libs & LWJGL/runtime assets from upstream parent release
+      - name: Populate missing prebuilt native libs, LWJGL natives & JRE assets
         run: |
           python3 - <<'PY'
           import os, shutil, urllib.request, zipfile
 
           jni_dst = "app_pojavlauncher/src/main/jniLibs"
           assets_dst = "app_pojavlauncher/src/main/assets"
+          allowed_abis = {"arm64-v8a", "armeabi-v7a"}
 
+          # Shared libraries compiled from source by NDK or supplied by Gradle AAR dependencies.
           skip_so_exact = {
               "libpojavexec.so", "libpojavexec_awt.so", "libexithook.so",
               "liblinkerhook.so", "libawt_xawt.so", "libawt_headless.so",
@@ -59,79 +61,126 @@ jobs:
               "libpl_droidsonroids_gif.so",
           }
           skip_so_prefixes = ("libandroidx.", "libtouchcontroller")
-          skip_asset_dirs = {"x86", "x86_64"}
           skip_asset_files = {"bin-x86.tar.xz", "bin-x86_64.tar.xz"}
+          allowed_comp_groups = {
+              "lwjgl-3.3.3-natives",
+              "lwjgl-3.4.1-natives",
+              "jre",
+          }
 
-          need_libs = not os.path.exists(os.path.join(jni_dst, "arm64-v8a", "libgl4es_115.so"))
-          need_lwjgl = not os.path.exists(os.path.join(assets_dst, "components", "lwjgl-3.3.3-natives", "arm64-v8a", "liblwjgl.so"))
-          if not need_libs and not need_lwjgl:
-              print("All prebuilt native libs and LWJGL assets already present.")
-              raise SystemExit(0)
+          def copy_stream_if_missing(zf, info, out_path):
+              norm_out = os.path.normpath(out_path)
+              if os.path.exists(norm_out) and os.path.getsize(norm_out) > 0:
+                  return False
+              os.makedirs(os.path.dirname(norm_out), exist_ok=True)
+              with zf.open(info) as src, open(norm_out, "wb") as dst:
+                  shutil.copyfileobj(src, dst)
+              return True
 
-          url = "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk"
-          apk_path = "/tmp/upstream.apk"
-          print("Downloading upstream parent APK for missing native libs & assets/components...")
-          urllib.request.urlretrieve(url, apk_path)
-
-          copied_libs = 0
-          copied_assets = 0
-          copied_asset_bytes = 0
-          copied_comp_dirs = {}
-          all_comp_dirs = set()
-
-          with zipfile.ZipFile(apk_path) as zf:
-              for info in zf.infolist():
-                  if info.is_dir():
-                      continue
-                  name = info.filename
-
-                  # 1. Missing native .so libraries (arm64-v8a & armeabi-v7a)
-                  if name.startswith("lib/arm64-v8a/") or name.startswith("lib/armeabi-v7a/"):
-                      parts = name.split("/", 2)
-                      if len(parts) != 3:
+          def ingest_apk(label, url):
+              tmp_path = f"/tmp/{label}.apk"
+              print(f"Downloading {label}: {url}")
+              urllib.request.urlretrieve(url, tmp_path)
+              libs_added = 0
+              assets_added = 0
+              asset_bytes = 0
+              groups = {}
+              with zipfile.ZipFile(tmp_path) as zf:
+                  for info in zf.infolist():
+                      if info.is_dir():
                           continue
-                      abi, fname = parts[1], parts[2]
-                      if fname in skip_so_exact or fname.startswith(skip_so_prefixes):
-                          continue
-                      out_path = os.path.join(jni_dst, abi, fname)
-                      if not os.path.exists(out_path):
-                          os.makedirs(os.path.dirname(out_path), exist_ok=True)
-                          with zf.open(info) as src, open(out_path, "wb") as dst:
-                              shutil.copyfileobj(src, dst)
-                          copied_libs += 1
+                      name = info.filename
+                      if name.startswith("lib/"):
+                          parts = name.split("/", 2)
+                          if len(parts) == 3 and parts[1] in allowed_abis:
+                              abi, fname = parts[1], parts[2]
+                              if fname in skip_so_exact or fname.startswith(skip_so_prefixes):
+                                  continue
+                              if copy_stream_if_missing(zf, info, os.path.join(jni_dst, abi, fname)):
+                                  libs_added += 1
+                      elif name.startswith("assets/components/"):
+                          rel = name[len("assets/"):]  # components/<group>/...
+                          parts = rel.split("/")
+                          if len(parts) < 3 or parts[1] not in allowed_comp_groups:
+                              continue
+                          if any(p in ("x86", "x86_64") for p in parts):
+                              continue
+                          if parts[-1] in skip_asset_files:
+                              continue
+                          out_path = os.path.normpath(os.path.join(assets_dst, rel))
+                          if not out_path.startswith(os.path.normpath(assets_dst) + os.sep):
+                              continue
+                          if copy_stream_if_missing(zf, info, out_path):
+                              assets_added += 1
+                              asset_bytes += info.file_size
+                              groups[parts[1]] = groups.get(parts[1], 0) + 1
+              os.remove(tmp_path)
+              msg = f"[{label}] added {libs_added} .so libs, {assets_added} assets ({asset_bytes/1048576:.2f} MB) groups={sorted(groups.items())}"
+              print(msg)
+              print(f"::notice::{msg}")
 
-                  # 2. Missing assets/components/** (e.g. lwjgl-3.3.3-natives, lwjgl-3.4.1-natives, jre)
-                  elif name.startswith("assets/components/"):
-                      rel = name[len("assets/"):]  # components/...
-                      parts = rel.split("/")
-                      if len(parts) >= 2:
-                          all_comp_dirs.add(parts[1])
-                      if any(p in skip_asset_dirs for p in parts):
+          def ingest_lwjgl_aar(ver, url):
+              tmp_path = f"/tmp/lwjgl-{ver}.aar"
+              print(f"Downloading LWJGL {ver} natives AAR: {url}")
+              urllib.request.urlretrieve(url, tmp_path)
+              added = 0
+              total_bytes = 0
+              with zipfile.ZipFile(tmp_path) as zf:
+                  for info in zf.infolist():
+                      if info.is_dir():
                           continue
-                      if parts[-1] in skip_asset_files:
-                          continue
-                      # Guard against path traversal
-                      norm_dst = os.path.normpath(os.path.join(assets_dst, rel))
-                      if not norm_dst.startswith(os.path.normpath(assets_dst) + os.sep):
-                          continue
-                      if not os.path.exists(norm_dst):
-                          os.makedirs(os.path.dirname(norm_dst), exist_ok=True)
-                          with zf.open(info) as src, open(norm_dst, "wb") as dst:
-                              shutil.copyfileobj(src, dst)
-                          copied_assets += 1
-                          copied_asset_bytes += info.file_size
-                          top = parts[1] if len(parts) >= 2 else "root"
-                          copied_comp_dirs[top] = copied_comp_dirs.get(top, 0) + 1
+                      name = info.filename
+                      target_rel = None
+                      prefix_assets = f"assets/components/lwjgl-{ver}-natives/"
+                      if name.startswith(prefix_assets):
+                          sub = name[len(prefix_assets):].split("/")
+                          if len(sub) == 2 and sub[0] in allowed_abis:
+                              target_rel = os.path.join("components", f"lwjgl-{ver}-natives", sub[0], sub[1])
+                      elif name.startswith("jni/"):
+                          sub = name[len("jni/"):].split("/")
+                          if len(sub) == 2 and sub[0] in allowed_abis:
+                              target_rel = os.path.join("components", f"lwjgl-{ver}-natives", sub[0], sub[1])
+                      if target_rel:
+                          out_path = os.path.normpath(os.path.join(assets_dst, target_rel))
+                          if out_path.startswith(os.path.normpath(assets_dst) + os.sep):
+                              if copy_stream_if_missing(zf, info, out_path):
+                                  added += 1
+                                  total_bytes += info.file_size
+              os.remove(tmp_path)
+              msg = f"[amethyst-aar-{ver}] added {added} native files ({total_bytes/1048576:.2f} MB)"
+              print(msg)
+              print(f"::notice::{msg}")
 
-          os.remove(apk_path)
-          summary = (
-              f"Copied {copied_libs} .so libs and {copied_assets} component assets "
-              f"({copied_asset_bytes / 1048576:.2f} MB). "
-              f"Copied groups: {sorted(copied_comp_dirs.items())}. "
-              f"Upstream components: {sorted(all_comp_dirs)}"
+          def has_lwjgl(ver):
+              return all(
+                  os.path.isfile(os.path.join(assets_dst, "components", f"lwjgl-{ver}-natives", abi, f))
+                  for abi in ("arm64-v8a", "armeabi-v7a")
+                  for f in ("liblwjgl.so", "libfreetype.so")
+              )
+
+          # 1. Exact matching parent release (v1.5.1, 2026-10-31 — matches this repo's source tree).
+          ingest_apk(
+              "csl-v1.5.1",
+              "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.5.1/CS-Launcher-Plus-v1.5.1.apk",
           )
-          print(summary)
-          print(f"::notice::{summary}")
+
+          # 2. Fallback for missing LWJGL 3.3.3 / 3.4.1 native .so bundles from upstream Amethyst-Android AARs (v3_openjdk / 1.1.7).
+          for ver in ("3.3.3", "3.4.1"):
+              if not has_lwjgl(ver):
+                  ingest_lwjgl_aar(
+                      ver,
+                      f"https://raw.githubusercontent.com/AngelAuraMC/Amethyst-Android/1.1.7/app_pojavlauncher/libs/lwjgl-{ver}-natives-release.aar",
+                  )
+
+          # 3. Top up any still-missing renderer .so or internal JRE from CS Launcher Plus v1.6.0.
+          need_topup = not os.path.isfile(os.path.join(assets_dst, "components", "jre", "version")) or not os.path.isfile(
+              os.path.join(jni_dst, "arm64-v8a", "libmobileglues.so")
+          )
+          if need_topup:
+              ingest_apk(
+                  "csl-v1.6.0",
+                  "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk",
+              )
           PY
 
       - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
@@ -185,27 +234,42 @@ jobs:
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
-              "lib/arm64-v8a/libgl4es_115.so",
+              "lib/arm64-v8a/libopenal.so",
+              "lib/arm64-v8a/libspirv-cross-c-shared.so",
+              "lib/armeabi-v7a/libpojavexec.so",
+              "lib/armeabi-v7a/libmobileglues.so",
               "assets/components/lwjgl-3.3.3-natives/arm64-v8a/liblwjgl.so",
               "assets/components/lwjgl-3.3.3-natives/arm64-v8a/libfreetype.so",
               "assets/components/lwjgl-3.4.1-natives/arm64-v8a/liblwjgl.so",
               "assets/components/lwjgl-3.4.1-natives/arm64-v8a/libfreetype.so",
               "assets/components/lwjgl-3.3.3-natives/armeabi-v7a/liblwjgl.so",
+              "assets/components/lwjgl-3.3.3-natives/armeabi-v7a/libfreetype.so",
               "assets/components/lwjgl-3.4.1-natives/armeabi-v7a/liblwjgl.so",
+              "assets/components/lwjgl-3.4.1-natives/armeabi-v7a/libfreetype.so",
+              "assets/components/jre/version",
           ]
           with zipfile.ZipFile(apk) as zf:
               names = {i.filename: i.file_size for i in zf.infolist()}
               missing = [r for r in required if names.get(r, 0) <= 0]
-              lwjgl_333_arm64 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.3.3-natives/arm64-v8a/"))
-              lwjgl_341_arm64 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.4.1-natives/arm64-v8a/"))
-              msg = (
-                  f"APK size={os.path.getsize(apk)}B; "
-                  f"lwjgl-3.3.3 arm64 ({len(lwjgl_333_arm64)} files), "
-                  f"lwjgl-3.4.1 arm64 ({len(lwjgl_341_arm64)} files), "
-                  f"arm64 .so count={sum(1 for k in names if k.startswith('lib/arm64-v8a/'))}"
+              has_gl4es = (names.get("lib/arm64-v8a/libgl4es_115.so", 0) > 0
+                           or names.get("lib/arm64-v8a/libng_gl4es.so", 0) > 0)
+              if not has_gl4es:
+                  missing.append("lib/arm64-v8a/libgl4es_115.so (or libng_gl4es.so)")
+              arm64_sos = sorted(k.split("/")[-1] for k in names if k.startswith("lib/arm64-v8a/"))
+              lw333 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.3.3-natives/arm64-v8a/"))
+              lw341 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.4.1-natives/arm64-v8a/"))
+              summary = (
+                  f"APK size={os.path.getsize(apk)}B ({os.path.getsize(apk)/1048576:.2f} MB) | "
+                  f"arm64 .so ({len(arm64_sos)}): {', '.join(arm64_sos)}"
               )
-              print(msg)
-              print(f"::notice::{msg}")
+              lw_summary = (
+                  f"lwjgl-3.3.3 arm64 ({len(lw333)}): {', '.join(lw333)} | "
+                  f"lwjgl-3.4.1 arm64 ({len(lw341)}): {', '.join(lw341)}"
+              )
+              print(summary)
+              print(lw_summary)
+              print(f"::notice::{summary[:900]}")
+              print(f"::notice::{lw_summary[:900]}")
               if missing:
                   err = f"Missing required APK entries: {missing}"
                   print(err)
