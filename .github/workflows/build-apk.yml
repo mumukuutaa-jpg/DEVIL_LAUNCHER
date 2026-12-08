@@ -44,50 +44,94 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
 
-      - name: Populate missing prebuilt renderer libs from upstream parent release
+      - name: Populate missing prebuilt native libs & LWJGL/runtime assets from upstream parent release
         run: |
           python3 - <<'PY'
           import os, shutil, urllib.request, zipfile
 
-          dst_root = "app_pojavlauncher/src/main/jniLibs"
-          skip_exact = {
+          jni_dst = "app_pojavlauncher/src/main/jniLibs"
+          assets_dst = "app_pojavlauncher/src/main/assets"
+
+          skip_so_exact = {
               "libpojavexec.so", "libpojavexec_awt.so", "libexithook.so",
               "liblinkerhook.so", "libawt_xawt.so", "libawt_headless.so",
               "libc++_shared.so", "libbytehook.so", "libjnidispatch.so",
               "libpl_droidsonroids_gif.so",
           }
-          skip_prefixes = ("libandroidx.", "libtouchcontroller")
+          skip_so_prefixes = ("libandroidx.", "libtouchcontroller")
+          skip_asset_dirs = {"x86", "x86_64"}
+          skip_asset_files = {"bin-x86.tar.xz", "bin-x86_64.tar.xz"}
 
-          if os.path.exists(os.path.join(dst_root, "arm64-v8a", "libgl4es_115.so")):
-              print("Prebuilt renderer libs already present.")
+          need_libs = not os.path.exists(os.path.join(jni_dst, "arm64-v8a", "libgl4es_115.so"))
+          need_lwjgl = not os.path.exists(os.path.join(assets_dst, "components", "lwjgl-3.3.3-natives", "arm64-v8a", "liblwjgl.so"))
+          if not need_libs and not need_lwjgl:
+              print("All prebuilt native libs and LWJGL assets already present.")
               raise SystemExit(0)
 
           url = "https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/download/v1.6.0/CS-Launcher-Plus-1.6.apk"
           apk_path = "/tmp/upstream.apk"
-          print("Downloading upstream parent APK for missing renderer .so files...")
+          print("Downloading upstream parent APK for missing native libs & assets/components...")
           urllib.request.urlretrieve(url, apk_path)
-          copied = 0
+
+          copied_libs = 0
+          copied_assets = 0
+          copied_asset_bytes = 0
+          copied_comp_dirs = {}
+          all_comp_dirs = set()
+
           with zipfile.ZipFile(apk_path) as zf:
               for info in zf.infolist():
                   if info.is_dir():
                       continue
-                  if not (info.filename.startswith("lib/arm64-v8a/") or info.filename.startswith("lib/armeabi-v7a/")):
-                      continue
-                  parts = info.filename.split("/", 2)
-                  if len(parts) != 3:
-                      continue
-                  abi, fname = parts[1], parts[2]
-                  if fname in skip_exact or fname.startswith(skip_prefixes):
-                      continue
-                  out_dir = os.path.join(dst_root, abi)
-                  os.makedirs(out_dir, exist_ok=True)
-                  out_path = os.path.join(out_dir, fname)
-                  if not os.path.exists(out_path):
-                      with zf.open(info) as src, open(out_path, "wb") as dst:
-                          shutil.copyfileobj(src, dst)
-                      copied += 1
+                  name = info.filename
+
+                  # 1. Missing native .so libraries (arm64-v8a & armeabi-v7a)
+                  if name.startswith("lib/arm64-v8a/") or name.startswith("lib/armeabi-v7a/"):
+                      parts = name.split("/", 2)
+                      if len(parts) != 3:
+                          continue
+                      abi, fname = parts[1], parts[2]
+                      if fname in skip_so_exact or fname.startswith(skip_so_prefixes):
+                          continue
+                      out_path = os.path.join(jni_dst, abi, fname)
+                      if not os.path.exists(out_path):
+                          os.makedirs(os.path.dirname(out_path), exist_ok=True)
+                          with zf.open(info) as src, open(out_path, "wb") as dst:
+                              shutil.copyfileobj(src, dst)
+                          copied_libs += 1
+
+                  # 2. Missing assets/components/** (e.g. lwjgl-3.3.3-natives, lwjgl-3.4.1-natives, jre)
+                  elif name.startswith("assets/components/"):
+                      rel = name[len("assets/"):]  # components/...
+                      parts = rel.split("/")
+                      if len(parts) >= 2:
+                          all_comp_dirs.add(parts[1])
+                      if any(p in skip_asset_dirs for p in parts):
+                          continue
+                      if parts[-1] in skip_asset_files:
+                          continue
+                      # Guard against path traversal
+                      norm_dst = os.path.normpath(os.path.join(assets_dst, rel))
+                      if not norm_dst.startswith(os.path.normpath(assets_dst) + os.sep):
+                          continue
+                      if not os.path.exists(norm_dst):
+                          os.makedirs(os.path.dirname(norm_dst), exist_ok=True)
+                          with zf.open(info) as src, open(norm_dst, "wb") as dst:
+                              shutil.copyfileobj(src, dst)
+                          copied_assets += 1
+                          copied_asset_bytes += info.file_size
+                          top = parts[1] if len(parts) >= 2 else "root"
+                          copied_comp_dirs[top] = copied_comp_dirs.get(top, 0) + 1
+
           os.remove(apk_path)
-          print(f"Copied {copied} prebuilt native libraries.")
+          summary = (
+              f"Copied {copied_libs} .so libs and {copied_assets} component assets "
+              f"({copied_asset_bytes / 1048576:.2f} MB). "
+              f"Copied groups: {sorted(copied_comp_dirs.items())}. "
+              f"Upstream components: {sorted(all_comp_dirs)}"
+          )
+          print(summary)
+          print(f"::notice::{summary}")
           PY
 
       - name: Build release APK (DEVIL-LAUNCHR-1.0.0.apk)
@@ -116,7 +160,7 @@ jobs:
             PY
           fi
 
-      - name: Verify APK output
+      - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
           APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
           if [ ! -f "$APK_PATH" ]; then
@@ -125,6 +169,49 @@ jobs:
           fi
           ls -lh "$APK_PATH"
           sha256sum "$APK_PATH"
+          AAPT2="${ANDROID_HOME}/build-tools/34.0.0/aapt2"
+          PKG_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^package:')"
+          LABEL_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^application-label:')"
+          echo "$PKG_LINE"
+          echo "$LABEL_LINE"
+          echo "::notice::APK badging: $PKG_LINE | $LABEL_LINE"
+          if ! echo "$PKG_LINE" | grep -q "name='com.devillauncher.pro'"; then
+            echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os, sys, zipfile
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHR-1.0.0.apk"
+          required = [
+              "lib/arm64-v8a/libpojavexec.so",
+              "lib/arm64-v8a/libmobileglues.so",
+              "lib/arm64-v8a/libgl4es_115.so",
+              "assets/components/lwjgl-3.3.3-natives/arm64-v8a/liblwjgl.so",
+              "assets/components/lwjgl-3.3.3-natives/arm64-v8a/libfreetype.so",
+              "assets/components/lwjgl-3.4.1-natives/arm64-v8a/liblwjgl.so",
+              "assets/components/lwjgl-3.4.1-natives/arm64-v8a/libfreetype.so",
+              "assets/components/lwjgl-3.3.3-natives/armeabi-v7a/liblwjgl.so",
+              "assets/components/lwjgl-3.4.1-natives/armeabi-v7a/liblwjgl.so",
+          ]
+          with zipfile.ZipFile(apk) as zf:
+              names = {i.filename: i.file_size for i in zf.infolist()}
+              missing = [r for r in required if names.get(r, 0) <= 0]
+              lwjgl_333_arm64 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.3.3-natives/arm64-v8a/"))
+              lwjgl_341_arm64 = sorted(k.split("/")[-1] for k in names if k.startswith("assets/components/lwjgl-3.4.1-natives/arm64-v8a/"))
+              msg = (
+                  f"APK size={os.path.getsize(apk)}B; "
+                  f"lwjgl-3.3.3 arm64 ({len(lwjgl_333_arm64)} files), "
+                  f"lwjgl-3.4.1 arm64 ({len(lwjgl_341_arm64)} files), "
+                  f"arm64 .so count={sum(1 for k in names if k.startswith('lib/arm64-v8a/'))}"
+              )
+              print(msg)
+              print(f"::notice::{msg}")
+              if missing:
+                  err = f"Missing required APK entries: {missing}"
+                  print(err)
+                  print(f"::error::{err}")
+                  sys.exit(1)
+          PY
 
       - name: Upload DEVIL-LAUNCHR-1.0.0.apk artifact
         uses: actions/upload-artifact@v4

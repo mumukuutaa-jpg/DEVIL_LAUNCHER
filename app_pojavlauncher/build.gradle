@@ -87,7 +87,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.cslaucher.plus"
+        applicationId "com.devillauncher.pro"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10010000
@@ -121,9 +121,9 @@ android {
             signingConfig signingConfigs.customDebug
             resValue "string", "app_name", "Devil Launcher Pro"
             resValue "string", "app_short_name", "Devil Launcher Pro"
-            resValue 'string', 'application_package', 'com.cslaucher.plus.debug'
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'com.cslaucher.plus.scoped.controlfolder.debug'
+            resValue 'string', 'application_package', 'com.devillauncher.pro.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.devillauncher.pro.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'com.devillauncher.pro.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -145,8 +145,8 @@ android {
             signingConfig signingConfigs.release
             resValue "string", "app_name", "Devil Launcher Pro"
             resValue "string", "app_short_name", "Devil Launcher Pro"
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.gamefolder'
-            resValue 'string', 'application_package', 'com.cslaucher.plus'
+            resValue 'string', 'storageProviderAuthorities', 'com.devillauncher.pro.gamefolder'
+            resValue 'string', 'application_package', 'com.devillauncher.pro'
         }
         gplay {
             initWith release

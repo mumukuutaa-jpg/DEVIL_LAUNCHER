@@ -475,6 +475,13 @@ public final class Tools {
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
 
+        // Self-heal: ensure LWJGL native .so files are extracted before building classpath/launching
+        // (covers launching immediately after install before background unpacking completes).
+        try {
+            AsyncAssetManager.ensureLwjglNatives(activity);
+        } catch (Throwable t) {
+            Logger.appendToLog("WARNING: Failed to verify/extract LWJGL natives before launch: " + t);
+        }
 
         String launchClasspath = generateLaunchClasspath(versionInfo, versionId);
 
