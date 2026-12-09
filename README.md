@@ -44,7 +44,7 @@
 - **Crimson & Obsidian Design System** — Dual-beveled obsidian glass surfaces (`#090608` / `#120A0D` / `#1B0F14`) paired with scarlet-crimson highlights (`#E50914` / `#FF2A3B`), radial crimson arena glow, refined confirmation dialogs, and crisp high-contrast typography across every screen.
 - **Friends & Multiplayer Hub** — Accessible from the left dock and the Home top bar: save friends with live Minecraft skin head avatars, copy/share your **Devil Friend Code**, send formatted world/server invites, live-ping & direct-join servers (`--quickPlayMultiplayer`), open the built-in **Server Hub**, share **e4mc** LAN worlds, and enable microphone access for **Simple Voice Chat**.
 - **Upgraded Home Stage** — Top-left brand pill featuring `DEVIL LAUNCHER` + glowing `PRO` badge and `CRIMSON EDITION` live indicator, floating glass vertical dock with crimson active marker bar, wider instance cards with visible version metadata, crimson-accented download/specs cards, and a signature **Devil Crimson** animated launch capsule (`PremiumPlayButtonView`).
-- **Official Website** — Currently **In Progress** (marked with an `IN PROGRESS` badge in-app).
+- **Official Website** — <https://officialdevilstudios.netlify.app/>.
 - **Full Mod & Loader Support** — Forge, NeoForge, Fabric, Quilt, OptiFine, plus built-in Modrinth and CurseForge content browsing for mods, modpacks, shaders, and resource packs.
 - **Multiple Renderers & Controls** — Holy GL4ES, LTW, MobileGlues, Zink, and Virgl renderers, custom cursor studio, and touch controls / keybinds.
 - **Accounts & Profiles** — Local, Microsoft, Ely.by, and custom Yggdrasil accounts; per-profile Java runtime / RAM specs, animated profile backgrounds, custom icons, and home-screen shortcuts.
@@ -87,9 +87,10 @@
 ## Creator
 
 - **TheDevilOP** — Lead Developer / Founder
+- **7HYDRAA** — Co-Founder / Developer / Co-Owner
 - **Discord:** <https://discord.gg/26MA9a2Xk>
 - **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
-- **Official Website:** *In Progress*
+- **Official Website:** <https://officialdevilstudios.netlify.app/>
 
 ---
 

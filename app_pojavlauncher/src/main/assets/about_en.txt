@@ -1,13 +1,13 @@
-%s (Minecraft Java Launcher for Android), version %s by TheDevilOP and ERENNNNN<br>
+%s (Minecraft Java Launcher for Android), version %s by TheDevilOP and 7HYDRAA<br>
 
 * About:<br>
  • DEVIL LAUNCHER PRO — Minecraft: Java Edition on Android, rebuilt in a custom Crimson &amp; Obsidian UI.<br>
  • Community: Discord (discord.gg/26MA9a2Xk) and YouTube (@thedevilops).<br>
- • Official website: In Progress.<br>
+ • Official website: https://officialdevilstudios.netlify.app/.<br>
 
 * Credits:<br>
  • Lead Developer / Founder: TheDevilOP.<br>
- • Co-Founder / Developer / Co-Owner: ERENNNNN.<br>
+ • Co-Founder / Developer / Co-Owner: 7HYDRAA.<br>
  • Engine lineage: PojavLauncher and Amethyst.<br>
  • Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their own respective licenses and belong to their respective authors.<br>
  • Thanks to MCHeads for providing Minecraft avatars.<br>

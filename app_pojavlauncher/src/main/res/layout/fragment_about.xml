@@ -3,10 +3,10 @@
      DEVIL LAUNCHER PRO — ABOUT / BUILD MANIFEST
      Two-column dossier:
        LEFT:  identity card (logo, brand, PRO badge, channel links
-              including Official Website [IN PROGRESS])
+              including Official Website)
        RIGHT: scrolling manifest —
               01 CREATORS (TheDevilOP — Lead Developer / Founder,
-                           ERENNNNN — Co-Founder / Developer / Co-Owner)
+                           7HYDRAA — Co-Founder / Developer / Co-Owner)
               02 LINEAGE (PojavLauncher / Amethyst)
               03 LEGAL   (© 2026)
      Ids used by AboutFragment preserved (about_*).
@@ -235,20 +235,7 @@
                             <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_website_title" />
                             <TextView style="@style/AbLinkSub" android:text="@string/cs_about_website_sub" android:textColor="#FFBA75" />
                         </LinearLayout>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_devil_wip_badge"
-                            android:fontFamily="monospace"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.06"
-                            android:paddingHorizontal="6dp"
-                            android:paddingVertical="2.5dp"
-                            android:text="IN PROGRESS"
-                            android:textColor="#FFBA75"
-                            android:textSize="6.5sp"
-                            android:textStyle="bold"
-                            tools:ignore="HardcodedText,SmallSp" />
+                        <TextView style="@style/AbLinkArrow" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -446,7 +433,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Co-Founder Spotlight Card: ERENNNNN -->
+                <!-- Co-Founder Spotlight Card: 7HYDRAA -->
                 <LinearLayout
                     android:id="@+id/about_cofounder_card"
                     android:layout_width="match_parent"
@@ -468,7 +455,7 @@
                             android:id="@+id/about_cofounder_avatar"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="ERENNNNN avatar"
+                            android:contentDescription="7HYDRAA avatar"
                             android:scaleType="centerCrop"
                             android:src="@drawable/devil_cofounder_avatar"
                             tools:ignore="HardcodedText" />
@@ -492,7 +479,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="sans-serif-medium"
                                 android:letterSpacing="0.02"
-                                android:text="ERENNNNN"
+                                android:text="7HYDRAA"
                                 android:textColor="#FFFFFF"
                                 android:textSize="18sp"
                                 android:textStyle="bold"

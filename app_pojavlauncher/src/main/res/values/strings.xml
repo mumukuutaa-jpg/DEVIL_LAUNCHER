@@ -332,16 +332,14 @@
     <string name="cs_about_discord_sub">discord.gg/26MA9a2Xk</string>
     <string name="cs_about_youtube_sub">youtube.com/@thedevilops</string>
     <string name="cs_about_website_title">Official Website</string>
-    <string name="cs_about_website_sub">In Progress</string>
-    <string name="cs_about_website_wip_title">Official Website — In Progress</string>
-    <string name="cs_about_website_wip_message">The official website for DEVIL LAUNCHER PRO is currently in progress. Check back soon, or join our Discord server for updates, support, and new builds!</string>
+    <string name="cs_about_website_sub">officialdevilstudios.netlify.app</string>
     <string name="cs_about_legal_heading">Legal Notice</string>
-    <string name="cs_about_legal_text">DEVIL LAUNCHER PRO by TheDevilOP and ERENNNNN. © 2026 Devil Launcher Pro contributors.
+    <string name="cs_about_legal_text">DEVIL LAUNCHER PRO by TheDevilOP and 7HYDRAA. © 2026 Devil Launcher Pro contributors.
 
 Minecraft is a trademark of Mojang Synergies AB / Microsoft Corporation. DEVIL LAUNCHER PRO is an independent community project and is NOT affiliated with, endorsed by, or sponsored by Mojang or Microsoft. All Minecraft assets and content belong to their respective owners. To play online you need a legitimate Minecraft: Java Edition account.
 
 This app includes code licensed under GPL version 3; the license is included with the app. Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their respective licenses and belong to their respective authors.</string>
-    <string name="cs_about_footer">DEVIL LAUNCHER PRO • BY THEDEVILOP &amp; ERENNNNN • CRIMSON EDITION</string>
+    <string name="cs_about_footer">DEVIL LAUNCHER PRO • BY THEDEVILOP &amp; 7HYDRAA • CRIMSON EDITION</string>
     <string name="cs_about_coming_soon">The full About page is coming soon. For now: %1$s</string>
     <string name="cs_launch_gif_title">Launch Screen GIF</string>
     <string name="cs_launch_gif_summary">Launch stays a clean black screen. Pick any GIF from storage to play on it while the game loads (up to 50 MB).</string>

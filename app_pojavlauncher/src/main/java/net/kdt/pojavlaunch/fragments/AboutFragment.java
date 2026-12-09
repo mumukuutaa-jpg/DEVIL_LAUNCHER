@@ -17,12 +17,11 @@ import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
-import net.kdt.pojavlaunch.ui.CsConfirmDialog;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
  * About page for DEVIL LAUNCHER PRO — showcases the creators TheDevilOP
- * (Lead Developer / Founder) and ERENNNNN (Co-Founder / Developer /
+ * (Lead Developer / Founder) and 7HYDRAA (Co-Founder / Developer /
  * Co-Owner), official community channels, engine lineage
  * (PojavLauncher &amp; Amethyst), and the legal notice.
  */
@@ -78,12 +77,8 @@ public class AboutFragment extends Fragment {
         wireLink(view, R.id.about_founder_youtube, URL_YOUTUBE);
         wireLink(view, R.id.about_founder_discord, URL_DISCORD);
 
-        // Official Website — currently In Progress
-        View websiteRow = view.findViewById(R.id.about_link_website);
-        if (websiteRow != null) {
-            UiMotion.pressFeedback(websiteRow);
-            websiteRow.setOnClickListener(v -> showWebsiteInProgressDialog());
-        }
+        // Official Website
+        wireLink(view, R.id.about_link_website, CsLinks.WEBSITE);
 
         // ── Entrance choreography (no-op when animations are turned off) ──
         if (MotionSpeed.isEnabled()) {
@@ -122,19 +117,6 @@ public class AboutFragment extends Fragment {
             TextView legal = view.findViewById(R.id.about_legal_text);
             if (legal != null) legal.setText(getString(R.string.cs_about_legal_text));
         }
-    }
-
-    private void showWebsiteInProgressDialog() {
-        if (!isAdded()) return;
-        new CsConfirmDialog(requireContext())
-                .kicker("DEVIL LAUNCHER PRO")
-                .title(getString(R.string.cs_about_website_wip_title))
-                .message(getString(R.string.cs_about_website_wip_message))
-                .detail("STATUS  ·  IN PROGRESS")
-                .icon(R.drawable.ic_website_orbit)
-                .cancelLabel("Close")
-                .primary("Join Discord", () -> openExternalUrl(URL_DISCORD))
-                .show();
     }
 
     private void openExternalUrl(@NonNull String url) {
