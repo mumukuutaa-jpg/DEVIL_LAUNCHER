@@ -10,9 +10,9 @@ import java.util.regex.Pattern;
 
 public class ProfileDetection {
 
-    /** Regex to match a Minecraft release version token like 1.21, 1.21.10, 1.20.6, 1.21.4-pre1. */
+    /** Regex to match a Minecraft release version token like 1.21, 1.21.10, 1.20.6, 1.21.4-pre1, 26.4. */
     private static final Pattern MC_VERSION_PATTERN =
-            Pattern.compile("1\\.[0-9]+(?:\\.[0-9]+)?(?:-(?:pre|rc)[0-9]+)?");
+            Pattern.compile("(?:1\\.[0-9]+|2[6-9]\\.[0-9]+)(?:\\.[0-9]+)?(?:-(?:pre|rc)[0-9]+)?");
 
     /** Regex to match snapshot version ids like 24w14a / 25w06a / 24w14potato. */
     private static final Pattern SNAPSHOT_PATTERN =

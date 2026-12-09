@@ -323,10 +323,10 @@
     <string name="cs_about_credit_badge">CREDIT</string>
     <string name="cs_about_pojav_name">PojavLauncher</string>
     <string name="cs_about_pojav_role">THE ENGINE THAT STARTED IT ALL</string>
-    <string name="cs_about_pojav_desc">PojavLauncher is the legendary open-source Minecraft: Java Edition launcher for Android — the very engine that proved Java Edition can run beautifully on phones. Almost every mobile launcher today stands on the shoulders of this project, and DEVIL LAUNCHER PRO is honoured to carry its spirit forward. Based on the original Boardwalk concept by zhuowei, PojavLauncher brought the dream of portable Java Edition to millions of players.</string>
+    <string name="cs_about_pojav_desc">PojavLauncher is the legendary Minecraft: Java Edition launcher for Android — the very engine that proved Java Edition can run beautifully on phones. Almost every mobile launcher today stands on the shoulders of this project, and DEVIL LAUNCHER PRO is honoured to carry its spirit forward. Based on the original Boardwalk concept by zhuowei, PojavLauncher brought the dream of portable Java Edition to millions of players.</string>
     <string name="cs_about_amethyst_name">Amethyst</string>
     <string name="cs_about_amethyst_role">THE UPSTREAM WE GREW FROM</string>
-    <string name="cs_about_amethyst_desc">Amethyst is the modern, polished open-source fork of PojavLauncher that powers DEVIL LAUNCHER PRO\'s core architecture, launch pipeline, and multi-renderer stack (GL4ES, Zink, MobileGlues, and more).</string>
+    <string name="cs_about_amethyst_desc">Amethyst is the modern, polished fork of PojavLauncher that powers DEVIL LAUNCHER PRO\'s core architecture, launch pipeline, and multi-renderer stack (GL4ES, Zink, MobileGlues, and more).</string>
     <string name="cs_about_links_heading">Find Us</string>
     <string name="cs_about_discord_title">Discord Community</string>
     <string name="cs_about_discord_sub">discord.gg/26MA9a2Xk</string>
@@ -335,15 +335,13 @@
     <string name="cs_about_website_sub">In Progress</string>
     <string name="cs_about_website_wip_title">Official Website — In Progress</string>
     <string name="cs_about_website_wip_message">The official website for DEVIL LAUNCHER PRO is currently in progress. Check back soon, or join our Discord server for updates, support, and new builds!</string>
-    <string name="cs_about_github_title">GitHub</string>
-    <string name="cs_about_github_sub">DEVIL_LAUNCHER · open source</string>
     <string name="cs_about_legal_heading">Legal Notice</string>
-    <string name="cs_about_legal_text">DEVIL LAUNCHER PRO by TheDevilOP is free, open-source software released under the GNU General Public License v3.0 (GPL v3). It builds upon the open-source Amethyst (AngelAuraMC/Amethyst-Android), PojavLauncher (PojavLauncherTeam/PojavLauncher), and original Boardwalk projects.
+    <string name="cs_about_legal_text">DEVIL LAUNCHER PRO by TheDevilOP and ERENNNNN. © 2026 Devil Launcher Pro contributors.
 
 Minecraft is a trademark of Mojang Synergies AB / Microsoft Corporation. DEVIL LAUNCHER PRO is an independent community project and is NOT affiliated with, endorsed by, or sponsored by Mojang or Microsoft. All Minecraft assets and content belong to their respective owners. To play online you need a legitimate Minecraft: Java Edition account.
 
-Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their own respective licenses. See the LICENSE and NOTICE files inside the repository for full details.</string>
-    <string name="cs_about_footer">DEVIL LAUNCHER PRO • BY THEDEVILOP • FREE FOREVER</string>
+This app includes code licensed under GPL version 3; the license is included with the app. Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their respective licenses and belong to their respective authors.</string>
+    <string name="cs_about_footer">DEVIL LAUNCHER PRO • BY THEDEVILOP &amp; ERENNNNN • CRIMSON EDITION</string>
     <string name="cs_about_coming_soon">The full About page is coming soon. For now: %1$s</string>
     <string name="cs_launch_gif_title">Launch Screen GIF</string>
     <string name="cs_launch_gif_summary">Launch stays a clean black screen. Pick any GIF from storage to play on it while the game loads (up to 50 MB).</string>
@@ -694,7 +692,7 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="preference_force_enable_touchcontroller_description">Force enable TouchController integration, even if mod file is not found.</string>
     <string name="preference_touchcontroller_vibrate_length_title">TouchController vibrate length</string>
     <string name="preference_touchcontroller_vibrate_length_description">Set the length of the vibration when using TouchController.</string>
-    <string name="error_vanilla_json_corrupt">Vanilla json seems to be corrupt. Please send a bug report on github or discord.</string>
+    <string name="error_vanilla_json_corrupt">Vanilla json seems to be corrupt. Please send a bug report on Discord.</string>
     <string name="preference_ask_for_microphone_title">Allow microphone</string>
     <string name="preference_ask_for_microphone_description">Click to re-request the notification permission, required for voice chat mods like Simple Voice Chat.</string>
     <string name="mcl_gamepad_forcedSDL_subtitle">Can allow old versions of Legacy4J to use SDL backend</string>
@@ -1015,10 +1013,10 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="mp_share_title">Share Modpack Code</string>
     <string name="mp_copy_code">Copy Code</string>
     <string name="mp_share_code">Share Code</string>
-    <string name="mp_upload_gist">Upload to GitHub Gist</string>
+    <string name="mp_upload_gist">Upload to Gist</string>
     <string name="mp_code_copied">Code copied to clipboard</string>
-    <string name="mp_code_too_long_hint">Code is too long for offline sharing.\nUpload to GitHub Gist instead.</string>
-    <string name="mp_gist_uploaded">✓ Uploaded to GitHub Gist</string>
+    <string name="mp_code_too_long_hint">Code is too long for offline sharing.\nUpload to Gist instead.</string>
+    <string name="mp_gist_uploaded">✓ Uploaded to Gist</string>
 
     <string name="mp_import_title">Import Share Code</string>
     <string name="mp_import_instructions">Paste a modpack share code below to import and recreate the profile.</string>
@@ -1026,7 +1024,7 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="mp_import_code_required">Please enter a share code</string>
     <string name="mp_import_invalid_code">Invalid share code format. Must start with CS-MP- or CS-MP-GH-</string>
     <string name="mp_import_decoding">Decoding share code…</string>
-    <string name="mp_import_downloading">Downloading from GitHub Gist…</string>
+    <string name="mp_import_downloading">Downloading from Gist…</string>
     <string name="mp_import_success">Modpack imported successfully!</string>
     <string name="mp_import_failed">Import failed: %s</string>
     <string name="mp_import_action">Import Modpack</string>

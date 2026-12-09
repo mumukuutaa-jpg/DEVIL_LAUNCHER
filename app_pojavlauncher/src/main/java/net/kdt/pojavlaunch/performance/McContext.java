@@ -43,13 +43,13 @@ public final class McContext {
         this.hasIrisOrShaders = hasShaders;
         this.modded = this.modCount > 0;
         int major = 0, minor = 0;
-        // "1.20.4", "1.8.9", or a loader string with the version inside it
+        // "1.20.4", "1.8.9", "26.4", or a loader string with the version inside it
         String[] parts = this.versionId.split("[^0-9]+");
         for (int i = 0; i < parts.length - 1; i++) {
-            if (parts[i].equals("1") && !parts[i + 1].isEmpty()) {
+            if ((parts[i].equals("1") || parts[i].matches("2[6-9]")) && !parts[i + 1].isEmpty()) {
                 try {
                     minor = Integer.parseInt(parts[i + 1]);
-                    major = 1;
+                    major = Integer.parseInt(parts[i]);
                     break;
                 } catch (NumberFormatException ignored) {
                 }
@@ -77,9 +77,9 @@ public final class McContext {
                 snapshot.gameDirectory, count, sodium, optifine, shaders);
     }
 
-    /** Modern client (1.17+) where the big-heap, high-allocation behaviour applies. */
+    /** Modern client (1.17+ and 26.x) where the big-heap, high-allocation behaviour applies. */
     public boolean isModern() {
-        return majorVersion == 1 && minorVersion >= 17;
+        return majorVersion >= 26 || (majorVersion == 1 && minorVersion >= 17);
     }
 
     public boolean isOldClient() {

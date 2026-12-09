@@ -425,6 +425,6 @@
     <string name="preference_force_enable_touchcontroller_description">Selalu aktifkan integrasi kontrol sentuh, meskipun file mod tidak ditemukan.</string>
     <string name="preference_touchcontroller_vibrate_length_title">Durasi getaran kontrol sentuh</string>
     <string name="preference_touchcontroller_vibrate_length_description">Atur durasi getaran saat menggunakan kontrol sentuh.</string>
-    <string name="error_vanilla_json_corrupt">File JSON bawaan tampaknya rusak. Silakan kirim laporan bug di GitHub atau Discord.</string>
+
     <string name="download">Download</string>
 </resources>

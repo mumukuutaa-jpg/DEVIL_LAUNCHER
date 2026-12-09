@@ -425,6 +425,6 @@
     <string name="preference_force_enable_touchcontroller_description">Buộc kích hoạt tích hợp TouchController, ngay cả khi chưa cài mod này.</string>
     <string name="preference_touchcontroller_vibrate_length_title">Thời lượng rung TouchController</string>
     <string name="preference_touchcontroller_vibrate_length_description">Định thời lượng rung khi sử dụng TouchController.</string>
-    <string name="error_vanilla_json_corrupt">Tệp json gốc có vẻ đã bị hỏng. Vui lòng báo lỗi qua GitHub hoặc Discord.</string>
+
     <string name="download">Download</string>
 </resources>

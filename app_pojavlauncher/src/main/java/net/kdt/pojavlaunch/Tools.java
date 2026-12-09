@@ -2135,7 +2135,7 @@ public final class Tools {
         String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
         MinecraftProfile selected = LauncherProfiles.mainProfileJson.profiles.get(selectedProfile);
         if (selected == null) { // This should NEVER happen.
-            throw new RuntimeException("No profile selected, how did you reach this? Go ask in the discord or github");
+            throw new RuntimeException("No profile selected, how did you reach this? Go ask in the Discord server");
         }
         String currentMCVersion = selected.lastVersionId;
         String vanillaVersion = currentMCVersion;

@@ -889,6 +889,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                "1.17".equals(assetVersion) ||
                "1.18".equals(assetVersion) ||
                "1.19".equals(assetVersion) ||
+               assetVersion.startsWith("26") || // 26.x (e.g. 26.4) is modern
                 // Angelica gives us GL3.3core on 1.7.10, it's a unique case.
                 hasMods("angelica")) Tools.LOCAL_RENDERER = "opengles_mobileglues";
         }
@@ -900,7 +901,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             boolean modernVersion = assetVersion.matches("\\d+")
                     || "1.17".equals(assetVersion) || "1.18".equals(assetVersion)
                     || "1.19".equals(assetVersion) || "1.20".equals(assetVersion)
-                    || "1.21".equals(assetVersion);
+                    || "1.21".equals(assetVersion) || assetVersion.startsWith("26");
             String safeRenderer = null;
             if (modernVersion && renderersList.rendererIds.contains("opengles_mobileglues"))
                 safeRenderer = "opengles_mobileglues";

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — inline glowing crimson "PRO" micro-badge. -->
+<!-- DEVIL LAUNCHER PRO — inline glowing inferno "PRO" pill badge. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="5dp" />
+    <corners android:radius="99dp" />
     <gradient
-        android:angle="135"
+        android:angle="0"
         android:startColor="#FF2A3B"
-        android:endColor="#B50713" />
+        android:endColor="#FF6A00" />
     <stroke
         android:width="0.75dp"
-        android:color="#66FF8A93" />
+        android:color="#66FFB347" />
 </shape>

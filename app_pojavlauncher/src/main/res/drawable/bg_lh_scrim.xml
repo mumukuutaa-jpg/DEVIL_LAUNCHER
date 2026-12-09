@@ -1,49 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — Atmospheric obsidian arena scrim with top & bottom crimson bloom -->
+<!-- DEVIL LAUNCHER PRO — Inferno void scrim: violet-black depth, ember horizon, inferno floor glow -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- vertical depth: rich ruby-obsidian veil framing the stage & carousel -->
+    <!-- vertical depth: violet-void veil framing the stage & carousel -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#99090407"
-                android:centerColor="#48090407"
-                android:endColor="#FA070305" />
+                android:startColor="#99050308"
+                android:centerColor="#48050308"
+                android:endColor="#FA050308" />
         </shape>
     </item>
     <!-- left edge vignette behind floating dock -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#D0090407"
-                android:centerColor="#52090407"
-                android:endColor="#0A090407" />
+                android:startColor="#D0050308"
+                android:centerColor="#52050308"
+                android:endColor="#0A050308" />
         </shape>
     </item>
     <!-- right edge soft veil -->
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="180"
-                android:startColor="#88090407"
-                android:centerColor="#28090407"
-                android:endColor="#00090407" />
+                android:startColor="#88050308"
+                android:centerColor="#28050308"
+                android:endColor="#00050308" />
         </shape>
     </item>
-    <!-- signature bottom crimson floor glow behind the PLAY button & carousel -->
+    <!-- signature bottom inferno floor glow behind the PLAY button & carousel -->
     <item android:top="160dp">
         <shape android:shape="rectangle">
             <gradient android:angle="90"
-                android:startColor="#30E50914"
-                android:centerColor="#14B00711"
+                android:startColor="#30FF6A00"
+                android:centerColor="#14E50914"
                 android:endColor="#00E50914" />
         </shape>
     </item>
-    <!-- crisp top horizon crimson blade line -->
-    <item android:gravity="top">
+    <!-- ember horizon glow, top-left -->
+    <item>
         <shape android:shape="rectangle">
-            <size android:height="2dp" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.12"
+                android:centerY="0.05"
+                android:gradientRadius="520dp"
+                android:startColor="#26FF6A00"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <!-- crisp top horizon ember blade line -->
+    <item android:height="2dp" android:gravity="top">
+        <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#00E50914"
-                android:centerColor="#CCE50914"
+                android:startColor="#00FF6A00"
+                android:centerColor="#FFFF8A3D"
                 android:endColor="#00E50914" />
         </shape>
     </item>

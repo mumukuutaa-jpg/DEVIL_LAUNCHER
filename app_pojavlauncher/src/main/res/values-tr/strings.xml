@@ -425,7 +425,7 @@
     <string name="preference_force_enable_touchcontroller_description">DokunmatikKontrolcü entegrasyonunu zorla aktif eder, öyleki mod dosyası bulunmasa bile.</string>
     <string name="preference_touchcontroller_vibrate_length_title">DokunmatikKontrolcü titreşim uzunluğu</string>
     <string name="preference_touchcontroller_vibrate_length_description">DokunmatikKontrolcü kullanılır iken oluşan titreşim uzunluğunu ayarla.</string>
-    <string name="error_vanilla_json_corrupt">Vanila json dosyaları görünüşe göre bozulmuş veya deforme halde. Lütfen Github veya discord\'a bir Hata raporu yollayınız.</string>
+
     <string name="preference_ask_for_microphone_title">Mikrofona izin ver</string>
     <string name="download">Download</string>
 </resources>

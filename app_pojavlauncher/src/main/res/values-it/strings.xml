@@ -417,6 +417,6 @@ se vuoi scaricare dalla sorgente ufficiale premi \"Passa al sito ufficiale"\ e r
     <string name="preference_force_enable_touchcontroller_description">Forza l\'attivazione dell\'integrazione TouchController, anche se il file mod non è stato trovato.</string>
     <string name="preference_touchcontroller_vibrate_length_title">Durata vibrazione TouchController</string>
     <string name="preference_touchcontroller_vibrate_length_description">Impostare la lunghezza della vibrazione quando si utilizza TouchController.</string>
-    <string name="error_vanilla_json_corrupt">Il Vanilla json sembra essere corrotto. Per favore invia una segnalazione bug su github o discord.</string>
+
     <string name="download">Download</string>
 </resources>

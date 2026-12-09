@@ -52,7 +52,7 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.47" />
+            app:layout_constraintGuide_percent="0.43" />
 
         <!-- ═══ BRAND CLUSTER (top-left, Phase 8) ═══
              Launcher mark + name, then two community pills: YouTube (red)
@@ -160,7 +160,7 @@
                         android:includeFontPadding="false"
                         android:letterSpacing="0.16"
                         android:maxLines="1"
-                        android:text="CRIMSON EDITION"
+                        android:text="INFERNO EDITION"
                         android:textColor="#FF7A85"
                         android:textSize="7.5sp"
                         android:textStyle="bold"
@@ -336,28 +336,14 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
-        <!-- ═══ STAGE (constraint-based so nothing overlaps) ═══
-             Layer order in this file: background → 3D character (lh_player)
-             → name tag (lh_hero_name, in the UI layer, ABOVE the GL surface so
-             it can never clip the raised hand) → controls (launch row).
-
-             Vertical composition, top→bottom, all pinned:
-               account chip
-                 ↓  name tag
-                 ↓  3D character  (fills the band, height=0dp → never overlaps)
-                 ↓  LAUNCH row    (bottom-anchored above the carousel + gap)
-               carousel                                                        -->
-
-        <!-- Selected account's username — Minecraft-style name plate, sits
-             directly above the character's head. Drawn in the UI layer; the GL
-             surface's top is anchored BELOW this view so the surface (which is
-             z-ordered on top) can never paint over and hide the tag. -->
-        <TextView
+        <!-- Split stage: player on the left, launch controls on the right.
+             The GL surface stays within the left column so it cannot cover controls. -->
+                <TextView
             android:id="@+id/lh_hero_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:maxWidth="230dp"
+            android:layout_marginTop="12dp"
+            android:maxWidth="180dp"
             android:singleLine="true"
             android:ellipsize="end"
             android:text=""
@@ -372,16 +358,10 @@
             android:shadowDy="1"
             android:shadowRadius="6"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/lh_center_guide"
             app:layout_constraintTop_toBottomOf="@id/lh_account_chip" />
 
-        <!-- 3D player. IMPORTANT: this GLSurfaceView has setZOrderOnTop(true),
-             so it is drawn ABOVE every sibling view. Its top is therefore
-             anchored to the BOTTOM of the name tag — never overlapping it — so
-             the name tag stays visible (the surface would otherwise paint over
-             and hide it). The band is still tall (down to the launch row) and
-             the renderer framing keeps the whole head + raised hand inside it,
-             with top headroom so nothing is clipped at the surface's top edge. -->
+        <!-- The GL surface is below the name tag and confined to its own column. -->
         <android.opengl.GLSurfaceView
             android:id="@+id/lh_player"
             android:layout_width="0dp"
@@ -389,15 +369,11 @@
             android:layout_marginTop="0dp"
             android:layout_marginBottom="2dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/lh_center_guide"
             app:layout_constraintTop_toBottomOf="@id/lh_hero_name"
-            app:layout_constraintBottom_toTopOf="@id/lh_launch_row" />
+            app:layout_constraintBottom_toTopOf="@id/lh_library" />
 
-        <!-- LAUNCH capsule + pencil. Bottom-anchored ABOVE the carousel with a
-             fixed gap → clear separation, can NEVER cover New Instance. -->
-        <!-- ═══ Download progress card — anchored to the SIDE (bottom-left),
-             never centered. Premium glass card: animated shimmer bar, live
-             percent ring accent, exact MB detail. Shown only while downloading. -->
+        <!-- Download progress and launch controls occupy the right column. -->
         <LinearLayout
             android:id="@+id/lh_dl_pill"
             android:layout_width="wrap_content"
@@ -409,11 +385,11 @@
             android:paddingTop="13dp"
             android:paddingBottom="14dp"
             android:visibility="gone"
-            android:layout_marginStart="18dp"
+            android:layout_marginStart="8dp"
             android:layout_marginBottom="14dp"
             android:minWidth="248dp"
             app:layout_constraintWidth_max="330dp"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toStartOf="@id/lh_center_guide"
             app:layout_constraintBottom_toTopOf="@id/lh_launch_row">
 
             <LinearLayout
@@ -513,7 +489,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toStartOf="@id/lh_center_guide"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
             android:layout_marginBottom="6dp">
@@ -584,7 +560,7 @@
             android:paddingHorizontal="13dp"
             android:paddingVertical="4dp"
             android:layout_marginBottom="8dp"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toStartOf="@id/lh_center_guide"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toTopOf="@id/lh_library">
 

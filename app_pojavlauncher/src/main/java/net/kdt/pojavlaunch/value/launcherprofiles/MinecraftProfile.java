@@ -8,10 +8,10 @@ public class MinecraftProfile {
 	public static String LATEST_RELEASE = "latest-release";
 	public static String LATEST_SNAPSHOT= "latest-snapshot";
 	/**
-	 * Phase 10: the launcher's pinned default game version. Every "no version
+	 * The launcher's pinned default game version. Every "no version
 	 * chosen" path (first profile, new profile template, account default,
-	 * "latest-release" resolution) lands on THIS vanilla build instead of
-	 * whatever Mojang currently calls latest (26.x drifted the old fallbacks).
+	 * "latest-release" resolution) lands on this known default when available.
+	 * Newer versions are available through the online version selector.
 	 */
 	public static final String DEFAULT_VERSION = "1.21.11";
 

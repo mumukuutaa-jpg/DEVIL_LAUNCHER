@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — Dual-bevel obsidian glass surface with top crimson hairline. -->
+<!-- DEVIL LAUNCHER PRO — Inferno void glass surface with ember hairline. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="16dp" />
+            <corners android:radius="20dp" />
             <gradient
-                android:angle="270"
-                android:startColor="#8CE50914"
-                android:centerColor="#4D7A1E2A"
-                android:endColor="#403D1A23" />
+                android:angle="315"
+                android:startColor="#8CFF6A00"
+                android:centerColor="#4D3D1A2E"
+                android:endColor="#40301A24" />
         </shape>
     </item>
     <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#F2201016"
-                android:centerColor="#F2140A0E"
+                android:startColor="#F21A0D18"
+                android:centerColor="#F2140A10"
                 android:endColor="#F20C0609" />
-            <corners android:radius="15dp" />
+            <corners android:radius="19dp" />
         </shape>
     </item>
-    <!-- crisp top inner specular sheen -->
+    <!-- crisp top inner ember sheen -->
     <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="24dp">
         <shape android:shape="rectangle">
             <gradient android:angle="270" android:startColor="#1EFFFFFF" android:endColor="#00FFFFFF" />
-            <corners android:topLeftRadius="15dp" android:topRightRadius="15dp" />
+            <corners android:topLeftRadius="19dp" android:topRightRadius="19dp" />
         </shape>
     </item>
 </layer-list>

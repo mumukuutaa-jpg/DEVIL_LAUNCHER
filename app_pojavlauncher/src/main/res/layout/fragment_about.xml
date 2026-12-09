@@ -5,9 +5,10 @@
        LEFT:  identity card (logo, brand, PRO badge, channel links
               including Official Website [IN PROGRESS])
        RIGHT: scrolling manifest —
-              01 CREATOR (TheDevilOP — Lead Developer / Founder)
+              01 CREATORS (TheDevilOP — Lead Developer / Founder,
+                           ERENNNNN — Co-Founder / Developer / Co-Owner)
               02 LINEAGE (PojavLauncher / Amethyst)
-              03 LEGAL   (GPL-3.0)
+              03 LEGAL   (© 2026)
      Ids used by AboutFragment preserved (about_*).
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -250,17 +251,6 @@
                             tools:ignore="HardcodedText,SmallSp" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/about_link_github"
-                        style="@style/AbLink">
-
-                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_github" />
-                        <LinearLayout style="@style/AbLinkTextCol">
-                            <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_github_title" />
-                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_github_sub" />
-                        </LinearLayout>
-                        <TextView style="@style/AbLinkArrow" />
-                    </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 
@@ -290,10 +280,10 @@
                 android:orientation="vertical"
                 android:paddingBottom="14dp">
 
-                <!-- 01 CREATOR / FOUNDER -->
+                <!-- 01 CREATORS / FOUNDERS -->
                 <LinearLayout style="@style/AbSectionHead" android:layout_marginTop="2dp">
                     <TextView style="@style/AbIndex" android:text="01" />
-                    <TextView android:id="@+id/about_credits_heading" style="@style/AbSectionTitle" android:text="Creator" tools:ignore="HardcodedText" />
+                    <TextView android:id="@+id/about_credits_heading" style="@style/AbSectionTitle" android:text="Creators" tools:ignore="HardcodedText" />
                     <View style="@style/AbRule" />
                     <TextView style="@style/AbSectionMeta" android:text="DEVIL LAUNCHER PRO" tools:ignore="HardcodedText" />
                 </LinearLayout>
@@ -456,10 +446,103 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 02 OPEN-SOURCE ENGINES -->
+                <!-- Co-Founder Spotlight Card: ERENNNNN -->
+                <LinearLayout
+                    android:id="@+id/about_cofounder_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_devil_founder_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="15dp">
+
+                    <FrameLayout
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_devil_avatar_ring_lg"
+                        android:padding="4dp">
+
+                        <net.kdt.pojavlaunch.ui.AvatarView
+                            android:id="@+id/about_cofounder_avatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="ERENNNNN avatar"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/devil_cofounder_avatar"
+                            tools:ignore="HardcodedText" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.02"
+                                android:text="ERENNNNN"
+                                android:textColor="#FFFFFF"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_devil_pro_badge"
+                                android:fontFamily="monospace"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="0.10"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:text="CO-OWNER"
+                                android:textColor="#FFFFFF"
+                                android:textSize="7.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText,SmallSp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.12"
+                            android:text="CO-FOUNDER / DEVELOPER"
+                            android:textColor="#FF6B76"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:lineSpacingMultiplier="1.25"
+                            android:text="Co-Founder, Developer and Co-Owner of DEVIL LAUNCHER PRO — building the Crimson &amp; Obsidian experience alongside TheDevilOP."
+                            android:textColor="#C7B2B8"
+                            android:textSize="10.5sp"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 02 ENGINE LINEAGE -->
                 <LinearLayout style="@style/AbSectionHead">
                     <TextView style="@style/AbIndex" android:text="02" />
-                    <TextView style="@style/AbSectionTitle" android:text="Open-Source Engines" tools:ignore="HardcodedText" />
+                    <TextView style="@style/AbSectionTitle" android:text="Engine Lineage" tools:ignore="HardcodedText" />
                     <View style="@style/AbRule" />
                     <TextView style="@style/AbSectionMeta" android:text="@string/cs_about_credit_badge" />
                 </LinearLayout>
@@ -498,7 +581,7 @@
                     <TextView style="@style/AbIndex" android:text="03" />
                     <TextView android:id="@+id/about_legal_heading" style="@style/AbSectionTitle" android:text="@string/cs_about_legal_heading" />
                     <View style="@style/AbRule" />
-                    <TextView style="@style/AbSectionMeta" android:text="GPL-3.0" />
+                    <TextView style="@style/AbSectionMeta" android:text="© 2026" tools:ignore="HardcodedText" />
                 </LinearLayout>
 
                 <LinearLayout

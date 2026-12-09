@@ -427,7 +427,7 @@
     <string name="preference_force_enable_touchcontroller_description">Інтеграція примусового увімкнення TouchController, навіть якщо файл мода не знайдено.</string>
     <string name="preference_touchcontroller_vibrate_length_title">Тривалість вібрації TouchController</string>
     <string name="preference_touchcontroller_vibrate_length_description">Установлює тривалість вібрації під час використання TouchController.</string>
-    <string name="error_vanilla_json_corrupt">Усталений json, здається, пошкоджено. Будь ласка, надішліть звіт про помилку на github або discord.</string>
+
     <string name="preference_ask_for_microphone_title">Дозволити мікрофон</string>
     <string name="preference_ask_for_microphone_description">Натисніть, щоб повторно надіслати запит дозволу на повідомлення для голосових чатів, наприклад Simple Voice Chat.</string>
     <string name="mcl_gamepad_forcedSDL_subtitle">Можна дозволити старим версіям Legacy4J використовувати серверну частину SDL</string>

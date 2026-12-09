@@ -21,9 +21,10 @@ import net.kdt.pojavlaunch.ui.CsConfirmDialog;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * About page for DEVIL LAUNCHER PRO — showcases creator TheDevilOP
- * (Lead Developer / Founder), official community channels, open-source
- * engine lineage (PojavLauncher &amp; Amethyst), and the GPL v3 legal notice.
+ * About page for DEVIL LAUNCHER PRO — showcases the creators TheDevilOP
+ * (Lead Developer / Founder) and ERENNNNN (Co-Founder / Developer /
+ * Co-Owner), official community channels, engine lineage
+ * (PojavLauncher &amp; Amethyst), and the legal notice.
  */
 public class AboutFragment extends Fragment {
 
@@ -31,7 +32,6 @@ public class AboutFragment extends Fragment {
 
     private static final String URL_DISCORD = CsLinks.DISCORD;
     private static final String URL_YOUTUBE = CsLinks.YOUTUBE;
-    private static final String URL_GITHUB = CsLinks.GITHUB;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
@@ -73,7 +73,6 @@ public class AboutFragment extends Fragment {
         // Official Channels
         wireLink(view, R.id.about_link_discord, URL_DISCORD);
         wireLink(view, R.id.about_link_youtube, URL_YOUTUBE);
-        wireLink(view, R.id.about_link_github, URL_GITHUB);
 
         // Founder card quick social buttons
         wireLink(view, R.id.about_founder_youtube, URL_YOUTUBE);
@@ -105,13 +104,13 @@ public class AboutFragment extends Fragment {
 
                 cascade(view.findViewById(R.id.about_credits_heading), 80);
                 cascade(view.findViewById(R.id.about_founder_card), 130);
+                cascade(view.findViewById(R.id.about_cofounder_card), 165);
                 cascade(view.findViewById(R.id.about_pojav_card), 200);
                 cascade(view.findViewById(R.id.about_amethyst_card), 260);
                 cascade(view.findViewById(R.id.about_links_heading), 220);
                 cascade(view.findViewById(R.id.about_link_discord), 270);
                 cascade(view.findViewById(R.id.about_link_youtube), 315);
                 cascade(view.findViewById(R.id.about_link_website), 360);
-                cascade(view.findViewById(R.id.about_link_github), 405);
                 cascade(view.findViewById(R.id.about_legal_heading), 450);
                 cascade(view.findViewById(R.id.about_legal_card), 500);
 

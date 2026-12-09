@@ -82,7 +82,7 @@ public class NewJREUtil {
     /** @return true if everything is good, false otherwise.  */
     public static boolean installNewJreIfNeeded(Activity activity, JMinecraftVersionList.Version versionInfo) {
         //Now we have the reliable information to check if our runtime settings are good enough
-        if (versionInfo.javaVersion == null || versionInfo.javaVersion.component.equalsIgnoreCase("jre-legacy"))
+        if (versionInfo.javaVersion == null || "jre-legacy".equalsIgnoreCase(versionInfo.javaVersion.component))
             return true;
 
         int gameRequiredVersion = versionInfo.javaVersion.majorVersion;
@@ -93,7 +93,7 @@ public class NewJREUtil {
         String profileRuntime = Tools.getSelectedRuntime(minecraftProfile);
         Runtime runtime = MultiRTUtils.read(profileRuntime);
         // Partly trust the user with his own selection, if the game can even try to run in this case
-        if (runtime.javaVersion >= gameRequiredVersion) {
+        if (runtime != null && runtime.javaVersion >= gameRequiredVersion) {
             // Check whether the selection is an internal runtime
             InternalRuntime internalRuntime = getInternalRuntime(runtime);
             // If it is, check if updates are available from the APK file
@@ -115,7 +115,7 @@ public class NewJREUtil {
 
         // Check if the selected runtime actually exists in the APK, else download it
         // If it isn't InternalRuntime then it wasn't in the apk in the first place!
-        if (selectedRankedRuntime.value instanceof InternalRuntime)
+        if (selectedRankedRuntime != null && selectedRankedRuntime.value instanceof InternalRuntime)
             if (!checkInternalRuntime(assetManager, (InternalRuntime) selectedRankedRuntime.value)) {
                 if (nearestInstalledRuntime == null) // If this was non-null then it would be a valid runtime and we can leave it be
                     tryDownloadRuntime(activity, gameRequiredVersion);

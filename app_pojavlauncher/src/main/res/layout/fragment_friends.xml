@@ -865,7 +865,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:lineSpacingMultiplier="1.28"
-                            android:text="1. Install the open-source e4mc mod on a Fabric / Forge / NeoForge / Quilt profile from the built-in Mod browser.\n2. Open your singleplayer world → Pause → Open to LAN.\n3. Paste the e4mc.link address below to send a clean join invite to friends!"
+                            android:text="1. Install the e4mc mod on a Fabric / Forge / NeoForge / Quilt profile from the built-in Mod browser.\n2. Open your singleplayer world → Pause → Open to LAN.\n3. Paste the e4mc.link address below to send a clean join invite to friends!"
                             android:textColor="#C4AEB5"
                             android:textSize="10sp"
                             tools:ignore="HardcodedText" />

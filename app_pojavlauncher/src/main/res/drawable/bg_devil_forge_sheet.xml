@@ -6,12 +6,12 @@
             <corners android:radius="20dp" />
             <gradient
                 android:angle="270"
-                android:startColor="#1E0C13"
-                android:centerColor="#13080C"
-                android:endColor="#0A0407" />
+                android:startColor="#25101D"
+                android:centerColor="#160B16"
+                android:endColor="#0A060D" />
             <stroke
                 android:width="1.3dp"
-                android:color="#80E50914" />
+                android:color="#99FF713B" />
         </shape>
     </item>
     <!-- Crisp crimson energy stripe along the top inner edge -->
@@ -22,7 +22,7 @@
             <gradient
                 android:angle="0"
                 android:startColor="#00E50914"
-                android:centerColor="#FFFF2A3B"
+                android:centerColor="#FFFF923D"
                 android:endColor="#00E50914" />
         </shape>
     </item>

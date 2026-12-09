@@ -429,7 +429,7 @@
     <string name="modloader_dl_install_neoforge">创建 NeoForge 配置</string>
     <string name="neoforge_dl_select_version">选择 NeoForge 版本</string>
     <string name="neoforge_dl_no_installer">抱歉，此版本的 NeoForge 没有安装程序，尚不支持。</string>
-    <string name="error_vanilla_json_corrupt">原版 JSON 似乎已损坏。请在 GitHub 或 Discord 上提交错误报告。</string>
+
     <string name="preference_ask_for_microphone_title">允许麦克风</string>
     <string name="preference_ask_for_microphone_description">点击以重新请求通知权限，Simple Voice Chat 等语音聊天模组需要此权限。</string>
     <string name="mcl_gamepad_forcedSDL_subtitle">可以允许旧版本的 Legacy4J 使用 SDL 后端</string>
