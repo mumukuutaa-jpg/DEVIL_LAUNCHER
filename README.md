@@ -20,7 +20,7 @@
 
 <a href="https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-DEVIL--LAUNCHR--1.0.0-E50914?style=for-the-badge&logo=github&logoColor=white" alt="Download APK"></a>
 &nbsp;
-<a href="https://discord.gg/26MA9a2Xk"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+<a href="https://discord.gg/Vu6QSc499z"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 &nbsp;
 <a href="https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa"><img src="https://img.shields.io/badge/YouTube-%40thedevilops-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
 &nbsp;
@@ -61,7 +61,7 @@
    The release APK is written to `app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk`.
 2. `google-services.json` is optional — if omitted, the Gradle `google-services` plugin is automatically skipped. Add your own `app_pojavlauncher/google-services.json` and release keystore properties to enable Firebase push notifications and custom signing.
 3. Community links live in `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/CsLinks.java`:
-   - **Discord:** <https://discord.gg/26MA9a2Xk>
+   - **Discord:** <https://discord.gg/Vu6QSc499z>
    - **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
 
 **Requirements**
@@ -88,7 +88,7 @@
 
 - **TheDevilOP** — Lead Developer / Founder
 - **7HYDRAA** — Co-Founder / Developer / Co-Owner
-- **Discord:** <https://discord.gg/26MA9a2Xk>
+- **Discord:** <https://discord.gg/Vu6QSc499z>
 - **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
 - **Official Website:** <https://officialdevilstudios.netlify.app/>
 
