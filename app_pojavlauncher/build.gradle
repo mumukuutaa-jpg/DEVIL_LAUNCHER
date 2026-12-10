@@ -10,31 +10,8 @@ if (file("google-services.json").exists()) {
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
-def getVersionName = {
-    // Show clean "Devil Launcher Pro v1.0.0" style version names.
-    String semVer = "1.0.0"
-    
-    // Try to get a git tag for the full version
-    ByteArrayOutputStream TAG = new ByteArrayOutputStream()
-    exec {
-        try {
-            commandLine 'git', 'describe', '--tags'
-            ignoreExitValue true
-            standardOutput = TAG
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    
-    String tagStr = TAG.toString().trim()
-    if (!tagStr.isEmpty()) {
-        if (tagStr ==~ /^v?\d+(?:\.\d+)*.*/) {
-            return tagStr
-        }
-    }
-    
-    return "v" + semVer
-}
+// Keep the installed version stable regardless of which Git tag CI checked out.
+def launcherVersion = "1.0.1"
 
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");
@@ -90,8 +67,8 @@ android {
         applicationId "com.devillauncher.pro"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10010000
-        versionName getVersionName()
+        versionCode 10010001
+        versionName "v${launcherVersion}"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
@@ -193,8 +170,8 @@ android {
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
             outputFileName = variant.buildType.name == "release"
-                    ? "DEVIL-LAUNCHER-1.0.0.apk"
-                    : "DEVIL-LAUNCHER-1.0.0-${variant.buildType.name}.apk"
+                    ? "DEVIL-LAUNCHER-${launcherVersion}.apk"
+                    : "DEVIL-LAUNCHER-${launcherVersion}-${variant.buildType.name}.apk"
         }
     }
 }

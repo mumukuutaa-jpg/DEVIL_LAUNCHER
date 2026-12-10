@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -43,7 +44,7 @@ public class AboutFragment extends Fragment {
         // Version chip
         TextView versionChip = view.findViewById(R.id.about_version_chip);
         if (versionChip != null) {
-            versionChip.setText("v1.0.0");
+            versionChip.setText(BuildConfig.VERSION_NAME);
             versionChip.setOnClickListener(new View.OnClickListener() {
                 private int clicks = 0;
                 @Override

@@ -71,7 +71,7 @@
             android:fontFamily="monospace"
             android:gravity="center"
             android:paddingHorizontal="10dp"
-            android:text="v1.0.0"
+            android:text="v1.0.1"
             android:textColor="#FFE5E7"
             android:textSize="10sp"
             android:textStyle="bold"

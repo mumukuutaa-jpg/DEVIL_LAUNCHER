@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.0 APK
+name: Build DEVIL-LAUNCHER-1.0.1 APK
 
 on:
   push:
@@ -199,7 +199,7 @@ jobs:
                   )
           PY
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.0.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.1.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -227,7 +227,7 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
@@ -244,9 +244,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010001' versionName='v1.0.1'"; then
+            echo "::error::Expected version v1.0.1 (10010001), got: $PKG_LINE"
+            exit 1
+          fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -292,25 +296,25 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.0.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.1.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.0
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk
+          name: DEVIL-LAUNCHER-1.0.1
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release v1.0.0 (direct APK download)
+      - name: Publish GitHub Release v1.0.1 (direct APK download)
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.0.apk"
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 "$APK_PATH" --clobber
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk"
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            gh release upload v1.0.1 "$APK_PATH" --clobber
           else
-            gh release create v1.0.0 "$APK_PATH" \
+            gh release create v1.0.1 "$APK_PATH" \
               --target "${{ github.sha }}" \
-              --title "DEVIL LAUNCHER PRO v1.0.0" \
-              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHER-1.0.0.apk\`)."
+              --title "DEVIL LAUNCHER PRO v1.0.1" \
+              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHER-1.0.1.apk\`)."
           fi
