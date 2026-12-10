@@ -91,8 +91,11 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
 
         mMousePointerImageView.post(() -> {
             ViewGroup.LayoutParams params = mMousePointerImageView.getLayoutParams();
-            params.width = (int) (36 * LauncherPreferences.PREF_MOUSESCALE);
-            params.height = (int) (54 * LauncherPreferences.PREF_MOUSESCALE);
+            float scale = LauncherPreferences.PREF_MOUSESCALE
+                    * Math.max(0.25f, LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f);
+            params.width = Math.max(1, Math.round(36 * scale));
+            params.height = Math.max(1, Math.round(54 * scale));
+            mMousePointerImageView.setLayoutParams(params);
         });
 
         mTouchPad.setOnTouchListener(new View.OnTouchListener() {

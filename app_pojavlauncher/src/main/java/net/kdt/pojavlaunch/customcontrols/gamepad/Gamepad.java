@@ -139,11 +139,7 @@ public class Gamepad implements GrabListener, GamepadHandler {
         
         mPointerImageView.getDrawable().setFilterBitmap(false);
 
-        int size = (int) ((22 * getMcScale()) / PREF_SCALE_FACTOR);
-        float cursorScale = LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f;
-        if (cursorScale > 0.1f) {
-            size = (int) (size * cursorScale);
-        }
+        int size = pointerSize(getMcScale());
         mPointerImageView.setLayoutParams(new FrameLayout.LayoutParams(size, size));
 
         mMapProvider = mapProvider;
@@ -182,9 +178,13 @@ public class Gamepad implements GrabListener, GamepadHandler {
 
     public void notifyGUISizeChange(int newSize){
         //Change the pointer size to match UI
-        int size = (int) ((22 * newSize) / PREF_SCALE_FACTOR);
+        int size = pointerSize(newSize);
         mPointerImageView.post(() -> mPointerImageView.setLayoutParams(new FrameLayout.LayoutParams(size, size)));
+    }
 
+    private int pointerSize(int guiScale) {
+        float studioScale = Math.max(0.25f, LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f);
+        return Math.max(1, Math.round((22 * guiScale / PREF_SCALE_FACTOR) * studioScale));
     }
 
 

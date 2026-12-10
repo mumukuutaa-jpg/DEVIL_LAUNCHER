@@ -119,13 +119,17 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
         canvas.save();
         int hotspotX = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_hotspot_x", 0);
         int hotspotY = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_hotspot_y", 0);
-        
+
+        // The renderer has already applied the studio scale and glow to this bitmap.
+        // Transform its original-image hotspot into the scaled bitmap's coordinates.
+        float studioScale = Math.max(0.25f, LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f);
+        int glow = Math.max(0, (int) (LauncherPreferences.PREF_CUSTOM_CURSOR_GLOW_RADIUS * studioScale));
         float scale = LauncherPreferences.PREF_MOUSESCALE;
         float drawWidth = bitmap.getWidth() * scale;
         float drawHeight = bitmap.getHeight() * scale;
         
-        float drawX = mMouseX - (hotspotX * scale);
-        float drawY = mMouseY - (hotspotY * scale);
+        float drawX = mMouseX - ((hotspotX * studioScale + glow) * scale);
+        float drawY = mMouseY - ((hotspotY * studioScale + glow) * scale);
         
         canvas.translate(drawX, drawY);
         
@@ -174,11 +178,11 @@ public class Touchpad extends View implements GrabListener, AbstractTouchpad, Ex
         }
 
         assert mMousePointerDrawable != null;
-        mMousePointerDrawable.setBounds(
-                0, 0,
-                (int) (36 * LauncherPreferences.PREF_MOUSESCALE),
-                (int) (54 * LauncherPreferences.PREF_MOUSESCALE)
-        );
+        // Classic cursors do not have a custom bitmap, but the studio size still applies.
+        float scale = LauncherPreferences.PREF_MOUSESCALE
+                * Math.max(0.25f, LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f);
+        mMousePointerDrawable.setBounds(0, 0,
+                Math.max(1, Math.round(36 * scale)), Math.max(1, Math.round(54 * scale)));
         invalidate();
     }
 

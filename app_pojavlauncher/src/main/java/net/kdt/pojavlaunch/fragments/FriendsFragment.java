@@ -104,6 +104,7 @@ public class FriendsFragment extends Fragment {
     private String mSelfUsername = "Player";
     private String mSelfFriendCode = "Player#0000";
     private String mActiveProfileKey = "default";
+    private int mPingRequestId;
 
     private View mPaneFriends, mPaneMultiplayer, mPaneVoice;
     private TextView mTabFriends, mTabMultiplayer, mTabVoice;
@@ -305,12 +306,14 @@ public class FriendsFragment extends Fragment {
             pingTitle.setText("Pinging " + raw + "…");
             pingMotd.setText("Checking SRV record and status handshake");
 
+            final int requestId = ++mPingRequestId;
             ServerEntry entry = new ServerEntry(raw);
             ServerPinger.pingAsync(entry, new ServerPinger.Callback() {
                 @Override
                 public void onResult(ServerEntry res) {
                     mMain.post(() -> {
-                        if (!isAdded()) return;
+                        if (!isAdded() || getView() != root || requestId != mPingRequestId
+                                || !raw.equals(addrInput.getText().toString().trim())) return;
                         pingDot.setBackgroundResource(R.drawable.bg_devil_online_dot);
                         String players = (res.playersOnline >= 0 && res.playersMax >= 0)
                                 ? (res.playersOnline + "/" + res.playersMax + " players")
@@ -325,7 +328,8 @@ public class FriendsFragment extends Fragment {
                 @Override
                 public void onError(ServerEntry res, Exception e) {
                     mMain.post(() -> {
-                        if (!isAdded()) return;
+                        if (!isAdded() || getView() != root || requestId != mPingRequestId
+                                || !raw.equals(addrInput.getText().toString().trim())) return;
                         pingDot.setBackgroundResource(R.drawable.bg_devil_live_dot);
                         pingTitle.setText("OFFLINE / UNREACHABLE");
                         String msg = e != null && !TextUtils.isEmpty(e.getMessage())
@@ -516,6 +520,7 @@ public class FriendsFragment extends Fragment {
         EditText noteEt = dialog.findViewById(R.id.dlg_fr_note);
         TextView errTv = dialog.findViewById(R.id.dlg_fr_error);
         View cancelBtn = dialog.findViewById(R.id.dlg_fr_cancel);
+        View pasteBtn = dialog.findViewById(R.id.dlg_fr_paste);
         TextView saveBtn = dialog.findViewById(R.id.dlg_fr_save);
 
         if (editing != null) {
@@ -527,6 +532,24 @@ public class FriendsFragment extends Fragment {
         }
 
         cancelBtn.setOnClickListener(v -> dialog.dismiss());
+        pasteBtn.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData clip = clipboard != null ? clipboard.getPrimaryClip() : null;
+            if (clip == null || clip.getItemCount() == 0) {
+                errTv.setText("Clipboard is empty.");
+                errTv.setVisibility(View.VISIBLE);
+                return;
+            }
+            CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
+            String pasted = text == null ? "" : text.toString().trim();
+            java.util.regex.Matcher code = java.util.regex.Pattern
+                    .compile("(?<![A-Za-z0-9_])([A-Za-z0-9_]{2,20}#[0-9]{4})(?![0-9])")
+                    .matcher(pasted);
+            if (code.find()) pasted = code.group(1);
+            userEt.setText(pasted);
+            userEt.setSelection(userEt.length());
+            errTv.setVisibility(View.GONE);
+        });
         saveBtn.setOnClickListener(v -> {
             String rawUser = userEt.getText().toString().trim();
             if (rawUser.length() < 2) {
@@ -547,19 +570,24 @@ public class FriendsFragment extends Fragment {
                 return;
             }
 
+            if (!tag.isEmpty() && !tag.matches("#[0-9]{4}")) {
+                errTv.setText("Friend codes end with # and four digits, for example Alex#4821.");
+                errTv.setVisibility(View.VISIBLE);
+                return;
+            }
+            for (FriendRecord existing : mAllFriends) {
+                if (existing != editing && existing.username.equalsIgnoreCase(username)) {
+                    errTv.setText(username + " is already in your friends list.");
+                    errTv.setVisibility(View.VISIBLE);
+                    return;
+                }
+            }
             if (editing != null) {
                 editing.username = username;
                 editing.tag = tag;
                 editing.server = srvEt.getText().toString().trim();
                 editing.note = noteEt.getText().toString().trim();
             } else {
-                for (FriendRecord existing : mAllFriends) {
-                    if (existing.username.equalsIgnoreCase(username)) {
-                        errTv.setText(username + " is already in your friends list.");
-                        errTv.setVisibility(View.VISIBLE);
-                        return;
-                    }
-                }
                 FriendRecord rec = new FriendRecord();
                 rec.id = String.valueOf(System.currentTimeMillis());
                 rec.username = username;
@@ -720,6 +748,7 @@ public class FriendsFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        mPingRequestId++;
         super.onDestroyView();
         mMain.removeCallbacksAndMessages(null);
     }

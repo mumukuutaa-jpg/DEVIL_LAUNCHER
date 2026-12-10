@@ -100,7 +100,7 @@ public class CustomCursorRenderer {
         if (targetView == null) targetView = glSurface;
         
         PointerIcon icon = getActivePointerIcon();
-        if (icon != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 if (targetView.getPointerIcon() != icon) {
                     targetView.setPointerIcon(icon);
@@ -139,14 +139,30 @@ public class CustomCursorRenderer {
         }
         
         if (!LauncherPreferences.PREF_CUSTOM_CURSOR_ENABLED) {
-            return null;
+            // Classic style: Android's stock pointer cannot be resized, so provide
+            // our own icon when the studio scale differs from the default.
+            MinecraftGLSurface surface = CallbackBridge.getMinecraftGLSurface();
+            if (surface == null) return null;
+            float scale = Math.max(0.25f, LauncherPreferences.PREF_CUSTOM_CURSOR_SCALE / 100f);
+            if (scale == 1f) return null;
+            if (mCachedPointerIcon == null || !"__classic__".equals(mLastLoadedPath) || mLastScale != scale) {
+                reset();
+                Bitmap original = BitmapFactory.decodeResource(surface.getResources(), net.kdt.pojavlaunch.R.drawable.ic_mouse_pointer);
+                if (original == null) return null;
+                Bitmap scaled = Bitmap.createScaledBitmap(original,
+                        Math.max(1, Math.round(original.getWidth() * scale)),
+                        Math.max(1, Math.round(original.getHeight() * scale)), true);
+                if (scaled != original) original.recycle();
+                mLastLoadedPath = "__classic__";
+                mLastScale = scale;
+                mCachedPointerIcon = PointerIcon.create(scaled, 0, 0);
+            }
+            return mCachedPointerIcon;
         }
-        
+
         String path = LauncherPreferences.PREF_CUSTOM_CURSOR_PATH;
-        if (path == null) {
-            return null;
-        }
-        
+        if (path == null) return null;
+
         int glowRadius = LauncherPreferences.PREF_CUSTOM_CURSOR_GLOW_RADIUS;
         int glowColor = LauncherPreferences.PREF_CUSTOM_CURSOR_GLOW_COLOR;
         int hotspotX = LauncherPreferences.DEFAULT_PREF.getInt("custom_cursor_hotspot_x", 0);
@@ -226,8 +242,8 @@ public class CustomCursorRenderer {
                         
                         mStaticBitmap = bitmapToUse;
                         
-                        int scaledHotspotX = (int)(hotspotX * scale);
-                        int scaledHotspotY = (int)(hotspotY * scale);
+                        int scaledHotspotX = (int)(hotspotX * scale) + (int)(glowRadius * scale);
+                        int scaledHotspotY = (int)(hotspotY * scale) + (int)(glowRadius * scale);
                         int hX = Math.max(0, Math.min(mStaticBitmap.getWidth() - 1, scaledHotspotX));
                         int hY = Math.max(0, Math.min(mStaticBitmap.getHeight() - 1, scaledHotspotY));
                         
@@ -272,8 +288,8 @@ public class CustomCursorRenderer {
                 frame = opaqueFrame;
             }
             
-            int scaledHotspotX = (int)(hotspotX * mLastScale);
-            int scaledHotspotY = (int)(hotspotY * mLastScale);
+            int scaledHotspotX = (int)(hotspotX * mLastScale) + (int)(glowRadius * mLastScale);
+            int scaledHotspotY = (int)(hotspotY * mLastScale) + (int)(glowRadius * mLastScale);
             int hX = Math.max(0, Math.min(frame.getWidth() - 1, scaledHotspotX));
             int hY = Math.max(0, Math.min(frame.getHeight() - 1, scaledHotspotY));
             
