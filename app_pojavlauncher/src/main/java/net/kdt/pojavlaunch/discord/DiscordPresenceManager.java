@@ -43,12 +43,9 @@ public final class DiscordPresenceManager {
 
     private DiscordPresenceManager() {}
 
-    /** Called once per process, from Application.onCreate. Does not connect. */
+    /** Called once per process, from Application.onCreate. Does not touch the SDK. */
     public static void init(Context context) {
         sAppContext = context.getApplicationContext();
-        if (!LauncherPreferences.PREF_DISCORD_RPC) return;
-        final Context app = sAppContext;
-        EXECUTOR.execute(() -> ensureSdk(app));
     }
 
     /**
@@ -58,7 +55,11 @@ public final class DiscordPresenceManager {
     public static void attachActivity(Activity activity) {
         if (activity == null) return;
         if (sAppContext == null) sAppContext = activity.getApplicationContext();
-        if (DiscordSdkBootstrap.attachActivity(activity)) sActivityAttached = true;
+        if (DiscordSdkBootstrap.attachActivity(activity)) {
+            sActivityAttached = true;
+            // Let the next push re-send the same card now that the SDK is ready.
+            sLastDetails = null;
+        }
     }
 
     public static void inLauncher() {
@@ -117,7 +118,7 @@ public final class DiscordPresenceManager {
             sLastDetails = null;
             sLastState = null;
             sLastStart = 0L;
-            if (ensureSdk(app)) inLauncherInternal();
+            if (ensureSdk()) inLauncherInternal();
         });
     }
 
@@ -145,11 +146,13 @@ public final class DiscordPresenceManager {
         sLastStart = start;
 
         EXECUTOR.execute(() -> {
-            if (!ensureSdk(app)) return;
+            // The SDK's Connect() binds the Discord app's RPC service through
+            // the registered host Activity, so refuse to start without one.
             if (!sActivityAttached) {
                 Log.i(TAG, "no activity attached; presence deferred");
                 return;
             }
+            if (!ensureSdk()) return;
             DiscordPresenceBridge.nativeConnect();
             DiscordPresenceBridge.nativeSetPresence(safeDetails, safeState,
                     DiscordPresenceText.LARGE_IMAGE_KEY, DiscordPresenceText.LARGE_IMAGE_TEXT,
@@ -168,10 +171,10 @@ public final class DiscordPresenceManager {
                 DiscordPresenceText.LARGE_IMAGE_KEY, DiscordPresenceText.LARGE_IMAGE_TEXT, 0L);
     }
 
-    private static synchronized boolean ensureSdk(Context app) {
+    private static synchronized boolean ensureSdk() {
         if (sSdkOk) return true;
         if (sSdkFailed) return false;
-        if (app == null) return false;
+        if (!sActivityAttached) return false;
 
         String applicationId = BuildConfig.DISCORD_APP_ID;
         if (applicationId == null || applicationId.isEmpty() || "0".equals(applicationId)) {
@@ -180,7 +183,7 @@ public final class DiscordPresenceManager {
             return false;
         }
 
-        if (!DiscordSdkBootstrap.initialize(app) || !DiscordPresenceBridge.load()) {
+        if (!DiscordSdkBootstrap.load() || !DiscordPresenceBridge.load()) {
             sSdkFailed = true;
             return false;
         }
