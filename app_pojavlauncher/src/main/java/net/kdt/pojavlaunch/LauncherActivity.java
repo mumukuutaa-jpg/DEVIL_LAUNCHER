@@ -996,6 +996,12 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
+        // Discord Rich Presence: the launcher owns the connection whenever the game
+        // process is not running; coming back from a session simply re-publishes this.
+        try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.attachActivity(this);
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.inLauncher();
+        } catch (Throwable ignored) {}
         // Coming back from the game: adopt whatever the game process changed (FPS chip, gyro,
         // resolution, queued server…) so this process never writes a stale copy back over it.
         try {
