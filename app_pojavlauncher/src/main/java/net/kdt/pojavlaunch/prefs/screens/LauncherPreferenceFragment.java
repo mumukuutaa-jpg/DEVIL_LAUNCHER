@@ -712,6 +712,9 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Verify file integrity", "Validate game asset SHA checksums before launching", true));
                 items.add(new SettingItem("notification_permission_request", SettingItem.TYPE_SWITCH,
                         "Notifications", "Show download and launch notifications", false));
+                items.add(new SettingItem("discord_rpc", SettingItem.TYPE_SWITCH,
+                        "Discord Rich Presence",
+                        "Show the game version you are playing on your Discord profile", true));
                 break;
             case "Game": {
                 int maxRAM = Tools.getMaximumRamAllocation(requireContext());
@@ -1884,6 +1887,20 @@ public class LauncherPreferenceFragment extends Fragment {
                                     });
                                 }
                             }
+                        } else if ("discord_rpc".equals(item.key)) {
+                            // Applies immediately: presence must stop the moment the
+                            // switch goes off, not only after "Save" is pressed.
+                            mPrefs.edit().putBoolean(item.key, checkedVal).apply();
+                            net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, checkedVal);
+                            LauncherPreferences.PREF_DISCORD_RPC = checkedVal;
+                            try {
+                                if (checkedVal) {
+                                    net.kdt.pojavlaunch.discord.DiscordPresenceManager.reconnect();
+                                } else {
+                                    net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdown();
+                                }
+                            } catch (Throwable ignored) {}
+                            markDirty();
                         } else {
                             mPrefs.edit().putBoolean(item.key, checkedVal).apply();
                             net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, checkedVal);
