@@ -36,6 +36,7 @@ public final class DiscordPresenceManager {
     private static volatile String sLastDetails;
     private static volatile String sLastState;
     private static volatile long sLastStart;
+    private static volatile long sStartEpoch;
 
     private DiscordPresenceManager() {}
 
@@ -56,26 +57,19 @@ public final class DiscordPresenceManager {
         push(DiscordPresenceText.LAUNCHER_DETAILS, DiscordPresenceText.LAUNCHER_STATE, 0L);
     }
 
-    public static void launching(String versionId) {
-        push(DiscordPresenceText.launchingDetails(versionId),
-                DiscordPresenceText.stateFor(versionId), 0L);
-    }
-
-    /** Runs in the game process: publishes the handoff written by the launcher. */
+    /** Runs in the game process: starts the session timer and shows the fallback text. */
     public static void enterGame(Context context) {
         if (sAppContext == null) sAppContext = context.getApplicationContext();
         if (!LauncherPreferences.PREF_DISCORD_RPC) return;
+        if (sStartEpoch <= 0) sStartEpoch = System.currentTimeMillis() / 1000L;
+        push("Playing Minecraft", DiscordPresenceText.LAUNCHER_STATE, sStartEpoch);
+    }
 
-        DiscordPresenceState.Pending pending = DiscordPresenceState.readPending();
-        long start = pending != null && pending.startEpochSeconds > 0
-                ? pending.startEpochSeconds
-                : System.currentTimeMillis() / 1000L;
-        if (pending != null) {
-            push(pending.details, pending.state, start);
-        } else {
-            push("Playing Minecraft", DiscordPresenceText.LAUNCHER_STATE, start);
-        }
-        DiscordPresenceState.clearPending();
+    /** Called once the resolved version id is known, still inside the game process. */
+    public static void playing(String versionId) {
+        if (sStartEpoch <= 0) sStartEpoch = System.currentTimeMillis() / 1000L;
+        push(DiscordPresenceText.playingDetails(versionId),
+                DiscordPresenceText.stateFor(versionId), sStartEpoch);
     }
 
     public static void clear() {
@@ -83,6 +77,7 @@ public final class DiscordPresenceManager {
         sLastDetails = null;
         sLastState = null;
         sLastStart = 0L;
+        sStartEpoch = 0L;
         if (app == null) return;
         EXECUTOR.execute(() -> {
             if (!sSdkOk) return;
@@ -99,6 +94,7 @@ public final class DiscordPresenceManager {
             sLastDetails = null;
             sLastState = null;
             sLastStart = 0L;
+            sStartEpoch = 0L;
         });
     }
 
