@@ -694,8 +694,8 @@ public class LauncherActivity extends BaseActivity {
             );
         }
 
-        setTheme(R.style.AppTheme);
-        LauncherPreferences.DEFAULT_PREF.edit().remove("launcher_theme").remove("enable_bg_gradient").apply();
+        // Respect the saved preset (Christmas Edition by default) and optional gradient.
+        setTheme(net.kdt.pojavlaunch.theme.ThemeManager.getSavedTheme(this));
         
         // The launcher UI is designed as a wide dashboard: keep every flow in
         // landscape instead of allowing a partial portrait layout to appear.
@@ -719,6 +719,7 @@ public class LauncherActivity extends BaseActivity {
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment,
                                               @NonNull View view, @Nullable Bundle savedInstanceState) {
                 settleFragmentView(view);
+                net.kdt.pojavlaunch.theme.ThemeManager.applyCustomThemeToView(view);
                 view.post(() -> UiMotion.revealScreen(view));
             }
 
@@ -775,6 +776,7 @@ public class LauncherActivity extends BaseActivity {
                 }
         );
         getWindow().setBackgroundDrawable(null);
+        net.kdt.pojavlaunch.theme.ThemeManager.applyCustomTheme(this);
         bindViews();
         // Give the persistent launcher chrome the same polished arrival as pages.
         UiMotion.revealChrome(findViewById(R.id.header_bar));

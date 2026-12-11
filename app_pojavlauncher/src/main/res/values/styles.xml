@@ -13,38 +13,39 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
-        <item name="colorBgApp">#090608</item>
-        <item name="colorBgBottomBar">#090608</item>
-        <item name="colorBgStatusBar">#090608</item>
-        <item name="colorDivider">#2AE50914</item>
-        <item name="themeAccent">@color/premium_cyan</item>
-        <item name="colorTextPrimary">@color/text_primary_white</item>
-        <item name="colorTextSecondary">@color/text_secondary_light</item>
-        <item name="bgMainDrawable">@drawable/bg_premium_cosmic_gradient</item>
-        <item name="android:windowBackground">@drawable/bg_premium_cosmic_gradient</item>
-        <!-- DEVIL LAUNCHER PRO Material 3 palette (obsidian + crimson). -->
-        <item name="colorPrimary">#E50914</item>
+        <item name="colorBgApp">@color/xmas_bg_app</item>
+        <item name="colorBgBottomBar">@color/xmas_bg_bottom_bar</item>
+        <item name="colorBgStatusBar">@color/xmas_bg_status_bar</item>
+        <item name="colorDivider">@color/xmas_divider</item>
+        <item name="themeAccent">@color/xmas_green</item>
+        <item name="colorTextPrimary">@color/xmas_text_primary</item>
+        <item name="colorTextSecondary">@color/xmas_text_secondary</item>
+        <item name="bgMainDrawable">@drawable/bg_christmas_cosmic_gradient</item>
+        <item name="android:windowBackground">@drawable/bg_christmas_cosmic_gradient</item>
+        <!-- Christmas Edition Material 3 palette: evergreen, holly red and warm gold. -->
+        <item name="colorPrimary">@color/xmas_red</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#8F0610</item>
-        <item name="colorOnPrimaryContainer">#FFFFFF</item>
-        <item name="colorSecondary">#FF4D5A</item>
-        <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="colorSecondaryContainer">#2A131A</item>
-        <item name="colorOnSecondaryContainer">#FFFFFF</item>
-        <item name="colorTertiary">#C4B1B6</item>
-        <item name="colorOnTertiary">#0E080A</item>
-        <item name="colorAccent">#E50914</item>
-        <item name="colorOnSurface">@color/text_primary_white</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
-        <item name="colorSurface">#140B0E</item>
-        <item name="colorSurfaceVariant">#1F1015</item>
+        <item name="colorPrimaryContainer">#74182A</item>
+        <item name="colorOnPrimaryContainer">#FFF4F5</item>
+        <item name="colorSecondary">@color/xmas_green</item>
+        <item name="colorOnSecondary">#07110A</item>
+        <item name="colorSecondaryContainer">#173D28</item>
+        <item name="colorOnSecondaryContainer">#E8FFF0</item>
+        <item name="colorTertiary">@color/xmas_gold</item>
+        <item name="colorOnTertiary">#1B1407</item>
+        <item name="colorAccent">@color/xmas_green</item>
+        <item name="colorOnSurface">@color/xmas_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/xmas_text_secondary</item>
+        <item name="colorSurface">#101A13</item>
+        <item name="colorSurfaceVariant">#18241B</item>
     </style>
     <style name="AppTheme.Gradient">
-        <item name="bgMainDrawable">@drawable/bg_gradient_default</item>
-        <item name="android:windowBackground">@drawable/bg_gradient_default</item>
-        <item name="colorBgBottomBar">@color/cu_bg_bottom_bar</item>
-        <item name="colorBgStatusBar">@color/cu_bg_status_bar</item>
-        <item name="colorAccent">#FFFFFF</item>
+        <item name="bgMainDrawable">@drawable/bg_gradient_christmas</item>
+        <item name="android:windowBackground">@drawable/bg_gradient_christmas</item>
+        <item name="colorBgBottomBar">@color/xmas_bg_bottom_bar</item>
+        <item name="colorBgStatusBar">@color/xmas_bg_status_bar</item>
+        <item name="themeAccent">@color/xmas_green_light</item>
+        <item name="colorAccent">@color/xmas_green</item>
     </style>
 
     <!-- ── Dialogs ─────────────────────────────────────────── -->

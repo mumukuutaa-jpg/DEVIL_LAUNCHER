@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- Christmas Edition palette (evergreen, holly red, snow and warm gold). -->
+    <color name="xmas_bg_app">#0A120D</color>
+    <color name="xmas_bg_bottom_bar">#101C14</color>
+    <color name="xmas_bg_status_bar">#07100A</color>
+    <color name="xmas_divider">#284A35</color>
+    <color name="xmas_green">#22C55E</color>
+    <color name="xmas_green_light">#6EE7A0</color>
+    <color name="xmas_red">#C6283D</color>
+    <color name="xmas_red_light">#FF6477</color>
+    <color name="xmas_gold">#E8C878</color>
+    <color name="xmas_text_primary">#F2FAF4</color>
+    <color name="xmas_text_secondary">#A9C0AF</color>
+
     <!-- Control Buttons -->
     <color name="control_button_color">#33FFFFFF</color>
     <color name="control_button_pressed_color">#66FFFFFF</color>

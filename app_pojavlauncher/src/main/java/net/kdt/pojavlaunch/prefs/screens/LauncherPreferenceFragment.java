@@ -852,7 +852,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     //    so nothing that depends on it breaks; the two picker/reset
                     //    items simply are no longer shown to the user.
                     // Launch GIF import retired; the launch stage uses the lightweight static color.
-                    // ── Launcher theme ──
+                    // Theme presets, gradient backgrounds, and user-defined colors.
+                    custItems.add(new SettingItem("theme_picker", SettingItem.TYPE_THEME_SELECTOR,
+                            getString(R.string.preference_theme_selector_title),
+                            getString(R.string.preference_theme_selector_summary), null));
                     // ── Launcher animations (user req: pick Full or Off) ──
                     custItems.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                             "Launcher Animations",
@@ -1666,14 +1669,88 @@ public class LauncherPreferenceFragment extends Fragment {
                 .setTitle(R.string.preference_colour_presets_title)
                 .setItems(labels, (dialog, which) -> {
                     if (which < presets.length) {
-                        ThemeManager.applyPreset(presets[which]);
+                        ThemeManager.applyPreset(requireContext(), presets[which]);
                     } else {
-                        ThemeManager.resetToDefault();
+                        ThemeManager.resetToDefault(requireContext());
                     }
                     requireActivity().recreate();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void showCustomThemeDialog() {
+        Context context = requireContext();
+        int horizontalPadding = (int) (20 * context.getResources().getDisplayMetrics().density);
+        int verticalPadding = (int) (12 * context.getResources().getDisplayMetrics().density);
+
+        LinearLayout form = new LinearLayout(context);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(horizontalPadding, verticalPadding, horizontalPadding, 0);
+
+        TextView summary = new TextView(context);
+        summary.setText(R.string.preference_theme_custom_summary);
+        summary.setTextColor(Color.LTGRAY);
+        summary.setTextSize(13);
+        form.addView(summary);
+
+        TextView accentLabel = new TextView(context);
+        accentLabel.setText(R.string.preference_theme_custom_accent);
+        accentLabel.setTextColor(Color.WHITE);
+        accentLabel.setTextSize(12);
+        accentLabel.setPadding(0, verticalPadding, 0, 4);
+        form.addView(accentLabel);
+
+        EditText accentInput = createThemeHexInput(context,
+                ThemeManager.getCustomAccentHex(context), R.string.preference_theme_custom_accent_hint);
+        form.addView(accentInput);
+
+        TextView backgroundLabel = new TextView(context);
+        backgroundLabel.setText(R.string.preference_theme_custom_background);
+        backgroundLabel.setTextColor(Color.WHITE);
+        backgroundLabel.setTextSize(12);
+        backgroundLabel.setPadding(0, verticalPadding, 0, 4);
+        form.addView(backgroundLabel);
+
+        EditText backgroundInput = createThemeHexInput(context,
+                ThemeManager.getCustomBackgroundHex(context), R.string.preference_theme_custom_background_hint);
+        form.addView(backgroundInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(R.string.preference_theme_custom_title)
+                .setView(form)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            final String accent;
+            final String background;
+            try {
+                accent = ThemeManager.normalizeHexColor(accentInput.getText().toString());
+                background = ThemeManager.normalizeHexColor(backgroundInput.getText().toString());
+            } catch (IllegalArgumentException invalidColor) {
+                Toast.makeText(context, R.string.preference_theme_custom_invalid, Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            ThemeManager.applyCustomColors(context, accent, background);
+            Toast.makeText(context, R.string.preference_theme_custom_saved, Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+            requireActivity().recreate();
+        }));
+        dialog.show();
+    }
+
+    private EditText createThemeHexInput(Context context, String value, int hintRes) {
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        input.setHint(hintRes);
+        input.setText(value);
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.GRAY);
+        input.setPadding(input.getPaddingLeft(), input.getPaddingTop(), input.getPaddingRight(), input.getPaddingBottom());
+        return input;
     }
 
     private void notifyHomeFragmentBgChanged() {
@@ -2539,33 +2616,68 @@ public class LauncherPreferenceFragment extends Fragment {
             LinearLayout swatchesContainer = itemView.findViewById(R.id.theme_swatches_container);
             if (swatchesContainer == null) return;
             swatchesContainer.removeAllViews();
-            ThemeManager.Preset[] presets = ThemeManager.PRESETS;
-            String[] colors = new String[]{"#D0D0D0", "#7C8AA0", "#3E8E6E", "#B45454", "#8E6AB8", "#4E9AA8"};
 
-            for (int i = 0; i < presets.length; i++) {
-                ThemeManager.Preset p = presets[i];
+            Context context = itemView.getContext();
+            ThemeManager.Preset[] presets = ThemeManager.PRESETS;
+            for (ThemeManager.Preset preset : presets) {
                 View swatchView = inflater.inflate(R.layout.item_theme_color_swatch, swatchesContainer, false);
                 View colorCircle = swatchView.findViewById(R.id.swatch_color_circle);
                 TextView nameTv = swatchView.findViewById(R.id.swatch_name);
+                boolean selected = ThemeManager.isPresetSelected(context, preset);
 
-                if (nameTv != null) nameTv.setText(p.name.split(" ")[0]);
-                if (colorCircle != null) {
-                    int hexColor = Color.parseColor(colors[i % colors.length]);
-                    colorCircle.setBackgroundColor(hexColor);
+                if (nameTv != null) {
+                    String shortName = preset.name.endsWith(" Edition")
+                            ? preset.name.substring(0, preset.name.length() - " Edition".length())
+                            : preset.name;
+                    nameTv.setText(selected ? shortName + " ✓" : shortName);
                 }
+                if (colorCircle != null) {
+                    android.graphics.drawable.GradientDrawable swatchColor = new android.graphics.drawable.GradientDrawable();
+                    swatchColor.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    swatchColor.setColor(preset.swatchColor);
+                    colorCircle.setBackground(swatchColor);
+                }
+                swatchView.setContentDescription(preset.name + (selected ? ", selected" : ""));
 
-                final ThemeManager.Preset targetPreset = p;
                 swatchView.setOnClickListener(v -> {
                     v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80)
                             .withEndAction(() -> {
                                 v.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
-                                ThemeManager.applyPreset(targetPreset);
-                                Toast.makeText(requireContext(), "Applied " + targetPreset.name, Toast.LENGTH_SHORT).show();
+                                ThemeManager.applyPreset(requireContext(), preset);
+                                Toast.makeText(requireContext(), "Applied " + preset.name, Toast.LENGTH_SHORT).show();
                                 requireActivity().recreate();
                             }).start();
                 });
-
                 swatchesContainer.addView(swatchView);
+            }
+
+            androidx.appcompat.widget.SwitchCompat gradientToggle = itemView.findViewById(R.id.theme_gradient_toggle);
+            if (gradientToggle != null) {
+                gradientToggle.setOnCheckedChangeListener(null);
+                gradientToggle.setChecked(ThemeManager.isGradientEnabled(context));
+                if (ThemeManager.isCustomThemeEnabled(context)) {
+                    int customAccent = ThemeManager.getCustomAccentColor(context);
+                    gradientToggle.setThumbTintList(android.content.res.ColorStateList.valueOf(customAccent));
+                    gradientToggle.setTrackTintList(android.content.res.ColorStateList.valueOf(
+                            Color.argb(110, Color.red(customAccent), Color.green(customAccent), Color.blue(customAccent))));
+                }
+                gradientToggle.setOnCheckedChangeListener((button, enabled) -> {
+                    ThemeManager.setGradientEnabled(requireContext(), enabled);
+                    requireActivity().recreate();
+                });
+            }
+
+            Button customThemeButton = itemView.findViewById(R.id.theme_customise_button);
+            if (customThemeButton != null) {
+                boolean customThemeActive = ThemeManager.isCustomThemeEnabled(context);
+                customThemeButton.setText(customThemeActive
+                        ? R.string.preference_theme_edit_custom
+                        : R.string.preference_theme_customize);
+                if (customThemeActive) {
+                    customThemeButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                            ThemeManager.getCustomAccentColor(context)));
+                }
+                customThemeButton.setOnClickListener(v -> showCustomThemeDialog());
             }
         }
 
