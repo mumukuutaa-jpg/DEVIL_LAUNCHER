@@ -51,7 +51,6 @@ enum { CLIENT_STATUS_DISCONNECTED = 0, CLIENT_STATUS_CONNECTING = 1,
 /* ── Symbol table ─────────────────────────────────────────────────────────── */
 
 static void *s_lib;
-static int s_symbols_ok;
 
 static void (*p_SetFreeThreaded)(void);
 static void (*p_RunCallbacks)(void);
