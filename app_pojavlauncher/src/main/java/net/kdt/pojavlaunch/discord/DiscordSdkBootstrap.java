@@ -53,13 +53,14 @@ final class DiscordSdkBootstrap {
     }
 
     /** Lets the SDK resolve dialogs/foreground services against a live activity. */
-    static void attachActivity(Activity activity) {
-        if (activity == null) return;
+    static boolean attachActivity(Activity activity) {
+        if (activity == null) return false;
         try {
             Class<?> init = Class.forName(SDK_INIT_CLASS);
-            invoke(init, new String[]{"setEngineActivity"}, activity);
+            return invoke(init, new String[]{"setEngineActivity"}, activity);
         } catch (Throwable ignored) {
-            // Optional by design: the application context is enough for RPC.
+            // Optional by design: without it Rich Presence simply stays off.
+            return false;
         }
     }
 
