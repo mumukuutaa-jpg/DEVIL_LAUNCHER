@@ -22,11 +22,13 @@ public final class DiscordPresenceText {
     private DiscordPresenceText() {}
 
     public static String launchingDetails(String versionId) {
-        return "Launching Minecraft " + prettyVersion(versionId);
+        String version = prettyVersion(versionId);
+        return version.isEmpty() ? "Launching Minecraft" : "Launching Minecraft " + version;
     }
 
     public static String playingDetails(String versionId) {
-        return "Playing Minecraft " + prettyVersion(versionId);
+        String version = prettyVersion(versionId);
+        return version.isEmpty() ? "Playing Minecraft" : "Playing Minecraft " + version;
     }
 
     public static String stateFor(String versionId) {
