@@ -678,7 +678,13 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
+
+        // Discord Rich Presence: the launcher process owns the idle presence.
+        // Application id 1580471845159964715; the home screen sets the actual
+        // "In Launcher Menu" activity right after the fragment is shown.
+        net.kdt.pojavlaunch.discord.DiscordRPC.init(this,
+                net.kdt.pojavlaunch.discord.DiscordRPC.APPLICATION_ID);
+
         // Edge-to-edge setup
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Window window = getWindow();

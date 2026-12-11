@@ -24,4 +24,8 @@
 # Option screens
  -keep class net.kdt.pojavlaunch.prefs.screens** {*;}
 
+# Discord Rich Presence bridge — native method names must survive shrinking
+# (Java_net_kdt_pojavlaunch_discord_DiscordRPC_* is resolved by name).
+ -keep class net.kdt.pojavlaunch.discord.DiscordRPC { *; }
+
 

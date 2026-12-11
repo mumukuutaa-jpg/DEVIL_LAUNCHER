@@ -568,11 +568,21 @@ public final class Tools {
         String args = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS;
         if(Tools.isValidString(minecraftProfile.javaArgs)) args = minecraftProfile.javaArgs;
         FFmpegPlugin.discover(activity);
+        // Discord Rich Presence: the game session goes live right before the
+        // JVM starts — "Playing Minecraft <version>" with a running timer.
+        net.kdt.pojavlaunch.discord.DiscordRPC.updatePresence(
+                "Playing Minecraft " + versionId, "In Game", "minecraft",
+                "Minecraft " + versionId, System.currentTimeMillis() / 1000);
         try {
             JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args, minecraftAccount);
         } finally {
             stopControllableMitigation();
             sLaunchSnapshot = null;
+            // Discord Rich Presence: the game stopped/exited — reset back to
+            // the launcher menu (also runs on the crash-routing path).
+            net.kdt.pojavlaunch.discord.DiscordRPC.updatePresence(
+                    "In Launcher Menu", "Idle", "devil_logo", "DEVIL Launcher Pro",
+                    System.currentTimeMillis() / 1000);
         }
         // If we returned, this means that the JVM exit dialog has been shown and we don't need to be active anymore.
         // We never return otherwise. The process will be killed anyway, and thus we will become inactive
@@ -2055,6 +2065,11 @@ public final class Tools {
      * EGL surface and audio are released for real.
      */
     public static void quitToLauncher(Context ctx) {
+        // Discord Rich Presence: force-quitting the session resets the game
+        // process' presence back to the launcher menu before we tear down.
+        net.kdt.pojavlaunch.discord.DiscordRPC.updatePresence(
+                "In Launcher Menu", "Idle", "devil_logo", "DEVIL Launcher Pro",
+                System.currentTimeMillis() / 1000);
         try {
             Intent home = new Intent(ctx, LauncherActivity.class);
             home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK

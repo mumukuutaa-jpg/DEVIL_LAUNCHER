@@ -122,6 +122,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Discord Rich Presence: the game runs in the :game process (the
+        // launcher process kills itself when a launch starts), so this
+        // process needs its own client to publish the live game session.
+        net.kdt.pojavlaunch.discord.DiscordRPC.init(this,
+                net.kdt.pojavlaunch.discord.DiscordRPC.APPLICATION_ID);
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionCreate(this);

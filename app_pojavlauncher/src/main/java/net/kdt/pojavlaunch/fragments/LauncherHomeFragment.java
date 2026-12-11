@@ -878,6 +878,10 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     public void onResume() {
         super.onResume();
         cancelLaunchVisuals();
+        // Discord Rich Presence: idle on the launcher home screen.
+        net.kdt.pojavlaunch.discord.DiscordRPC.updatePresence(
+                "In Launcher Menu", "Idle", "devil_logo", "DEVIL Launcher Pro",
+                System.currentTimeMillis() / 1000);
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();

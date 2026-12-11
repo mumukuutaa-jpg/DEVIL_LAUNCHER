@@ -72,9 +72,9 @@ android {
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
-            ndkBuild {
-                // Fix for Windows command line length limit
-                arguments "APP_SHORT_COMMANDS=true"
+            cmake {
+                // Parity with src/main/jni/Application.mk (APP_STL := c++_shared)
+                arguments "-DANDROID_STL=c++_shared"
             }
         }
 
@@ -134,8 +134,11 @@ android {
     ndkVersion = "27.3.13750724"
 
     externalNativeBuild {
-        ndkBuild {
-            path file('src/main/jni/Android.mk')
+        // CMake drives every native target (pojavexec, exithook, discord_jni, …).
+        // The legacy src/main/jni/Android.mk is kept for reference only — AGP
+        // allows exactly one external build script per module.
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
         }
     }
 
@@ -158,6 +161,10 @@ android {
                 "**/libcutils.so"
         ]
         pickFirst '**/libbytehook.so'
+        // The partner SDK .so arrives both from the AAR's jni/ folder and
+        // through the Prefab package linked by discord_jni — keep whichever
+        // copy the merge sees first (same file, same content).
+        pickFirst '**/libdiscord_partner_sdk.so'
     }
 
     buildFeatures {
@@ -234,6 +241,13 @@ dependencies {
     implementation 'top.fifthlight.touchcontroller:proxy-client-android:0.0.4'
 
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+
+    // Discord Social SDK / Rich Presence partner SDK: Java classes
+    // (com.discord.socialsdk), libdiscord_partner_sdk.so and the Prefab
+    // package consumed by src/main/cpp/CMakeLists.txt
+    // (find_package(discord_partner_sdk REQUIRED CONFIG)). The AAR lives at
+    // the repository root.
+    implementation files("$rootDir/discord_partner_sdk.aar")
 
     implementation "net.java.dev.jna:jna:5.13.0@aar"
     implementation 'com.google.android.material:material:1.12.0'

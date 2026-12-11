@@ -42,7 +42,7 @@ jobs:
             SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
           fi
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724" "cmake;3.22.1"
 
       - name: Populate missing prebuilt native libs, LWJGL natives & JRE assets
         run: |
@@ -60,7 +60,7 @@ jobs:
               "liblinkerhook.so", "libawt_xawt.so", "libawt_headless.so",
               "libc++_shared.so", "libbytehook.so", "libjnidispatch.so",
               "libpl_droidsonroids_gif.so", "libandroidnsbypass.so",
-              "libdiscord_bridge.so", "libdiscord_partner_sdk.so",
+              "libdiscord_bridge.so", "libdiscord_jni.so", "libdiscord_partner_sdk.so",
               "libeasytier_cli.so", "libeasytier_core.so",
               "libhev-socks5-tunnel.so", "libshadowhook.so",
               "libshadowhook_nothing.so", "libjreexec.so",
@@ -253,6 +253,8 @@ jobs:
           apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
+              "lib/arm64-v8a/libdiscord_jni.so",
+              "lib/arm64-v8a/libdiscord_partner_sdk.so",
               "lib/arm64-v8a/libmobileglues.so",
               "lib/arm64-v8a/libltw.so",
               "lib/arm64-v8a/libSDL3.so",
