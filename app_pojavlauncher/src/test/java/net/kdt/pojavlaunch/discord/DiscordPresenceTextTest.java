@@ -36,7 +36,7 @@ public class DiscordPresenceTextTest {
     @Test
     public void nullAndEmptyAreSafe() {
         assertEquals("", DiscordPresenceText.prettyVersion(null));
-        assertEquals("Playing Minecraft ", DiscordPresenceText.playingDetails(null));
+        assertEquals("Playing Minecraft", DiscordPresenceText.playingDetails(null));
     }
 
     @Test
