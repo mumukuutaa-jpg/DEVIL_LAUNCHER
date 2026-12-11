@@ -1,7 +1,6 @@
 package net.kdt.pojavlaunch.discord;
 
 import android.app.Activity;
-import android.content.Context;
 import android.util.Log;
 
 import java.lang.reflect.Method;
@@ -10,56 +9,54 @@ import java.lang.reflect.Modifier;
 /**
  * Boots the Discord Social SDK's own Java transport.
  *
- * <p>{@code discord_partner_sdk.aar} ships a small support jar
- * ({@code com.discord.socialsdk.DiscordSocialSdkInit}) that loads the native
- * library and hands it the Android context. Its exact signatures are not part
- * of any public Java API, so this calls them reflectively: a mismatch must
- * degrade to "no presence", never to a compile error or a crash.
+ * <p>{@code discord_partner_sdk.aar} ships a small support class
+ * ({@code com.discord.socialsdk.DiscordSocialSdkInit}). Its public entry point
+ * is {@code setEngineActivity(Activity)}: it stores the activity, initialises
+ * the WebRTC {@code ContextUtils} with the application context and calls the
+ * native {@code nativeSetContext}. The class initialiser loads
+ * {@code libdiscord_partner_sdk.so}.
+ *
+ * <p>The signatures are not part of a documented Java API, so they are invoked
+ * reflectively: a mismatch must degrade to "no presence", never to a compile
+ * error or a crash.
  */
 final class DiscordSdkBootstrap {
 
     private static final String TAG = "DiscordPresence";
     private static final String SDK_INIT_CLASS = "com.discord.socialsdk.DiscordSocialSdkInit";
 
-    private static volatile boolean sTried;
+    private static volatile boolean sSdkClassLoaded;
 
     private DiscordSdkBootstrap() {}
 
-    static synchronized boolean initialize(Context context) {
-        if (sTried) return true;
+    /**
+     * Forces the SDK class initialiser to run, which is what loads
+     * {@code libdiscord_partner_sdk.so}. Safe to call before an Activity exists.
+     */
+    static synchronized boolean load() {
+        if (sSdkClassLoaded) return true;
         try {
-            System.loadLibrary("discord_partner_sdk");
+            // Referencing the class runs <clinit> -> System.loadLibrary().
+            Class.forName(SDK_INIT_CLASS);
+            sSdkClassLoaded = true;
         } catch (Throwable t) {
-            Log.w(TAG, "System.loadLibrary(discord_partner_sdk) failed", t);
-            return false;
+            Log.w(TAG, "Discord SDK class could not be loaded", t);
         }
-
-        Context app = context.getApplicationContext() != null
-                ? context.getApplicationContext() : context;
-        try {
-            Class<?> init = Class.forName(SDK_INIT_CLASS);
-            boolean called = invoke(init, new String[]{"initialize"}, app);
-            if (!called) {
-                // Without ContextUtils.initialize()/nativeSetContext() a later
-                // Connect() would talk to a half-initialised SDK. Refuse instead.
-                Log.w(TAG, "no usable initialize(Context) in " + SDK_INIT_CLASS);
-                return false;
-            }
-            sTried = true;
-        } catch (Throwable t) {
-            Log.w(TAG, "Discord SDK bootstrap failed", t);
-        }
-        return sTried;
+        return sSdkClassLoaded;
     }
 
-    /** Lets the SDK resolve dialogs/foreground services against a live activity. */
+    /**
+     * Registers the host Activity and initialises the SDK's Android context.
+     * Must succeed before {@code Discord_Client_Connect} is called: the SDK
+     * binds the Discord app's RPC service through this activity.
+     */
     static boolean attachActivity(Activity activity) {
-        if (activity == null) return false;
+        if (activity == null || !load()) return false;
         try {
             Class<?> init = Class.forName(SDK_INIT_CLASS);
             return invoke(init, new String[]{"setEngineActivity"}, activity);
         } catch (Throwable ignored) {
-            // Optional by design: without it Rich Presence simply stays off.
+            // Without it Rich Presence simply stays off.
             return false;
         }
     }
