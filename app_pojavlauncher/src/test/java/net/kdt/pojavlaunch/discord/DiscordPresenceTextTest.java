@@ -41,7 +41,8 @@ public class DiscordPresenceTextTest {
 
     @Test
     public void sanitizeStripsControlCharactersAndCapsLength() {
-        assertEquals("ab", DiscordPresenceText.sanitize(" a\u0000b\u007f "));
+        String control = " a" + ((char) 0) + "b" + ((char) 0x7f) + " ";
+        assertEquals("ab", DiscordPresenceText.sanitize(control));
         StringBuilder longText = new StringBuilder();
         for (int i = 0; i < 300; i++) longText.append('x');
         assertEquals(128, DiscordPresenceText.sanitize(longText.toString()).length());
