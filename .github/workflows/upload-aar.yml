@@ -1,0 +1,33 @@
+name: Upload Discord AAR to Repo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload-aar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AAR from Google Drive
+        run: |
+          pip install -q gdown
+          mkdir -p app/libs
+          gdown --fuzzy "https://drive.google.com/file/d/19bjJrWo4-SOygRpzsaK1I46YQdNL3TCa/view?usp=drivesdk" -O app/libs/discord_partner_sdk.aar
+          ls -lh app/libs/discord_partner_sdk.aar
+
+      - name: Commit and push AAR to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/libs/discord_partner_sdk.aar
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add discord_partner_sdk.aar"
+            git push
+          fi
+          
