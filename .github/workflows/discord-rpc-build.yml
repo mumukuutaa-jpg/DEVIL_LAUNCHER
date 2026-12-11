@@ -2,6 +2,11 @@ name: Discord RPC build
 
 # Compiles the Discord Rich Presence integration on its own branch. Nothing here
 # touches main: the workflow only ever runs for arena/ae3288ae-devil-launcher.
+#
+# The debug variant is not used because it appends ".debug" to the application
+# id and google-services.json only declares com.devillauncher.pro; the release
+# variant is signed with the keystore that is already committed to the repo, so
+# it needs no secrets.
 on:
   workflow_dispatch:
   push:
@@ -29,20 +34,29 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Install SDK / NDK packages
         run: |
-          SDKMGR="$(command -v sdkmanager || echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
-          yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" --install \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
-            "ndk;27.3.13750724"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL -o /tmp/cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+            unzip -q -o /tmp/cmdline-tools.zip -d /tmp/ct
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/ct/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/ct
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-34" "build-tools;34.0.0" "ndk;27.3.13750724"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -50,17 +64,20 @@ jobs:
       - name: Make gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Unit tests (presence text)
-        run: ./gradlew :app_pojavlauncher:testDebugUnitTest --stacktrace
+      - name: Compile native bridge (ndk-build)
+        run: ./gradlew :app_pojavlauncher:externalNativeBuildRelease --no-daemon --console=plain --stacktrace
 
-      - name: Assemble debug APK
-        run: ./gradlew :app_pojavlauncher:assembleDebug --stacktrace
+      - name: Unit tests (presence text)
+        run: ./gradlew :app_pojavlauncher:testReleaseUnitTest --no-daemon --console=plain --stacktrace
+
+      - name: Assemble release APK
+        run: ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --console=plain --stacktrace
 
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: devil-launcher-debug
-          path: app_pojavlauncher/build/outputs/apk/debug/*.apk
+          name: devil-launcher-release
+          path: app_pojavlauncher/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 14
