@@ -61,7 +61,7 @@ static void (*p_Client_SetApplicationId)(DClient *, uint64_t);
 static void (*p_Client_Connect)(DClient *);
 static void (*p_Client_Disconnect)(DClient *);
 static int  (*p_Client_GetStatus)(DClient *);
-static void (*p_Client_UpdateRichPresence)(DClient *, DActivity *, void *, void *, void *);
+static void (*p_Client_UpdateRichPresence)(DClient *, DActivity *, void (*)(void *, void *), void (*)(void *), void *);
 static void (*p_Client_ClearRichPresence)(DClient *);
 static void (*p_Activity_Init)(DActivity *);
 static void (*p_Activity_Drop)(DActivity *);
@@ -174,6 +174,11 @@ static void noop_free(void *ptr) {
     (void) ptr;
 }
 
+static void on_presence_updated(void *result, void *user_data) {
+    (void) result;
+    (void) user_data;
+}
+
 static void free_presence_locked(void) {
     free(s_details); s_details = NULL;
     free(s_state); s_state = NULL;
@@ -212,7 +217,7 @@ static void apply_presence_locked(void) {
 
     /* No per-update completion callback: a no-op userData free keeps the SDK
      * from ever dereferencing a NULL function pointer. */
-    p_Client_UpdateRichPresence(&s_client, &s_activity, NULL, noop_free, NULL);
+    p_Client_UpdateRichPresence(&s_client, &s_activity, on_presence_updated, noop_free, NULL);
     s_have_presence = 1;
 }
 
