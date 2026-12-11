@@ -25,7 +25,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 /**
- * CS PREMIUM GLASS TERMINAL (Phase 3).
+ * DEVIL PREMIUM GLASS TERMINAL (Phase 3).
  *
  * Keeps every legacy behavior (log toggle, autoscroll toggle, cancel, stream
  * batching, animated line arrival) and adds:

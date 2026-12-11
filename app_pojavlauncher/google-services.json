@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92394688137",
+    "project_id": "devil-launcher",
+    "storage_bucket": "devil-launcher.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92394688137:android:3129ac0fe054f972794058",
+        "android_client_info": {
+          "package_name": "com.devillauncher.pro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZBl-RkDLnYMwxrTtUYY1fbeeEsJnhX9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

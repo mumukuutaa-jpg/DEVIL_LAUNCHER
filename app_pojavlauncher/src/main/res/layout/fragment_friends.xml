@@ -6,7 +6,7 @@
               Code with copy/share, stats, + Add Friend, Server Hub)
        RIGHT: segmented tabs —
               1. Friends roster (search, avatar heads, join/invite/fav)
-              2. Multiplayer & Servers (live ping, quick join, e4mc share)
+              2. Multiplayer & Servers (live ping and quick join)
               3. Voice & Community (mic status, Simple Voice Chat, Discord)
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -498,7 +498,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="monospace"
-                        android:text="OFFLINE ROSTER · Save friends, fetch live Minecraft skin heads, share world invites &amp; 1-tap join their server. Real-time online presence requires a cloud backend."
+                        android:text="OFFLINE ROSTER · Save friends, fetch Minecraft skin heads and join a saved server. Real-time online presence requires a cloud backend."
                         android:textColor="#B89EA6"
                         android:textSize="8sp"
                         tools:ignore="HardcodedText,SmallSp" />
@@ -550,7 +550,7 @@
                         android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:maxWidth="310dp"
-                        android:text="Add Minecraft usernames, save their favorite server or e4mc address, send join invites, and launch straight into their game."
+                        android:text="Save Minecraft usernames and server addresses, then join a server with one tap."
                         android:textColor="#BFAAB0"
                         android:textSize="10.5sp"
                         tools:ignore="HardcodedText" />
@@ -846,70 +846,6 @@
                             tools:ignore="HardcodedText" />
                     </LinearLayout>
 
-                    <!-- Section 03: Host a World (e4mc / LAN Invite) -->
-                    <LinearLayout style="@style/AbSectionHead">
-                        <TextView style="@style/AbIndex" android:text="03" />
-                        <TextView style="@style/AbSectionTitle" android:text="Host a World (e4mc / LAN)" tools:ignore="HardcodedText" />
-                        <View style="@style/AbRule" />
-                        <TextView style="@style/AbSectionMeta" android:text="NO PORT FORWARD" tools:ignore="HardcodedText" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/ab_tile"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:lineSpacingMultiplier="1.28"
-                            android:text="1. Install the e4mc mod on a Fabric / Forge / NeoForge / Quilt profile from the built-in Mod browser.\n2. Open your singleplayer world → Pause → Open to LAN.\n3. Paste the e4mc.link address below to send a clean join invite to friends!"
-                            android:textColor="#C4AEB5"
-                            android:textSize="10sp"
-                            tools:ignore="HardcodedText" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <EditText
-                                android:id="@+id/fr_mp_host_address"
-                                android:layout_width="0dp"
-                                android:layout_height="36dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_devil_input"
-                                android:fontFamily="monospace"
-                                android:hint="my-world.e4mc.link"
-                                android:inputType="textUri"
-                                android:maxLines="1"
-                                android:paddingHorizontal="12dp"
-                                android:textColor="#FFFFFF"
-                                android:textColorHint="#856A72"
-                                android:textSize="11sp"
-                                tools:ignore="Autofill,HardcodedText" />
-
-                            <TextView
-                                android:id="@+id/fr_mp_btn_share_world"
-                                android:layout_width="wrap_content"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="8dp"
-                                android:background="@drawable/bg_devil_button_primary"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:gravity="center"
-                                android:paddingHorizontal="13dp"
-                                android:text="SHARE INVITE"
-                                android:textColor="#FFFFFF"
-                                android:textSize="9sp"
-                                android:textStyle="bold"
-                                tools:ignore="HardcodedText" />
-                        </LinearLayout>
-                    </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 

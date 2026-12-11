@@ -228,15 +228,14 @@ public class CustomCursorRenderer {
                         Bitmap bitmapToUse;
                         if (glowRadius > 0) {
                             bitmapToUse = CursorManager.applyGlow(src, (int)(glowRadius * scale), glowColor);
+                            if (bitmapToUse != src) src.recycle();
                         } else {
                             bitmapToUse = src;
                         }
-                        
+
                         if (opacity < 1.0f) {
                             Bitmap opaqueBmp = applyOpacity(bitmapToUse, opacity);
-                            if (bitmapToUse != src) {
-                                bitmapToUse.recycle();
-                            }
+                            if (opaqueBmp != bitmapToUse) bitmapToUse.recycle();
                             bitmapToUse = opaqueBmp;
                         }
                         

@@ -166,7 +166,7 @@ jobs:
                   for f in ("liblwjgl.so", "libfreetype.so")
               )
 
-          # 1. Exact matching parent release (CS-Launcher-Plus v1.5.1, 2026-10-31):
+          # 1. Pinned upstream binary source for the existing native runtime:
           #    proven-clean renderer/runtime .so libs (MobileGlues, LTW, SDL3, ANGLE, OpenAL,
           #    spirv-cross, EGL_mesa, freedreno, gl4es_114) + internal JRE 8.
           ingest_apk(

@@ -327,7 +327,7 @@ public class ModInstallFragment extends Fragment {
         setupDetailTabs(view);
     }
 
-    /** CS Premium: scroll-spy tabs — tap a tab to glide to its section card. */
+    /** Devil Premium: scroll-spy tabs — tap a tab to glide to its section card. */
     private void setupDetailTabs(@NonNull View view) {
         TextView topTitle = view.findViewById(R.id.install_topbar_title);
         if (topTitle != null && mModItem != null) topTitle.setText(mModItem.title);

@@ -40,8 +40,13 @@ public class CursorManager {
 
         // Draw the alpha mask of the original bitmap with the blur paint
         Bitmap alpha = src.extractAlpha();
-        canvas.drawBitmap(alpha, glowRadius, glowRadius, paint);
-        
+        try {
+            canvas.drawBitmap(alpha, glowRadius, glowRadius, paint);
+        } finally {
+            // A temporary native bitmap is allocated for every glow, including GIF frames.
+            alpha.recycle();
+        }
+
         // Draw the original bitmap on top
         canvas.drawBitmap(src, glowRadius, glowRadius, null);
         

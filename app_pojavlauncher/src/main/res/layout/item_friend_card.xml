@@ -96,21 +96,7 @@
         android:textSize="13sp"
         tools:ignore="HardcodedText" />
 
-    <TextView
-        android:id="@+id/item_fr_btn_invite"
-        android:layout_width="wrap_content"
-        android:layout_height="29dp"
-        android:layout_marginStart="5dp"
-        android:background="@drawable/bg_devil_chip_subtle"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:paddingHorizontal="9dp"
-        android:text="INVITE"
-        android:textColor="#F5DCE0"
-        android:textSize="8.5sp"
-        android:textStyle="bold"
-        tools:ignore="HardcodedText" />
+
 
     <TextView
         android:id="@+id/item_fr_btn_join"

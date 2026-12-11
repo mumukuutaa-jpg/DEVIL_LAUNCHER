@@ -78,7 +78,7 @@ import java.util.concurrent.Executors;
  *   <li>A persistent local Friends roster with live Minecraft head avatars (mc-heads.net),
  *       Devil Friend Codes, favorites, search, shareable invites, and 1-tap server joining.</li>
  *   <li>Quick direct server ping &amp; join backed by {@link ServerPinger} + {@link ServerStore},
- *       quick access to {@link ServerHubActivity}, and e4mc / LAN world invite sharing.</li>
+ *       and quick access to {@link ServerHubActivity}.</li>
  *   <li>Simple Voice Chat microphone permission check + Devil Launcher community links.</li>
  * </ul>
  */
@@ -290,10 +290,7 @@ public class FriendsFragment extends Fragment {
         View btnJoin = root.findViewById(R.id.fr_mp_btn_join);
         View btnSave = root.findViewById(R.id.fr_mp_btn_save);
         View hubCard = root.findViewById(R.id.fr_mp_card_hub);
-        EditText hostInput = root.findViewById(R.id.fr_mp_host_address);
-        View btnShareWorld = root.findViewById(R.id.fr_mp_btn_share_world);
-
-        UiMotion.pressFeedback(btnPing, btnJoin, btnSave, hubCard, btnShareWorld);
+        UiMotion.pressFeedback(btnPing, btnJoin, btnSave, hubCard);
 
         btnPing.setOnClickListener(v -> {
             String raw = addrInput.getText().toString().trim();
@@ -369,17 +366,7 @@ public class FriendsFragment extends Fragment {
 
         hubCard.setOnClickListener(v -> openServerHub());
 
-        btnShareWorld.setOnClickListener(v -> {
-            String hostAddr = hostInput.getText().toString().trim();
-            if (hostAddr.isEmpty()) {
-                Toast.makeText(requireContext(), "Paste your e4mc.link or LAN address first", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            shareText("Join my Minecraft world on DEVIL LAUNCHER PRO!\n"
-                    + "Host: " + mSelfUsername + " (" + mSelfFriendCode + ")\n"
-                    + "Address: " + hostAddr + "\n"
-                    + "Open Friends → Multiplayer → Quick Connect to join!");
-        });
+
     }
 
     private void wireVoiceTab(@NonNull View root) {
@@ -488,7 +475,7 @@ public class FriendsFragment extends Fragment {
             if (empty) {
                 if (mAllFriends.isEmpty()) {
                     mEmptyTitle.setText("Build Your Squad");
-                    mEmptySubtitle.setText("Add Minecraft usernames, save their favorite server or e4mc address, send join invites, and launch straight into their game.");
+                    mEmptySubtitle.setText("Save Minecraft usernames and server addresses, then join a server with one tap.");
                 } else {
                     mEmptyTitle.setText("No Matching Friends");
                     mEmptySubtitle.setText("Try clearing your search filter or disabling the Favorites toggle.");
@@ -807,12 +794,6 @@ public class FriendsFragment extends Fragment {
                 applyFilter();
             });
 
-            h.btnInvite.setOnClickListener(v -> {
-                String target = f.server.isEmpty() ? "my world" : f.server;
-                shareText("Hey " + f.username + "! Let's play Minecraft together on " + target
-                        + " using DEVIL LAUNCHER PRO! My Friend Code: " + mSelfFriendCode);
-            });
-
             h.btnJoin.setText(f.server.isEmpty() ? "SET IP" : "JOIN");
             h.btnJoin.setOnClickListener(v -> {
                 if (f.server.isEmpty()) {
@@ -835,7 +816,7 @@ public class FriendsFragment extends Fragment {
     private static final class FriendVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
         final TextView name, tag, meta;
-        final TextView btnFav, btnInvite, btnJoin, btnRemove;
+        final TextView btnFav, btnJoin, btnRemove;
 
         FriendVH(@NonNull View v) {
             super(v);
@@ -844,7 +825,6 @@ public class FriendsFragment extends Fragment {
             tag = v.findViewById(R.id.item_fr_tag);
             meta = v.findViewById(R.id.item_fr_meta);
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
-            btnInvite = v.findViewById(R.id.item_fr_btn_invite);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnRemove = v.findViewById(R.id.item_fr_btn_remove);
         }

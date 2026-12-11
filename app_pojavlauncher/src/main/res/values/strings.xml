@@ -1029,7 +1029,7 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="mp_paste_code">Paste from Clipboard</string>
 
 
-    <!-- CS Premium redesign — Studio / Store / Cursor -->
+    <!-- Devil Premium redesign — Studio / Store / Cursor -->
     <string name="cs_studio_title">Profile Studio</string>
     <string name="cs_cancel">Cancel</string>
     <string name="cs_confirm_delete">Tap again to delete</string>

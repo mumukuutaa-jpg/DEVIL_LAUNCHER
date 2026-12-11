@@ -66,7 +66,7 @@ public class CursorCustomizationFragment extends Fragment {
     private static final String PACK_ID_CUSTOM_UPLOAD = "__custom__";
     private int mGlowColor = android.graphics.Color.parseColor("#A6FF3D"); // Default neon green
 
-    // ── CS Premium Cursor Studio — pack browser state ──
+    // ── Devil Premium Cursor Studio — pack browser state ──
     private android.content.SharedPreferences mFavPrefs;
     private final java.util.List<CursorPack> mPacks = new java.util.ArrayList<>();
     private final java.util.List<View> mPackCards = new java.util.ArrayList<>();
@@ -297,7 +297,7 @@ public class CursorCustomizationFragment extends Fragment {
         applyPressAnimation(saveButton);
         applyPressAnimation(resetButton);
 
-        // ── CS Premium pack browser / pulse preview / favorites ──
+        // ── Devil Premium pack browser / pulse preview / favorites ──
         initPacks(view);
         setupAnimSpeedPanel(view);
         setupClickTest(view);
@@ -846,7 +846,7 @@ public class CursorCustomizationFragment extends Fragment {
     }
 
     // ════════════════════════════════════════════════════════════════
-    // CS PREMIUM CURSOR STUDIO — pack browser / categories / favorites /
+    // DEVIL PREMIUM CURSOR STUDIO — pack browser / categories / favorites /
     // animated live preview. Everything renders through the existing
     // save pipeline (custom-bitmap path), so packs really work in-game.
     // ════════════════════════════════════════════════════════════════

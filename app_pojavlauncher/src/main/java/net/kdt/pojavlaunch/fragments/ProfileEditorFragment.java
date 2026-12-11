@@ -96,7 +96,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private ImageView mProfileIcon;
     private ImageView mProfileBackground;
 
-    // ── CS Premium Studio additions ──
+    // ── Devil Premium Studio additions ──
     private Button mCancelButton;
     private TextView mHdrName, mHdrVersion, mHdrLoader, mHdrRuntime, mHdrLastPlayed, mHdrSize;
     private View mScrollView;
@@ -879,7 +879,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mResourcePacksImport = view.findViewById(R.id.vprof_editor_resource_packs_import);
         mShaderPacksImport = view.findViewById(R.id.vprof_editor_shader_packs_import);
 
-        // ── CS Premium Studio binds (null-safe for layout variants) ──
+        // ── Devil Premium Studio binds (null-safe for layout variants) ──
         mCancelButton = view.findViewById(R.id.vprof_editor_cancel_button);
         mHdrName = view.findViewById(R.id.vprof_hdr_name);
         mHdrVersion = view.findViewById(R.id.vprof_hdr_version_text);

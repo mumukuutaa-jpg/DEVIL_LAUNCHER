@@ -263,6 +263,8 @@
                 app:tint="#FF6B76" />
 
             <View
+                android:id="@+id/lh_friends_unread"
+                android:visibility="gone"
                 android:layout_width="6dp"
                 android:layout_height="6dp"
                 android:layout_gravity="top|end"
