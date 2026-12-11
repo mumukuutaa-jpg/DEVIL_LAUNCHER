@@ -24,4 +24,13 @@
 # Option screens
  -keep class net.kdt.pojavlaunch.prefs.screens** {*;}
 
+# Discord Social SDK: the native library finds its Java transport classes by name
+# through JNI, and our own bridge exposes native methods. Shrinking these away
+# only breaks Rich Presence at runtime, never at compile time.
+ -keep class com.discord.** { *; }
+ -keep class net.kdt.pojavlaunch.discord.** { *; }
+ -keepclasseswithmembernames class * {
+     native <methods>;
+ }
+
 
