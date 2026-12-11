@@ -71,6 +71,11 @@ android {
         versionName "v${launcherVersion}"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
+
+        // Discord Rich Presence. The application id is public (it is the id of the
+        // portal app, not a token); keeping it here means Java never has to guess.
+        // A missing value falls back to "0", which the manager treats as disabled.
+        buildConfigField "String", "DISCORD_APP_ID", "\"${project.findProperty('discordAppId') ?: "0"}\""
         externalNativeBuild {
             ndkBuild {
                 // Fix for Windows command line length limit
@@ -153,6 +158,9 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
+            // The Discord Social SDK ships the same .so through both jni/ and
+            // prefab/ inside the AAR; the jni/ copy is the one we package.
+            pickFirsts += ["**/libdiscord_partner_sdk.so"]
         }
         doNotStrip += [
                 "**/libcutils.so"
@@ -234,6 +242,11 @@ dependencies {
     implementation 'top.fifthlight.touchcontroller:proxy-client-android:0.0.4'
 
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+
+    // Discord Social SDK (Rich Presence). Lives at the repository root, is a
+    // self-contained AAR (java/*.jar + jni/*/libdiscord_partner_sdk.so + manifest
+    // queries for com.discord) and is driven from discord_presence.c.
+    implementation files("$rootDir/discord_partner_sdk.aar")
 
     implementation "net.java.dev.jna:jna:5.13.0@aar"
     implementation 'com.google.android.material:material:1.12.0'
