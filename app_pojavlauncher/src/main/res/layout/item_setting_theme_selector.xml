@@ -114,7 +114,5 @@
         android:textColor="#FFFFFF"
         android:textSize="11sp"
         app:backgroundTint="?attr/themeAccent"
-        app:cornerRadius="12dp"
-        app:insetBottom="0dp"
-        app:insetTop="0dp" />
+        app:cornerRadius="12dp" />
 </LinearLayout>
