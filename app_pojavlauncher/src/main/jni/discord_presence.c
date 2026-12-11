@@ -176,6 +176,7 @@ static void noop_free(void *ptr) {
 static void on_presence_updated(void *result, void *user_data) {
     (void) result;
     (void) user_data;
+    LOGI("rich presence update completed");
 }
 
 static void free_presence_locked(void) {
