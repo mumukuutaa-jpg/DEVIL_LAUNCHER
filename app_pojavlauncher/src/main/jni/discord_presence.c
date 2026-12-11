@@ -279,7 +279,6 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeInit(
     p_Assets_Init(&s_assets);
     p_Timestamps_Init(&s_timestamps);
     p_Client_SetApplicationId(&s_client, id);
-    p_Client_Connect(&s_client);
     s_inited = 1;
     pthread_mutex_unlock(&s_lock);
 
@@ -292,6 +291,25 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeInit(
 
     LOGI("Discord client initialised for app %llu", (unsigned long long) id);
     return JNI_TRUE;
+}
+
+/*
+ * Connecting talks to the Discord app through the SDK's Java transport, which
+ * binds a service using DiscordSocialSdkInit.getEngineActivity(). That Activity
+ * is only available after the host has attached one, so connect is a separate,
+ * explicitly gated step instead of part of nativeInit().
+ */
+JNIEXPORT void JNICALL
+Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeConnect(
+        JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    if (!s_inited) return;
+    pthread_mutex_lock(&s_lock);
+    if (p_Client_GetStatus(&s_client) == CLIENT_STATUS_DISCONNECTED) {
+        p_Client_Connect(&s_client);
+        LOGI("Discord client connecting");
+    }
+    pthread_mutex_unlock(&s_lock);
 }
 
 JNIEXPORT jboolean JNICALL
