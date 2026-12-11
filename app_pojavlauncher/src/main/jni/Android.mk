@@ -86,6 +86,16 @@ LOCAL_SHARED_LIBRARIES := awt_headless
 LOCAL_SRC_FILES := xawt_fake.c
 include $(BUILD_SHARED_LIBRARY)
 
+# Discord Rich Presence bridge. The Discord Social SDK .so comes from
+# discord_partner_sdk.aar and is loaded by Java before this library is loaded,
+# so it is resolved at runtime with dlopen() and never linked here.
+include $(CLEAR_VARS)
+LOCAL_MODULE := discord_presence
+LOCAL_LDLIBS := -ldl -llog -landroid
+LOCAL_CFLAGS := -Wall -Wextra -Wno-unused-parameter
+LOCAL_SRC_FILES := discord_presence.c
+include $(BUILD_SHARED_LIBRARY)
+
 # delete fake libs after linked
 $(info $(shell (rm $(HERE_PATH)/../jniLibs/*/libawt_headless.so)))
 
