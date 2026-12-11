@@ -22,8 +22,8 @@
         <item name="themeAccent">@color/xmas_green</item>
         <item name="colorTextPrimary">@color/xmas_text_primary</item>
         <item name="colorTextSecondary">@color/xmas_text_secondary</item>
-        <item name="bgMainDrawable">@drawable/bg_christmas_cosmic_gradient</item>
-        <item name="android:windowBackground">@drawable/bg_christmas_cosmic_gradient</item>
+        <item name="bgMainDrawable">@color/xmas_bg_app</item>
+        <item name="android:windowBackground">@color/xmas_bg_app</item>
         <!-- Christmas Edition Material 3 palette: evergreen, holly red and warm gold. -->
         <item name="colorPrimary">@color/xmas_red</item>
         <item name="colorOnPrimary">#FFFFFF</item>
