@@ -133,7 +133,7 @@ static int resolve_symbols(void) {
 static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t s_tick_thread;
 static volatile int s_tick_running;
-static int s_inited;
+static volatile int s_inited;
 
 static DClient s_client;
 static DActivity s_activity;
@@ -168,6 +168,10 @@ static DString as_string(const char *s) {
     out.ptr = (uint8_t *) s;
     out.size = s == NULL ? 0 : strlen(s);
     return out;
+}
+
+static void noop_free(void *ptr) {
+    (void) ptr;
 }
 
 static void free_presence_locked(void) {
@@ -206,8 +210,9 @@ static void apply_presence_locked(void) {
         p_Activity_SetTimestamps(&s_activity, NULL);
     }
 
-    /* NULL callback: we do not need per-update completion. */
-    p_Client_UpdateRichPresence(&s_client, &s_activity, NULL, NULL, NULL);
+    /* No per-update completion callback: a no-op userData free keeps the SDK
+     * from ever dereferencing a NULL function pointer. */
+    p_Client_UpdateRichPresence(&s_client, &s_activity, NULL, noop_free, NULL);
     s_have_presence = 1;
 }
 
@@ -329,7 +334,10 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeIsReady(
         JNIEnv *env, jclass clazz) {
     (void) env; (void) clazz;
     if (!s_inited) return JNI_FALSE;
-    return p_Client_GetStatus(&s_client) >= CLIENT_STATUS_CONNECTED ? JNI_TRUE : JNI_FALSE;
+    pthread_mutex_lock(&s_lock);
+    int ready = p_Client_GetStatus(&s_client) >= CLIENT_STATUS_CONNECTED;
+    pthread_mutex_unlock(&s_lock);
+    return ready ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
