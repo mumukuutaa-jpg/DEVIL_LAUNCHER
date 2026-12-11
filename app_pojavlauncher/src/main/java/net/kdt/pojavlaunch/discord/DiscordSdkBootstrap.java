@@ -38,9 +38,12 @@ final class DiscordSdkBootstrap {
                 ? context.getApplicationContext() : context;
         try {
             Class<?> init = Class.forName(SDK_INIT_CLASS);
-            boolean called = invoke(init, new String[]{"initialize", "nativeSetContext"}, app);
+            boolean called = invoke(init, new String[]{"initialize"}, app);
             if (!called) {
+                // Without ContextUtils.initialize()/nativeSetContext() a later
+                // Connect() would talk to a half-initialised SDK. Refuse instead.
                 Log.w(TAG, "no usable initialize(Context) in " + SDK_INIT_CLASS);
+                return false;
             }
             sTried = true;
         } catch (Throwable t) {
