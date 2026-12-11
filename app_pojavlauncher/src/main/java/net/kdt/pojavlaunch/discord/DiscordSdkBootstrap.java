@@ -65,8 +65,8 @@ final class DiscordSdkBootstrap {
     }
 
     private static boolean invoke(Class<?> type, String[] names, Object argument) {
+        Object instance = null;
         for (Method method : type.getDeclaredMethods()) {
-            if (!Modifier.isStatic(method.getModifiers())) continue;
             if (!matches(method.getName(), names)) continue;
 
             Class<?>[] params = method.getParameterTypes();
@@ -75,7 +75,13 @@ final class DiscordSdkBootstrap {
 
             try {
                 method.setAccessible(true);
-                method.invoke(null, argument);
+                Object target = null;
+                if (!Modifier.isStatic(method.getModifiers())) {
+                    if (instance == null) instance = newInstance(type);
+                    if (instance == null) continue;
+                    target = instance;
+                }
+                method.invoke(target, argument);
                 Log.i(TAG, "SDK bootstrap called " + method.getName());
                 return true;
             } catch (Throwable t) {
@@ -83,6 +89,16 @@ final class DiscordSdkBootstrap {
             }
         }
         return false;
+    }
+
+    private static Object newInstance(Class<?> type) {
+        try {
+            java.lang.reflect.Constructor<?> ctor = type.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            return ctor.newInstance();
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static boolean matches(String name, String[] names) {
