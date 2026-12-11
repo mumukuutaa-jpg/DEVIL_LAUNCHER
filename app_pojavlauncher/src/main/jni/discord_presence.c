@@ -248,7 +248,7 @@ static void *tick_main(void *unused) {
             pthread_mutex_unlock(&s_lock);
         }
 
-        usleep(100 * 1000);
+        usleep(500 * 1000);
     }
     return NULL;
 }
