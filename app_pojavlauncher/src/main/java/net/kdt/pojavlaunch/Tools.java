@@ -413,6 +413,17 @@ public final class Tools {
         net.kdt.pojavlaunch.performance.PerformancePolicy.resolveAndFreeze(activity,
                 LauncherPreferences.DEFAULT_PREF,
                 net.kdt.pojavlaunch.performance.McContext.from(sLaunchSnapshot));
+        // Discord Rich Presence: show the game for the few seconds the JVM takes to
+        // boot, then hand the text to the :game process (which owns presence for the
+        // rest of the session) and release this process's connection.
+        try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.launching(versionId);
+            net.kdt.pojavlaunch.discord.DiscordPresenceState.writePending(
+                    net.kdt.pojavlaunch.discord.DiscordPresenceText.playingDetails(versionId),
+                    net.kdt.pojavlaunch.discord.DiscordPresenceText.stateFor(versionId),
+                    System.currentTimeMillis() / 1000L);
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdown();
+        } catch (Throwable ignored) {}
         startControllableMitigation(activity, gamedir);
         startOldLegacy4JMitigation(activity, gamedir);
         if(affectedByLTWRenderDistanceIssue()) {
