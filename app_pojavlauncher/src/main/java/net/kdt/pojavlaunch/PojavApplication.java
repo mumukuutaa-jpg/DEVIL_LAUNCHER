@@ -183,6 +183,11 @@ public class PojavApplication extends Application {
 			net.kdt.pojavlaunch.performance.GameSessionState.refreshNow(this);
 			if (!net.kdt.pojavlaunch.performance.GameSessionState.isGameActiveCached())
 				AsyncAssetManager.unpackRuntime(getAssets());
+			// Discord Rich Presence: binds nothing until the first presence push,
+			// and every failure (no Discord app, missing SDK) is swallowed there.
+			try {
+				net.kdt.pojavlaunch.discord.DiscordPresenceManager.init(this);
+			} catch (Throwable ignored) {}
 		} catch (Throwable throwable) {
 			Intent ferrorIntent = new Intent(this, FatalErrorActivity.class);
 			ferrorIntent.putExtra("throwable", throwable);
