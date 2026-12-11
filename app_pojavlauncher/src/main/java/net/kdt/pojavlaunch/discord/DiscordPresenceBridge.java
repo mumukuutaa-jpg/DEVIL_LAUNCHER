@@ -28,6 +28,7 @@ final class DiscordPresenceBridge {
     }
 
     static native boolean nativeInit(String applicationId, String launcherVersion);
+    static native void nativeConnect();
     static native boolean nativeSetPresence(String details, String state,
                                             String largeImage, String largeText,
                                             long startEpochSeconds);
