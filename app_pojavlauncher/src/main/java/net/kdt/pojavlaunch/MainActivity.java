@@ -123,6 +123,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
+        // Discord Rich Presence: this process owns it for the whole session. The
+        // details/version were written by the launcher before the JVM was created.
+        try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.enterGame(this);
+        } catch (Throwable ignored) {}
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionCreate(this);
         Tools.MAIN_HANDLER.post(mFirstFrameWatcher);
@@ -470,6 +475,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onDestroy() {
         super.onDestroy();
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
+        try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.clear();
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdown();
+        } catch (Throwable ignored) {}
         Tools.MAIN_HANDLER.removeCallbacks(mFirstFrameWatcher);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionEnd(this);
         stopFpsTicker(); // CS Perf
