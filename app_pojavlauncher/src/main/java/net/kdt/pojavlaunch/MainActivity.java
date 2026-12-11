@@ -124,8 +124,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onCreate(savedInstanceState);
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         // Discord Rich Presence: this process owns it for the whole session. The
-        // details/version were written by the launcher before the JVM was created.
+        // activity must be attached first because the SDK binds the Discord app's
+        // RPC service through it.
         try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.attachActivity(this);
             net.kdt.pojavlaunch.discord.DiscordPresenceManager.enterGame(this);
         } catch (Throwable ignored) {}
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
@@ -427,6 +429,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // DEVIL PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
+        try {
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.attachActivity(this);
+        } catch (Throwable ignored) {}
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(true);
         if (minecraftGLView != null) minecraftGLView.onHostResume();
         if(mGameStateController!=null){if(mFirstGameFramePresented)mGameStateController.playing();else mGameStateController.loading();}
