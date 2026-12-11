@@ -2,6 +2,7 @@
   "project_info": {
     "project_number": "92394688137",
     "project_id": "devil-launcher",
+    "firebase_url": "https://devil-launcher-default-rtdb.asia-southeast1.firebasedatabase.app",
     "storage_bucket": "devil-launcher.firebasestorage.app"
   },
   "client": [
