@@ -13,9 +13,11 @@ import java.util.concurrent.Executors;
 /**
  * Single owner of the Discord Rich Presence connection.
  *
- * <p>Only one process at a time publishes presence: the launcher clears before
- * handing over to the game, and the game clears on exit. Within a process all
- * SDK calls happen on one daemon thread so ordering is guaranteed.
+ * <p>Only one process at a time publishes presence: the launcher process shows
+ * the launcher card, and the game process takes over while a session runs.
+ * Within a process all SDK calls happen on one daemon thread so ordering is
+ * guaranteed, and the connection is only opened after an Activity has been
+ * attached (the SDK binds the Discord app's RPC service through it).
  *
  * <p>Every failure path is silent: no Discord app installed, missing SDK,
  * disabled setting or a refused connection all simply result in no presence.
@@ -33,6 +35,7 @@ public final class DiscordPresenceManager {
     private static volatile Context sAppContext;
     private static volatile boolean sSdkOk;
     private static volatile boolean sSdkFailed;
+    private static volatile boolean sActivityAttached;
     private static volatile String sLastDetails;
     private static volatile String sLastState;
     private static volatile long sLastStart;
@@ -48,9 +51,14 @@ public final class DiscordPresenceManager {
         EXECUTOR.execute(() -> ensureSdk(app));
     }
 
-    /** Allows the SDK to attach dialogs and services to a live activity. */
+    /**
+     * The SDK binds the Discord app's RPC service through the host Activity, so
+     * a live Activity must be registered before any connection is attempted.
+     */
     public static void attachActivity(Activity activity) {
-        DiscordSdkBootstrap.attachActivity(activity);
+        if (activity == null) return;
+        if (sAppContext == null) sAppContext = activity.getApplicationContext();
+        if (DiscordSdkBootstrap.attachActivity(activity)) sActivityAttached = true;
     }
 
     public static void inLauncher() {
@@ -138,6 +146,11 @@ public final class DiscordPresenceManager {
 
         EXECUTOR.execute(() -> {
             if (!ensureSdk(app)) return;
+            if (!sActivityAttached) {
+                Log.i(TAG, "no activity attached; presence deferred");
+                return;
+            }
+            DiscordPresenceBridge.nativeConnect();
             DiscordPresenceBridge.nativeSetPresence(safeDetails, safeState,
                     DiscordPresenceText.LARGE_IMAGE_KEY, DiscordPresenceText.LARGE_IMAGE_TEXT,
                     start);
@@ -150,6 +163,7 @@ public final class DiscordPresenceManager {
         sLastDetails = details;
         sLastState = state;
         sLastStart = 0L;
+        if (sActivityAttached) DiscordPresenceBridge.nativeConnect();
         DiscordPresenceBridge.nativeSetPresence(details, state,
                 DiscordPresenceText.LARGE_IMAGE_KEY, DiscordPresenceText.LARGE_IMAGE_TEXT, 0L);
     }
