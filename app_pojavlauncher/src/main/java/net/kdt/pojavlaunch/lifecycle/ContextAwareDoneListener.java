@@ -65,7 +65,8 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
         // The launcher process is about to be killed. Finish its Discord
         // connection first, on the presence executor, before the game connects.
         net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdownThen(() -> {
-            if (activity.isFinishing() || activity.isDestroyed()) {
+            if (activity.isFinishing() || activity.isDestroyed()
+                    || ContextExecutor.peekActivity() != activity) {
                 executeWithApplication(activity.getApplicationContext());
                 return;
             }

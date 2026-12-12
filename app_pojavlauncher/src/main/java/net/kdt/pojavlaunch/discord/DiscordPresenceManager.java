@@ -11,6 +11,7 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Single owner of the Discord Rich Presence connection.
@@ -104,13 +105,23 @@ public final class DiscordPresenceManager {
 
     /** Release the launcher's connection before starting the separate game process. */
     public static void shutdownThen(Runnable afterShutdown) {
+        Handler main = new Handler(Looper.getMainLooper());
+        AtomicBoolean continued = new AtomicBoolean(false);
+        Runnable continueOnce = () -> {
+            if (continued.compareAndSet(false, true)) afterShutdown.run();
+        };
+        // Discord must never prevent the game itself from starting if its SDK stalls.
+        main.postDelayed(() -> {
+            if (!continued.get()) Log.w(TAG, "Discord handoff timed out");
+            continueOnce.run();
+        }, 3000L);
         EXECUTOR.execute(() -> {
             try {
                 shutdownInternal();
             } catch (Throwable t) {
                 Log.w(TAG, "Discord handoff shutdown failed", t);
             } finally {
-                new Handler(Looper.getMainLooper()).post(afterShutdown);
+                main.post(continueOnce);
             }
         });
     }
