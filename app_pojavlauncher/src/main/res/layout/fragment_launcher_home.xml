@@ -240,39 +240,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ═══ INBOX QUICK BUTTON (top-right, left of Friends) ═══ -->
-        <FrameLayout
-            android:id="@+id/lh_btn_inbox"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="7dp"
-            android:background="@drawable/bg_lh_glass"
-            android:clickable="true"
-            android:contentDescription="Open Inbox"
-            android:focusable="true"
-            app:layout_constraintEnd_toStartOf="@id/lh_btn_friends"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_nav_inbox"
-                app:tint="#FF6B76" />
-
-            <View
-                android:id="@+id/lh_inbox_unread"
-                android:visibility="gone"
-                android:layout_width="7dp"
-                android:layout_height="7dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="7dp"
-                android:layout_marginEnd="7dp"
-                android:background="@drawable/bg_devil_live_dot" />
-        </FrameLayout>
-
         <!-- ═══ FRIENDS QUICK BUTTON (top-right, left of account chip) ═══ -->
         <FrameLayout
             android:id="@+id/lh_btn_friends"

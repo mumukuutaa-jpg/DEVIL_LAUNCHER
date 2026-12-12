@@ -39,7 +39,6 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
-import net.kdt.pojavlaunch.friends.FirebaseFriendsRepository;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -119,10 +118,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private TextView mAccountName, mAccountType;
     private String mLastAccountLabel = null;
     private View mEmptyHint;
-
-    // Cloud inbox badge
-    private View mInboxDot, mFriendsDot;
-    private FirebaseFriendsRepository.ListenerHandle mInboxWatchHandle;
 
     // Library
     private RecyclerView mLibrary;
@@ -216,7 +211,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View yt = view.findViewById(R.id.lh_btn_youtube);
         View dc = view.findViewById(R.id.lh_btn_discord);
         View friendsBtn = view.findViewById(R.id.lh_btn_friends);
-        View inboxBtn = view.findViewById(R.id.lh_btn_inbox);
+        View friendsUnread = view.findViewById(R.id.lh_friends_unread);
+        if (friendsUnread != null) {
+            friendsUnread.setVisibility(
+                    net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount() > 0
+                            ? View.VISIBLE : View.GONE);
+        }
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -234,22 +234,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 Tools.swapFragment(requireActivity(), FriendsFragment.class, FriendsFragment.TAG, null);
             }
         });
-        if (inboxBtn != null) inboxBtn.setOnClickListener(v -> {
-            net.kdt.pojavlaunch.Anime.pop(v);
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            if (isAdded()) {
-                Tools.swapFragment(requireActivity(), InboxFragment.class, InboxFragment.TAG, null);
-            }
-        });
         if (brand != null) {
             net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
             net.kdt.pojavlaunch.Anime.in(yt, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(dc, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             if (friendsBtn != null) {
                 net.kdt.pojavlaunch.Anime.in(friendsBtn, net.kdt.pojavlaunch.Anime.Fx.POP, 460, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
-            }
-            if (inboxBtn != null) {
-                net.kdt.pojavlaunch.Anime.in(inboxBtn, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             }
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
@@ -897,7 +887,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();
-        bindInboxBadge();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
         registerDlListeners();
@@ -917,7 +906,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     @Override
     public void onPause() {
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
-        stopInboxBadge();
         stopPoseDriver();
         unregisterDlListeners();
         if (mPlayer != null) mPlayer.onPause();
@@ -930,46 +918,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         DragTutorialHost.Registry.unregister(this);
         mDemoPracticeListener = null;
         stopPoseDriver();
-        stopInboxBadge();
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         if (mMenu != null) { mMenu.dismiss(); mMenu = null; }
         super.onDestroyView();
-    }
-
-    /**
-     * Registers the current account in Firebase RTDB and keeps the red inbox
-     * badge in sync with pending friend requests + unread inbox items.
-     */
-    private void bindInboxBadge() {
-        stopInboxBadge();
-        View root = getView();
-        if (root == null || !isAdded()) return;
-        mInboxDot = root.findViewById(R.id.lh_inbox_unread);
-        mFriendsDot = root.findViewById(R.id.lh_friends_unread);
-        final FirebaseFriendsRepository repository = FirebaseFriendsRepository.get();
-        repository.ensureCurrentUser(requireContext(),
-                new FirebaseFriendsRepository.Callback<FirebaseFriendsRepository.SelfIdentity>() {
-                    @Override public void onSuccess(FirebaseFriendsRepository.SelfIdentity value) { }
-                    @Override public void onError(String message) { }
-                });
-        mInboxWatchHandle = repository.watchUnread(requireContext(), state -> {
-            if (!isAdded()) return;
-            if (mInboxDot != null) {
-                mInboxDot.setVisibility(state.hasUnread() ? View.VISIBLE : View.GONE);
-            }
-            if (mFriendsDot != null) {
-                mFriendsDot.setVisibility(state.friendRequests > 0 ? View.VISIBLE : View.GONE);
-            }
-        });
-    }
-
-    private void stopInboxBadge() {
-        if (mInboxWatchHandle != null) {
-            mInboxWatchHandle.remove();
-            mInboxWatchHandle = null;
-        }
-        if (mInboxDot != null) mInboxDot.setVisibility(View.GONE);
-        if (mFriendsDot != null) mFriendsDot.setVisibility(View.GONE);
     }
 
     private void loadData() {

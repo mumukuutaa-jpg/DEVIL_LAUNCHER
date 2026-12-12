@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — Cloud inbox: friend requests + launcher items. -->
+<!-- DEVIL LAUNCHER PRO — Inbox (friend requests + unread items). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/au9_page"
     android:orientation="vertical">
 
-    <!-- Top status bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -44,9 +42,8 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="7dp"
             android:layout_weight="1"
-            android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.14"
+            android:letterSpacing="0.16"
             android:maxLines="1"
             android:text="INBOX  ·  FRIEND REQUESTS"
             android:textColor="#C9B2B8"
@@ -55,162 +52,140 @@
             tools:ignore="HardcodedText" />
 
         <TextView
-            android:id="@+id/inbox_mark_read"
+            android:id="@+id/inbox_unread_label"
             android:layout_width="wrap_content"
-            android:layout_height="29dp"
-            android:background="@drawable/bg_devil_tab"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:letterSpacing="0.05"
-            android:paddingHorizontal="11dp"
-            android:text="MARK ALL READ"
-            android:textColor="#FF9C9F"
-            android:textSize="8.5sp"
-            android:textStyle="bold"
-            tools:ignore="HardcodedText" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <!-- Header / live summary -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_devil_founder_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="11dp">
-
-            <FrameLayout
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/au9_icon_well">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_nav_inbox"
-                    app:tint="#FF6B76" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="YOUR INBOX"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
-
-                <TextView
-                    android:id="@+id/inbox_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="monospace"
-                    android:text="0 friend requests  ·  0 unread items"
-                    android:textColor="#BFAAB0"
-                    android:textSize="8.5sp"
-                    tools:ignore="HardcodedText" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="RTDB"
-                android:textColor="#86EFAC"
-                android:textSize="8sp"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText,SmallSp" />
-        </LinearLayout>
-
-        <!-- Empty state -->
-        <LinearLayout
-            android:id="@+id/inbox_empty_state"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="10dp"
-            android:layout_weight="1"
-            android:background="@drawable/ab_tile"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="24dp"
-            android:visibility="gone">
-
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:background="@drawable/au9_icon_well">
-
-                <ImageView
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_nav_inbox"
-                    app:tint="#FF5C69" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="Inbox Zero"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:maxWidth="320dp"
-                android:text="New friend requests, rewards and launcher items appear here in real time. The red dot clears as soon as you open this inbox."
-                android:textColor="#BFAAB0"
-                android:textSize="10.5sp"
-                tools:ignore="HardcodedText" />
-        </LinearLayout>
-
-        <!-- Inbox feed -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/inbox_recycler"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="8dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingBottom="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_devil_chip_subtle"
             android:fontFamily="monospace"
-            android:text="SYNCED WITH FIREBASE REALTIME DATABASE · USERS ARE VERIFIED BEFORE A REQUEST IS SENT"
-            android:textColor="#7D626A"
-            android:textSize="7.2sp"
+            android:gravity="center"
+            android:letterSpacing="0.08"
+            android:paddingHorizontal="10dp"
+            android:text="ALL CAUGHT UP"
+            android:textColor="#86EFAC"
+            android:textSize="8sp"
+            android:textStyle="bold"
             tools:ignore="HardcodedText,SmallSp" />
     </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/inbox_requests_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.16"
+                    android:text="INCOMING FRIEND REQUESTS"
+                    android:textColor="#FF6B76"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText,SmallSp" />
+
+                <LinearLayout
+                    android:id="@+id/inbox_requests_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/inbox_requests_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:background="@drawable/ab_tile"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:padding="13dp"
+                    android:text="No pending friend requests."
+                    android:textColor="#AE969D"
+                    android:textSize="9sp"
+                    android:visibility="gone"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/inbox_items_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.16"
+                    android:text="NOTIFICATIONS &amp; ITEMS"
+                    android:textColor="#FF9C73"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText,SmallSp" />
+
+                <LinearLayout
+                    android:id="@+id/inbox_items_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/inbox_items_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:background="@drawable/ab_tile"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:padding="13dp"
+                    android:text="No unread items."
+                    android:textColor="#AE969D"
+                    android:textSize="9sp"
+                    android:visibility="gone"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/inbox_overall_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="You're all caught up"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:layout_width="260dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:text="Friend requests and launcher items will appear here. Your Inbox dot lights up when something new arrives."
+                android:textColor="#AE969D"
+                android:textSize="9.5sp"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>
