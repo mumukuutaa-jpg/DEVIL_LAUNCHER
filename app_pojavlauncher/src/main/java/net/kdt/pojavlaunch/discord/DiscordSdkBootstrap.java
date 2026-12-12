@@ -47,7 +47,7 @@ final class DiscordSdkBootstrap {
 
     /**
      * Registers the host Activity and initialises the SDK's Android context.
-     * Must succeed before {@code Discord_Client_Connect} is called: the SDK
+     * Must succeed before {@code Discord_Client_UpdateRichPresence} is called: the SDK
      * binds the Discord app's RPC service through this activity.
      */
     static boolean attachActivity(Activity activity) {

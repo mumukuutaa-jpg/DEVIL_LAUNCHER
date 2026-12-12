@@ -21,6 +21,7 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,8 +48,6 @@ typedef struct { void *opaque; } DActivityTimestamps;
 /* Enum values from cdiscord.h (stable ABI). */
 enum { ACTIVITY_TYPE_PLAYING = 0 };
 enum { PLATFORM_ANDROID = 16 };
-enum { CLIENT_STATUS_DISCONNECTED = 0, CLIENT_STATUS_CONNECTING = 1,
-       CLIENT_STATUS_CONNECTED = 2, CLIENT_STATUS_READY = 3 };
 
 /* ── Symbol table ─────────────────────────────────────────────────────────── */
 
@@ -59,9 +58,6 @@ static void (*p_RunCallbacks)(void);
 static void (*p_Client_Init)(DClient *);
 static void (*p_Client_Drop)(DClient *);
 static void (*p_Client_SetApplicationId)(DClient *, uint64_t);
-static void (*p_Client_Connect)(DClient *);
-static void (*p_Client_Disconnect)(DClient *);
-static int  (*p_Client_GetStatus)(DClient *);
 static void (*p_Client_UpdateRichPresence)(DClient *, DActivity *, void (*)(void *, void *), void (*)(void *), void *);
 static void (*p_Client_ClearRichPresence)(DClient *);
 static bool (*p_ClientResult_Successful)(void *);
@@ -107,9 +103,6 @@ static int resolve_symbols(void) {
     RESOLVE(p_Client_Init, "Discord_Client_Init");
     RESOLVE(p_Client_Drop, "Discord_Client_Drop");
     RESOLVE(p_Client_SetApplicationId, "Discord_Client_SetApplicationId");
-    RESOLVE(p_Client_Connect, "Discord_Client_Connect");
-    RESOLVE(p_Client_Disconnect, "Discord_Client_Disconnect");
-    RESOLVE(p_Client_GetStatus, "Discord_Client_GetStatus");
     RESOLVE(p_Client_UpdateRichPresence, "Discord_Client_UpdateRichPresence");
     RESOLVE(p_Client_ClearRichPresence, "Discord_Client_ClearRichPresence");
     RESOLVE(p_ClientResult_Successful, "Discord_ClientResult_Successful");
@@ -137,7 +130,7 @@ static int resolve_symbols(void) {
 
 static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t s_tick_thread;
-static volatile int s_tick_running;
+static atomic_bool s_tick_running;
 static volatile int s_inited;
 
 static DClient s_client;
@@ -154,6 +147,27 @@ static uint64_t s_start;
 static int s_pending_update;
 static int s_pending_clear;
 static int s_have_presence;
+static int s_inflight;
+static int64_t s_sent_at;
+static int64_t s_retry_at;
+static int64_t s_refresh_at;
+/* Upper bits are a generation, low bits are 0=pending, 1=success, 2=error.
+ * Invalidating the generation makes late callbacks harmless after clear/close. */
+static atomic_uint_fast64_t s_callback_state;
+static atomic_bool s_rpc_ready;
+
+typedef struct { uint_fast64_t generation; } PresenceCallback;
+
+static int64_t monotonic_seconds(void) {
+    struct timespec ts;
+    return clock_gettime(CLOCK_MONOTONIC, &ts) == 0 ? ts.tv_sec : 0;
+}
+
+static void invalidate_callback_locked(void) {
+    uint_fast64_t old = atomic_load(&s_callback_state);
+    atomic_store(&s_callback_state, ((old >> 2) + 1) << 2);
+    s_inflight = 0;
+}
 
 static char *dupn(const char *s) {
     if (s == NULL || s[0] == '\0') return NULL;
@@ -175,17 +189,17 @@ static DString as_string(const char *s) {
     return out;
 }
 
-static void noop_free(void *ptr) {
-    (void) ptr;
-}
-
 static void on_presence_updated(void *result, void *user_data) {
-    (void) user_data;
-    if (result != NULL && p_ClientResult_Successful(result)) {
-        LOGI("rich presence update accepted");
-    } else {
-        LOGW("rich presence update rejected (code %d)",
-             result != NULL ? p_ClientResult_ErrorCode(result) : -1);
+    PresenceCallback *callback = (PresenceCallback *) user_data;
+    if (callback == NULL) return;
+    int success = result != NULL && p_ClientResult_Successful(result);
+    uint_fast64_t expected = callback->generation << 2;
+    uint_fast64_t completed = expected | (success ? 1 : 2);
+    // Callback may arrive after clear, timeout, a newer update or shutdown.
+    if (atomic_compare_exchange_strong(&s_callback_state, &expected, completed)) {
+        if (success) LOGI("rich presence update accepted");
+        else LOGW("rich presence update rejected (code %d)",
+                  result != NULL ? p_ClientResult_ErrorCode(result) : -1);
     }
 }
 
@@ -197,7 +211,14 @@ static void free_presence_locked(void) {
     s_start = 0;
 }
 
-static void apply_presence_locked(void) {
+static int apply_presence_locked(int64_t now) {
+    PresenceCallback *callback = (PresenceCallback *) malloc(sizeof(*callback));
+    if (callback == NULL) return 0;
+    uint_fast64_t prior = atomic_load(&s_callback_state);
+    callback->generation = (prior >> 2) + 1;
+    atomic_store(&s_callback_state, callback->generation << 2);
+    s_inflight = 1;
+    s_sent_at = now;
     DString name = as_string("Minecraft");
     DString details = as_string(s_details);
     DString state = as_string(s_state);
@@ -225,55 +246,62 @@ static void apply_presence_locked(void) {
         p_Activity_SetTimestamps(&s_activity, NULL);
     }
 
-    /* No per-update completion callback: a no-op userData free keeps the SDK
-     * from ever dereferencing a NULL function pointer. */
-    p_Client_UpdateRichPresence(&s_client, &s_activity, on_presence_updated, noop_free, NULL);
+    // Unauthenticated Android RPC: UpdateRichPresence connects to the local
+    // Discord app itself. Client.Connect/GetStatus are for authenticated sessions.
+    p_Client_UpdateRichPresence(&s_client, &s_activity, on_presence_updated, free, callback);
     s_have_presence = 1;
+    return 1;
 }
 
-static int is_connected(int status) {
-    // Reconnecting, Disconnecting and HttpWait have higher enum values too.
-    return status == CLIENT_STATUS_CONNECTED || status == CLIENT_STATUS_READY;
+/* Called with s_lock held. Time is monotonic, in seconds. */
+static void tick_locked(int64_t now) {
+    if (s_pending_clear) {
+        invalidate_callback_locked();
+        p_Client_ClearRichPresence(&s_client);
+        free_presence_locked();
+        s_pending_clear = s_pending_update = s_have_presence = 0;
+        s_retry_at = s_refresh_at = 0;
+        atomic_store(&s_rpc_ready, false);
+        return;
+    }
+    if (s_inflight) {
+        unsigned result = atomic_load(&s_callback_state) & 3;
+        if (result == 1) {
+            s_inflight = 0;
+            s_refresh_at = now + 120;
+            atomic_store(&s_rpc_ready, true);
+        } else if (result == 2 || now - s_sent_at >= 15) {
+            invalidate_callback_locked();
+            atomic_store(&s_rpc_ready, false);
+            if (!s_pending_update) {
+                s_pending_update = 1;
+                s_retry_at = now + 15;
+            }
+        }
+    }
+    if (!s_inflight && s_have_presence && !s_pending_update
+            && s_refresh_at > 0 && now >= s_refresh_at) {
+        s_pending_update = 1;
+        s_retry_at = 0;
+    }
+    if (!s_inflight && s_pending_update && now >= s_retry_at) {
+        if (apply_presence_locked(now)) {
+            s_pending_update = 0;
+        } else {
+            s_retry_at = now + 15;
+            LOGW("could not allocate presence callback");
+        }
+    }
 }
 
 static void *tick_main(void *unused) {
     (void) unused;
-    int was_connected = 0;
-    time_t last_connect_attempt = time(NULL);
-    while (s_tick_running) {
+    while (atomic_load(&s_tick_running)) {
         p_RunCallbacks();
-
         pthread_mutex_lock(&s_lock);
-        int status = s_inited ? p_Client_GetStatus(&s_client) : CLIENT_STATUS_DISCONNECTED;
-        int connected = is_connected(status);
-        if (connected) {
-            // Discord may discard activity on disconnect; send our latest card again.
-            if (!was_connected && s_have_presence && !s_pending_clear) s_pending_update = 1;
-            if (s_pending_clear) {
-                p_Client_ClearRichPresence(&s_client);
-                free_presence_locked();
-                s_have_presence = 0;
-                s_pending_clear = 0;
-                LOGI("rich presence cleared");
-            } else if (s_pending_update) {
-                apply_presence_locked();
-                s_pending_update = 0;
-                LOGI("rich presence submitted");
-            }
-        } else {
-            if (was_connected && s_have_presence && !s_pending_clear) s_pending_update = 1;
-            if (status == CLIENT_STATUS_DISCONNECTED && s_pending_update
-                    && time(NULL) - last_connect_attempt >= 15) {
-                // Retry a refused or dropped bind without spamming the Discord app.
-                p_Client_Connect(&s_client);
-                last_connect_attempt = time(NULL);
-                LOGI("retrying Discord connection");
-            }
-        }
-        was_connected = connected;
+        if (s_inited) tick_locked(monotonic_seconds());
         pthread_mutex_unlock(&s_lock);
-
-        usleep(500 * 1000);
+        usleep(100 * 1000);
     }
     return NULL;
 }
@@ -307,34 +335,22 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeInit(
     s_inited = 1;
     pthread_mutex_unlock(&s_lock);
 
-    s_tick_running = 1;
+    atomic_store(&s_tick_running, true);
     if (pthread_create(&s_tick_thread, NULL, tick_main, NULL) != 0) {
         LOGE("could not start Discord callback thread");
-        s_tick_running = 0;
+        atomic_store(&s_tick_running, false);
+        pthread_mutex_lock(&s_lock);
+        p_Timestamps_Drop(&s_timestamps);
+        p_Assets_Drop(&s_assets);
+        p_Activity_Drop(&s_activity);
+        p_Client_Drop(&s_client);
+        s_inited = 0;
+        pthread_mutex_unlock(&s_lock);
         return JNI_FALSE;
     }
 
     LOGI("Discord client initialised for app %llu", (unsigned long long) id);
     return JNI_TRUE;
-}
-
-/*
- * Connecting talks to the Discord app through the SDK's Java transport, which
- * binds a service using DiscordSocialSdkInit.getEngineActivity(). That Activity
- * is only available after the host has attached one, so connect is a separate,
- * explicitly gated step instead of part of nativeInit().
- */
-JNIEXPORT void JNICALL
-Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeConnect(
-        JNIEnv *env, jclass clazz) {
-    (void) env; (void) clazz;
-    if (!s_inited) return;
-    pthread_mutex_lock(&s_lock);
-    if (p_Client_GetStatus(&s_client) == CLIENT_STATUS_DISCONNECTED) {
-        p_Client_Connect(&s_client);
-        LOGI("Discord client connecting");
-    }
-    pthread_mutex_unlock(&s_lock);
 }
 
 JNIEXPORT jboolean JNICALL
@@ -357,6 +373,7 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeSetPresence(
     s_start = j_start > 0 ? (uint64_t) j_start : 0;
     s_pending_update = 1;
     s_pending_clear = 0;
+    s_retry_at = 0;
     pthread_mutex_unlock(&s_lock);
 
     if (details) (*env)->ReleaseStringUTFChars(env, j_details, details);
@@ -373,7 +390,7 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeClear(
     if (!s_inited) return;
     pthread_mutex_lock(&s_lock);
     s_pending_update = 0;
-    if (s_have_presence) s_pending_clear = 1;
+    s_pending_clear = 1;
     pthread_mutex_unlock(&s_lock);
 }
 
@@ -382,10 +399,7 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeIsReady(
         JNIEnv *env, jclass clazz) {
     (void) env; (void) clazz;
     if (!s_inited) return JNI_FALSE;
-    pthread_mutex_lock(&s_lock);
-    int ready = is_connected(p_Client_GetStatus(&s_client));
-    pthread_mutex_unlock(&s_lock);
-    return ready ? JNI_TRUE : JNI_FALSE;
+    return atomic_load(&s_rpc_ready) ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
@@ -394,21 +408,23 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeShutdown(
     (void) env; (void) clazz;
     if (!s_inited) return;
 
-    s_tick_running = 0;
+    atomic_store(&s_tick_running, false);
     if (s_tick_thread) {
         pthread_join(s_tick_thread, NULL);
         s_tick_thread = 0;
     }
 
     pthread_mutex_lock(&s_lock);
+    invalidate_callback_locked();
     if (s_have_presence) p_Client_ClearRichPresence(&s_client);
-    p_Client_Disconnect(&s_client);
     p_Timestamps_Drop(&s_timestamps);
     p_Assets_Drop(&s_assets);
     p_Activity_Drop(&s_activity);
     p_Client_Drop(&s_client);
     free_presence_locked();
-    s_have_presence = 0;
+    s_have_presence = s_pending_update = s_pending_clear = 0;
+    s_retry_at = s_refresh_at = 0;
+    atomic_store(&s_rpc_ready, false);
     s_inited = 0;
     pthread_mutex_unlock(&s_lock);
     LOGI("Discord client shut down");
