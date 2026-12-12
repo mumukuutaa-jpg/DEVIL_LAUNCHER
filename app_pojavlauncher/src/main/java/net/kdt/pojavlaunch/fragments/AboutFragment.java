@@ -32,6 +32,7 @@ public class AboutFragment extends Fragment {
 
     private static final String URL_DISCORD = CsLinks.DISCORD;
     private static final String URL_YOUTUBE = CsLinks.YOUTUBE;
+    private static final String URL_INSTAGRAM = CsLinks.INSTAGRAM;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
@@ -73,6 +74,7 @@ public class AboutFragment extends Fragment {
         // Official Channels
         wireLink(view, R.id.about_link_discord, URL_DISCORD);
         wireLink(view, R.id.about_link_youtube, URL_YOUTUBE);
+        wireLink(view, R.id.about_link_instagram, URL_INSTAGRAM);
 
         // Founder card quick social buttons
         wireLink(view, R.id.about_founder_youtube, URL_YOUTUBE);
@@ -105,8 +107,9 @@ public class AboutFragment extends Fragment {
                 cascade(view.findViewById(R.id.about_amethyst_card), 260);
                 cascade(view.findViewById(R.id.about_links_heading), 220);
                 cascade(view.findViewById(R.id.about_link_discord), 270);
-                cascade(view.findViewById(R.id.about_link_youtube), 315);
-                cascade(view.findViewById(R.id.about_link_website), 360);
+                cascade(view.findViewById(R.id.about_link_youtube), 310);
+                cascade(view.findViewById(R.id.about_link_instagram), 350);
+                cascade(view.findViewById(R.id.about_link_website), 390);
                 cascade(view.findViewById(R.id.about_legal_heading), 450);
                 cascade(view.findViewById(R.id.about_legal_card), 500);
 
