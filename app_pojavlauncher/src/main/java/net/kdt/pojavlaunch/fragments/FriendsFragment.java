@@ -374,7 +374,8 @@ public class FriendsFragment extends Fragment {
         mBtnMicPerm = root.findViewById(R.id.fr_btn_mic_perm);
         View discordCard = root.findViewById(R.id.fr_voice_discord);
         View ytCard = root.findViewById(R.id.fr_voice_youtube);
-        UiMotion.pressFeedback(mBtnMicPerm, discordCard, ytCard);
+        View instaCard = root.findViewById(R.id.fr_voice_instagram);
+        UiMotion.pressFeedback(mBtnMicPerm, discordCard, ytCard, instaCard);
 
         mBtnMicPerm.setOnClickListener(v -> {
             if (hasMicPermission()) {
@@ -385,6 +386,7 @@ public class FriendsFragment extends Fragment {
         });
         discordCard.setOnClickListener(v -> openUrl(CsLinks.DISCORD));
         ytCard.setOnClickListener(v -> openUrl(CsLinks.YOUTUBE));
+        instaCard.setOnClickListener(v -> openUrl(CsLinks.INSTAGRAM));
         updateMicStatus();
     }
 
