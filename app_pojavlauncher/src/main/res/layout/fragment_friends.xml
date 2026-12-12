@@ -1009,7 +1009,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Voice channels, party finder, friend codes &amp; announcements · discord.gg/Vu6QSc499z"
+                                android:text="Voice channels, party finder, friend codes &amp; announcements · discord.gg/KgpXCZ4Ex"
                                 android:textColor="#B8A1A8"
                                 android:textSize="9.5sp"
                                 tools:ignore="HardcodedText" />
@@ -1054,7 +1054,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="TheDevilOP on YouTube"
+                                android:text="DEVIL LAUNCHER on YouTube"
                                 android:textColor="#FFFFFF"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold"
@@ -1063,7 +1063,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Launcher updates, tutorials &amp; gameplay · youtube.com/@thedevilops"
+                                android:text="Launcher updates, tutorials &amp; gameplay · youtube.com/@OfficialDevilclient"
                                 android:textColor="#B8A1A8"
                                 android:textSize="9.5sp"
                                 tools:ignore="HardcodedText" />
@@ -1074,6 +1074,60 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="WATCH ↗"
+                            android:textColor="#FF6B76"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/fr_voice_instagram"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/ab_tile"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="13dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_brand_instagram" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Devil Launcher on Instagram"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Behind the scenes, drops &amp; community clips · instagram.com/devillauncher"
+                                android:textColor="#B8A1A8"
+                                android:textSize="9.5sp"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="FOLLOW ↗"
                             android:textColor="#FF6B76"
                             android:textSize="10sp"
                             android:textStyle="bold"
