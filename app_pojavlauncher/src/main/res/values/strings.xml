@@ -329,8 +329,10 @@
     <string name="cs_about_amethyst_desc">Amethyst is the modern, polished fork of PojavLauncher that powers DEVIL LAUNCHER PRO\'s core architecture, launch pipeline, and multi-renderer stack (GL4ES, Zink, MobileGlues, and more).</string>
     <string name="cs_about_links_heading">Find Us</string>
     <string name="cs_about_discord_title">Discord Community</string>
-    <string name="cs_about_discord_sub">discord.gg/Vu6QSc499z</string>
-    <string name="cs_about_youtube_sub">youtube.com/@thedevilops</string>
+    <string name="cs_about_discord_sub">discord.gg/KgpXCZ4Ex</string>
+    <string name="cs_about_youtube_sub">youtube.com/@OfficialDevilclient</string>
+    <string name="cs_about_instagram_title">Instagram</string>
+    <string name="cs_about_instagram_sub">instagram.com/devillauncher</string>
     <string name="cs_about_website_title">Official Website</string>
     <string name="cs_about_website_sub">officialdevilstudios.netlify.app</string>
     <string name="cs_about_legal_heading">Legal Notice</string>
@@ -643,7 +645,7 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="delete">Delete</string>
     <string name="ltw_render_distance_warning_msg">Your GPU is not capable of rendering above 7 render distance without Sodium or other similar mods. The render distance will be automatically reduced when you click "OK".</string>
     <string name="mcl_button_open_directory">Open game directory</string>
-    <string name="discord_invite" translatable="false">https://discord.gg/Vu6QSc499z</string>
+    <string name="discord_invite" translatable="false">https://discord.gg/KgpXCZ4Ex</string>
     <string name="local_login_bad_username_title">Unsuitable username</string>
     <string name="local_login_bad_username_text">The username must be between 3–16 characters long, and must only contain latin letters, numbers 0–9 and underscores.</string>
     <string name="quick_setting_title">Quick settings</string>
