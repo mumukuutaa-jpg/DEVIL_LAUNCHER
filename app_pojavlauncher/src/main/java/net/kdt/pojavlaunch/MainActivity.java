@@ -299,6 +299,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             String version = getIntent().getStringExtra(INTENT_MINECRAFT_VERSION);
             version = version == null ? minecraftProfile.lastVersionId : version;
+            try {
+                net.kdt.pojavlaunch.discord.DiscordPresenceManager.playing(version);
+            } catch (Throwable t) {
+                Log.w(TAG, "Could not update Discord game presence", t);
+            }
 
             JMinecraftVersionList.Version mVersionInfo = Tools.getVersionInfo(version);
             isInputStackCall = mVersionInfo.arguments != null;
@@ -431,7 +436,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
         try {
             net.kdt.pojavlaunch.discord.DiscordPresenceManager.attachActivity(this);
-        } catch (Throwable ignored) {}
+            String version = getIntent().getStringExtra(INTENT_MINECRAFT_VERSION);
+            if (version == null && minecraftProfile != null) version = minecraftProfile.lastVersionId;
+            net.kdt.pojavlaunch.discord.DiscordPresenceManager.playing(version);
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not resume Discord game presence", t);
+        }
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(true);
         if (minecraftGLView != null) minecraftGLView.onHostResume();
         if(mGameStateController!=null){if(mFirstGameFramePresented)mGameStateController.playing();else mGameStateController.loading();}

@@ -2,6 +2,8 @@ package net.kdt.pojavlaunch.discord;
 
 import android.app.Activity;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import net.kdt.pojavlaunch.BuildConfig;
@@ -57,6 +59,8 @@ public final class DiscordPresenceManager {
         if (sAppContext == null) sAppContext = activity.getApplicationContext();
         if (DiscordSdkBootstrap.attachActivity(activity)) {
             sActivityAttached = true;
+            // A previous attempt may have failed before the transport was ready.
+            sSdkFailed = false;
             // Let the next push re-send the same card now that the SDK is ready.
             sLastDetails = null;
         }
@@ -95,16 +99,33 @@ public final class DiscordPresenceManager {
     }
 
     public static void shutdown() {
+        EXECUTOR.execute(DiscordPresenceManager::shutdownInternal);
+    }
+
+    /** Release the launcher's connection before starting the separate game process. */
+    public static void shutdownThen(Runnable afterShutdown) {
         EXECUTOR.execute(() -> {
-            if (!sSdkOk) return;
-            DiscordPresenceBridge.nativeShutdown();
+            try {
+                shutdownInternal();
+            } catch (Throwable t) {
+                Log.w(TAG, "Discord handoff shutdown failed", t);
+            } finally {
+                new Handler(Looper.getMainLooper()).post(afterShutdown);
+            }
+        });
+    }
+
+    private static void shutdownInternal() {
+        try {
+            if (sSdkOk) DiscordPresenceBridge.nativeShutdown();
+        } finally {
             sSdkOk = false;
             sSdkFailed = false;
             sLastDetails = null;
             sLastState = null;
             sLastStart = 0L;
             sStartEpoch = 0L;
-        });
+        }
     }
 
     /** Forces a fresh connection, used by the settings screen. */

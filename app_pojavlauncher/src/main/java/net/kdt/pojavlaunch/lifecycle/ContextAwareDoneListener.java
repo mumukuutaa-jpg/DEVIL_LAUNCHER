@@ -62,31 +62,39 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     @Override
     public void executeWithActivity(Activity activity) {
-        try {
-            Intent gameStartIntent = createGameStartIntent(activity);
-            activity.startActivity(gameStartIntent);
-            activity.finish();
-            android.os.Process.killProcess(android.os.Process.myPid()); //You should kill yourself, NOW!
-        } catch (Throwable e) {
-            Tools.showError(activity.getBaseContext(), e);
-        }
+        // The launcher process is about to be killed. Finish its Discord
+        // connection first, on the presence executor, before the game connects.
+        net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdownThen(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                executeWithApplication(activity.getApplicationContext());
+                return;
+            }
+            try {
+                Intent gameStartIntent = createGameStartIntent(activity);
+                activity.startActivity(gameStartIntent);
+                activity.finish();
+                android.os.Process.killProcess(android.os.Process.myPid());
+            } catch (Throwable e) {
+                net.kdt.pojavlaunch.discord.DiscordPresenceManager.attachActivity(activity);
+                net.kdt.pojavlaunch.discord.DiscordPresenceManager.inLauncher();
+                Tools.showError(activity.getBaseContext(), e);
+            }
+        });
     }
 
     @Override
     public void executeWithApplication(Context context) {
-        Intent gameStartIntent = createGameStartIntent(context);
-        // Since the game is a separate process anyway, it does not matter if it gets invoked
-        // from somewhere other than the launcher activity.
-        // The only problem may arise if the launcher starts doing something when the user starts the notification.
-        // So, the notification is automatically removed once there are tasks ongoing in the ProgressKeeper
-        NotificationUtils.sendBasicNotification(context,
-                R.string.notif_download_finished,
-                R.string.notif_download_finished_desc,
-                gameStartIntent,
-                NotificationUtils.PENDINGINTENT_CODE_GAME_START,
-                NotificationUtils.NOTIFICATION_ID_GAME_START
-        );
-        // You should keep yourself safe, NOW!
-        // otherwise android does weird things...
+        // A notification may start the game later while this process is still
+        // alive, so release its Discord connection before offering the launch.
+        net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdownThen(() -> {
+            Intent gameStartIntent = createGameStartIntent(context);
+            NotificationUtils.sendBasicNotification(context,
+                    R.string.notif_download_finished,
+                    R.string.notif_download_finished_desc,
+                    gameStartIntent,
+                    NotificationUtils.PENDINGINTENT_CODE_GAME_START,
+                    NotificationUtils.NOTIFICATION_ID_GAME_START
+            );
+        });
     }
 }
