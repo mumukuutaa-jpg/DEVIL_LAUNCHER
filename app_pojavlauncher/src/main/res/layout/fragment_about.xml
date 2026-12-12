@@ -227,6 +227,18 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/about_link_instagram"
+                        style="@style/AbLink">
+
+                        <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_brand_instagram" />
+                        <LinearLayout style="@style/AbLinkTextCol">
+                            <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_instagram_title" />
+                            <TextView style="@style/AbLinkSub" android:text="@string/cs_about_instagram_sub" />
+                        </LinearLayout>
+                        <TextView style="@style/AbLinkArrow" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/about_link_website"
                         style="@style/AbLink">
 
@@ -393,7 +405,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="5dp"
                                     android:includeFontPadding="false"
-                                    android:text="\@thedevilops"
+                                    android:text="\@OfficialDevilclient"
                                     android:textColor="#FFFFFF"
                                     android:textSize="9.5sp"
                                     android:textStyle="bold"
