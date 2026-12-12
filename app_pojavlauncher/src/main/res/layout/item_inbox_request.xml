@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Incoming friend request row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/ab_tile"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
+
+    <ImageView
+        android:id="@+id/item_req_avatar"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/ab_avatar_ring"
+        android:contentDescription="@null"
+        android:padding="2dp"
+        android:src="@drawable/ic_profile_player" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/item_req_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Alex#4821"
+            android:textColor="#FFFFFF"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/item_req_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:text="Wants to be your friend"
+            android:textColor="#AE969D"
+            android:textSize="8.5sp"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/item_req_accept"
+        android:layout_width="wrap_content"
+        android:layout_height="29dp"
+        android:background="@drawable/bg_devil_button_primary"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:letterSpacing="0.05"
+        android:paddingHorizontal="10dp"
+        android:text="ACCEPT"
+        android:textColor="#FFFFFF"
+        android:textSize="8.5sp"
+        android:textStyle="bold"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/item_req_decline"
+        android:layout_width="wrap_content"
+        android:layout_height="29dp"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/bg_devil_chip_subtle"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:letterSpacing="0.05"
+        android:paddingHorizontal="9dp"
+        android:text="DECLINE"
+        android:textColor="#FF7A85"
+        android:textSize="8.5sp"
+        android:textStyle="bold"
+        tools:ignore="HardcodedText" />
+</LinearLayout>

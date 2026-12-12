@@ -211,6 +211,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View yt = view.findViewById(R.id.lh_btn_youtube);
         View dc = view.findViewById(R.id.lh_btn_discord);
         View friendsBtn = view.findViewById(R.id.lh_btn_friends);
+        View friendsUnread = view.findViewById(R.id.lh_friends_unread);
+        if (friendsUnread != null) {
+            friendsUnread.setVisibility(
+                    net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount() > 0
+                            ? View.VISIBLE : View.GONE);
+        }
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);

@@ -392,6 +392,38 @@
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
 
+                <!-- Inbox: incoming requests + unread launcher items -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="7dp">
+
+                    <TextView
+                        android:id="@+id/fr_btn_inbox"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_devil_chip_subtle"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:letterSpacing="0.06"
+                        android:text="INBOX"
+                        android:textColor="#F0DCE0"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <View
+                        android:id="@+id/fr_inbox_badge"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginEnd="7dp"
+                        android:background="@drawable/bg_devil_live_dot"
+                        android:visibility="gone" />
+                </FrameLayout>
+
                 <!-- Secondary CTA: Server Hub -->
                 <TextView
                     android:id="@+id/fr_btn_open_hub_side"
