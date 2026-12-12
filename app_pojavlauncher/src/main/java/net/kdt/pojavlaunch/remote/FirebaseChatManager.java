@@ -12,6 +12,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.Query;
 import com.google.firebase.database.ServerValue;
+import com.google.firebase.database.MutableData;
+import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 
 import net.kdt.pojavlaunch.remote.FirebaseSocialManager.FriendEntry;
@@ -197,48 +199,57 @@ public final class FirebaseChatManager {
             return;
         }
         final String chatId = directChatId(self.uid, friend.uid);
-        final DatabaseReference chatRef = db().getReference(NODE_CHATS).child(chatId);
+        if (self.uid.equals(friend.uid)) {
+            callback.onError("You cannot start a direct chat with yourself.");
+            return;
+        }
+        final DatabaseReference metaRef = db().getReference(NODE_CHATS).child(chatId).child("meta");
         final String title = friend.displayName();
+        Map<String, Object> initial = new HashMap<>();
+        initial.put("id", chatId);
+        initial.put("type", TYPE_DIRECT);
+        initial.put("title", "");
+        initial.put("createdBy", self.uid);
+        initial.put("createdAt", ServerValue.TIMESTAMP);
+        initial.put("lastMessage", "");
+        initial.put("lastSenderName", "");
+        initial.put("lastSenderUid", "");
+        initial.put("lastAt", 0L);
+        Map<String, Object> members = new HashMap<>();
+        members.put(self.uid, memberMap(self.uid, self.username, self.tag, self.displayName()));
+        members.put(friend.uid, memberMap(friend.uid, friend.username, friend.tag, friend.displayName()));
+        initial.put("members", members);
 
-        chatRef.child("meta").addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    callback.onReady(chatId, title);
-                    return;
-                }
-                Map<String, Object> updates = new HashMap<>();
-                Map<String, Object> meta = new HashMap<>();
-                meta.put("id", chatId);
-                meta.put("type", TYPE_DIRECT);
-                meta.put("title", "");
-                meta.put("createdBy", self.uid);
-                meta.put("createdAt", ServerValue.TIMESTAMP);
-                meta.put("lastMessage", "");
-                meta.put("lastSenderName", "");
-                meta.put("lastSenderUid", "");
-                meta.put("lastAt", 0L);
-
-                Map<String, Object> members = new HashMap<>();
-                members.put(self.uid, memberMap(self.uid, self.username, self.tag,
-                        self.displayName()));
-                members.put(friend.uid, memberMap(friend.uid, friend.username, friend.tag,
-                        friend.friendCode));
-                meta.put("members", members);
-
-                updates.put(NODE_CHATS + "/" + chatId + "/meta", meta);
-                updates.put(NODE_USER_CHATS + "/" + self.uid + "/" + chatId, true);
-                updates.put(NODE_USER_CHATS + "/" + friend.uid + "/" + chatId, true);
-
-                db().getReference().updateChildren(updates, (error, ref) -> {
-                    if (error == null) callback.onReady(chatId, title);
-                    else callback.onError(readable(error.getMessage()));
-                });
+        // Both friends can open the same DM concurrently. A transaction avoids
+        // clobbering its metadata (and last-message fields) after it is created.
+        metaRef.runTransaction(new Transaction.Handler() {
+            @NonNull @Override
+            public Transaction.Result doTransaction(@NonNull MutableData data) {
+                if (data.getValue() == null) data.setValue(initial);
+                return Transaction.success(data);
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                callback.onError(readable(error.getMessage()));
+            public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                   @Nullable DataSnapshot snapshot) {
+                if (error != null || !committed || snapshot == null || !snapshot.exists()) {
+                    callback.onError(error == null ? "Could not open the chat." : readable(error.getMessage()));
+                    return;
+                }
+                if (!TYPE_DIRECT.equals(string(snapshot, "type", ""))
+                        || !snapshot.child("members").child(self.uid).exists()
+                        || !snapshot.child("members").child(friend.uid).exists()) {
+                    callback.onError("This chat has invalid membership.");
+                    return;
+                }
+                // Repair indexes on every open, even after an interrupted first attempt.
+                Map<String, Object> indexes = new HashMap<>();
+                indexes.put(NODE_USER_CHATS + "/" + self.uid + "/" + chatId, true);
+                indexes.put(NODE_USER_CHATS + "/" + friend.uid + "/" + chatId, true);
+                db().getReference().updateChildren(indexes, (indexError, ref) -> {
+                    if (indexError == null) callback.onReady(chatId, title);
+                    else callback.onError(readable(indexError.getMessage()));
+                });
             }
         });
     }
@@ -254,7 +265,18 @@ public final class FirebaseChatManager {
             callback.onError("Give the group a name (at least 2 characters).");
             return;
         }
-        if (friends.isEmpty()) {
+        if (title.length() > 60) {
+            callback.onError("Group names can be at most 60 characters.");
+            return;
+        }
+        boolean hasOtherMember = false;
+        for (FriendEntry friend : friends) {
+            if (friend != null && !TextUtils.isEmpty(friend.uid) && !friend.uid.equals(self.uid)) {
+                hasOtherMember = true;
+                break;
+            }
+        }
+        if (!hasOtherMember) {
             callback.onError("Pick at least one friend for the group.");
             return;
         }
@@ -431,8 +453,7 @@ public final class FirebaseChatManager {
                 ValueEventListener metaListener = new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot meta) {
-                        if (Boolean.TRUE.equals(meta.child("id").getValue(String.class))
-                                || meta.exists()) {
+                        if (meta.exists()) {
                             metaSnapshots.put(id, meta);
                         } else {
                             metaSnapshots.remove(id);

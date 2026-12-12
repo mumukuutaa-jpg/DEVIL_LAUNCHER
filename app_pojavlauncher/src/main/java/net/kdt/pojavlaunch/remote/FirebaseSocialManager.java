@@ -403,7 +403,7 @@ public final class FirebaseSocialManager {
         long now = System.currentTimeMillis();
 
         Map<String, Object> selfEntry = friendEntry(fromUid, item.fromUsername, item.fromTag,
-                item.fromCode, item.fromDisplayName(), now);
+                item.fromCode, item.senderName(), now);
         Map<String, Object> otherEntry = friendEntry(self.uid, self.username, self.tag,
                 self.friendCode, self.displayName(), now);
 

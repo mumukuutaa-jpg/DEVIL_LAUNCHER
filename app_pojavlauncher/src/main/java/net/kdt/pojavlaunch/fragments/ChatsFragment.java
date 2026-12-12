@@ -329,7 +329,8 @@ public class ChatsFragment extends Fragment {
         mSending = true;
         mSendButton.setEnabled(false);
         mSendButton.setAlpha(0.55f);
-        FirebaseChatManager.sendMessage(mIdentity, mOpenChatId, text,
+        final String sendingChatId = mOpenChatId;
+        FirebaseChatManager.sendMessage(mIdentity, sendingChatId, text,
                 new FirebaseSocialManager.SimpleCallback() {
                     @Override
                     public void onSuccess() {
@@ -337,8 +338,11 @@ public class ChatsFragment extends Fragment {
                         if (!isAdded()) return;
                         mSendButton.setEnabled(true);
                         mSendButton.setAlpha(1f);
-                        mComposer.setText("");
-                        scrollToLatest();
+                        if (sendingChatId.equals(mOpenChatId)
+                                && text.equals(mComposer.getText().toString().trim())) {
+                            mComposer.setText("");
+                            scrollToLatest();
+                        }
                     }
 
                     @Override
