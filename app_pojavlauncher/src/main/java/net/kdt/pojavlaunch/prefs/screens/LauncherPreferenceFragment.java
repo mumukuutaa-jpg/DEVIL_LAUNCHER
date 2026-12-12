@@ -89,17 +89,18 @@ public class LauncherPreferenceFragment extends Fragment {
     private final java.util.Set<String> mAnimatedSettingIcons = new java.util.HashSet<>();
     private static final String[] ALL_CATEGORIES = {
             "Launcher Customisation", "Launcher Settings", "Video & Graphics", "All Controls", "Java Runtime",
-            "Audio", "Account", "Experimental", "Maintenance", "Miscellaneous", "Sponsors", "Performance"};
+            "Audio", "Account", "Experimental", "Maintenance", "Miscellaneous", "Sponsors", "Performance", "Extras"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
-    // Four short pages (General / Game / Display / Controls) hold ONLY the
+    // Five short pages (General / Game / Display / Controls / Extras) hold ONLY the
     // rows a normal player ever touches, written in plain words. Every other
     // option keeps its key, type and default and lives on the Advanced page,
     // grouped under its old section name — nothing was removed, it was moved.
-    /** Keys shown on the four simple pages (filtered out of Advanced so nothing appears twice). */
+    /** Keys shown on the simple pages (filtered out of Advanced so nothing appears twice). */
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
+            "discord_rpc",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -386,6 +387,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Launcher Settings": return R.drawable.ic_settings_launcher;
             case "Video & Graphics": return R.drawable.ic_settings_video;
             case "Controls": return R.drawable.ic_settings_control;
+            case "Extras": return R.drawable.ic_settings_misc;
             case "Java Runtime": return R.drawable.ic_settings_java;
             case "Audio": return R.drawable.ic_settings_audio;
             case "Account": return R.drawable.ic_settings_account;
@@ -559,6 +561,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 return "Renderer, resolution, VSync, and display behavior for smooth Minecraft sessions.";
             case "Controls":
                 return "Buttons, mouse, gyro, gamepad";
+            case "Extras":
+                return "Discord Rich Presence and bonus switches";
             case "All Controls":
                 return "Every control option";
             case "Java Runtime":
@@ -593,6 +597,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Launcher Settings": return "CORE";
             case "Video & Graphics": return "GPU";
             case "Controls": return "INPUT";
+            case "Extras": return "EXTRAS";
             case "Java Runtime": return "JVM";
             case "Audio": return "AUDIO";
             case "Account": return "PROFILE";
@@ -606,7 +611,7 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private List<SettingItem> buildRootCategoryItems() {
-        // Settings v5: five plain-language groups. Every legacy page still
+        // Settings v5: six plain-language groups. Every legacy page still
         // exists behind them (search indexes ALL of them) — only the hub got
         // simpler. Power-user content lives under Advanced, hidden by default.
         List<SettingItem> rootItems = new ArrayList<>();
@@ -618,6 +623,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 "Display", "Resolution, VSync, FSR", "Display"));
         rootItems.add(new SettingItem("cat_controls", SettingItem.TYPE_CATEGORY_LINK,
                 "Controls", "Buttons, mouse, gyro, gamepad", "Controls"));
+        rootItems.add(new SettingItem("cat_extras", SettingItem.TYPE_CATEGORY_LINK,
+                "Extras", "Discord Rich Presence and bonus switches", "Extras"));
         rootItems.add(new SettingItem("cat_advanced", SettingItem.TYPE_CATEGORY_LINK,
                 "Advanced", "Everything else", "Advanced"));
         return rootItems;
@@ -712,9 +719,6 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Verify file integrity", "Validate game asset SHA checksums before launching", true));
                 items.add(new SettingItem("notification_permission_request", SettingItem.TYPE_SWITCH,
                         "Notifications", "Show download and launch notifications", false));
-                items.add(new SettingItem("discord_rpc", SettingItem.TYPE_SWITCH,
-                        "Discord Rich Presence",
-                        "Show the game version you are playing on your Discord profile", true));
                 break;
             case "Game": {
                 int maxRAM = Tools.getMaximumRamAllocation(requireContext());
@@ -804,6 +808,14 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Touch vibration length", "Haptic duration on touch presses", 100)
                         .setSliderConfig(0, 500, 10, " ms"));
                 break;
+            case "Extras":
+                // Section 4: launcher extras. The Discord RPC switch is the
+                // dedicated Enable/Disable control for Rich Presence.
+                items.add(new SettingItem("discord_rpc", SettingItem.TYPE_SWITCH,
+                        "Enable Discord Rich Presence",
+                        "Show the game version you are playing on your Discord profile. Turn off to hide your status.",
+                        true));
+                break;
             default:
                 return;
         }
@@ -820,6 +832,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Game":
             case "Display":
             case "Controls":
+            case "Extras":
                 addSimplePageTo(categories, catName);
                 return;
             case "Advanced": {
