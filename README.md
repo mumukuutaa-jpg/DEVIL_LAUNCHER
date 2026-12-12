@@ -20,9 +20,11 @@
 
 <a href="https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-DEVIL--LAUNCHER--Latest-E50914?style=for-the-badge&logo=github&logoColor=white" alt="Download APK"></a>
 &nbsp;
-<a href="https://discord.gg/Vu6QSc499z"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+<a href="https://discord.gg/KgpXCZ4Ex"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 &nbsp;
-<a href="https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa"><img src="https://img.shields.io/badge/YouTube-%40thedevilops-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+<a href="https://www.youtube.com/@OfficialDevilclient"><img src="https://img.shields.io/badge/YouTube-%40OfficialDevilclient-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+&nbsp;
+<a href="https://www.instagram.com/devillauncher?avpt=MXUyYXlhMGsybm0yMQ=="><img src="https://img.shields.io/badge/Instagram-%40devillauncher-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"></a>
 &nbsp;
 <a href="https://github.com/mumukuutaa-jpg/DEVIL_LAUNCHER/issues"><img src="https://img.shields.io/badge/Issues-Report%20a%20Bug-1B0F14?style=for-the-badge&logo=github&logoColor=white" alt="Issues"></a>
 
@@ -61,8 +63,9 @@
    The release APK is written to `app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk`.
 2. `google-services.json` is optional — if omitted, the Gradle `google-services` plugin is automatically skipped. Add your own `app_pojavlauncher/google-services.json` and release keystore properties to enable Firebase push notifications and custom signing.
 3. Community links live in `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/CsLinks.java`:
-   - **Discord:** <https://discord.gg/Vu6QSc499z>
-   - **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
+   - **Discord:** <https://discord.gg/KgpXCZ4Ex>
+   - **YouTube:** <https://www.youtube.com/@OfficialDevilclient>
+   - **Instagram:** <https://www.instagram.com/devillauncher?avpt=MXUyYXlhMGsybm0yMQ==>
 
 **Requirements**
 
@@ -88,8 +91,9 @@
 
 - **TheDevilOP** — Lead Developer / Founder
 - **7HYDRAA** — Co-Founder / Developer / Co-Owner
-- **Discord:** <https://discord.gg/Vu6QSc499z>
-- **YouTube:** <https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa>
+- **Discord:** <https://discord.gg/KgpXCZ4Ex>
+- **YouTube:** <https://www.youtube.com/@OfficialDevilclient>
+- **Instagram:** <https://www.instagram.com/devillauncher?avpt=MXUyYXlhMGsybm0yMQ==>
 - **Official Website:** <https://officialdevilstudios.netlify.app/>
 
 ---
