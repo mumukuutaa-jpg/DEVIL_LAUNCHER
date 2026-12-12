@@ -19,9 +19,10 @@ import androidx.annotation.NonNull;
 public final class CsLinks {
 
     /** Community channels for Devil Launcher Pro. */
-    public static final String DISCORD = "https://discord.gg/Vu6QSc499z";
+    public static final String DISCORD = "https://discord.gg/KgpXCZ4Ex";
     public static final String WEBSITE = "https://officialdevilstudios.netlify.app/";
-    public static final String YOUTUBE = "https://youtube.com/@thedevilops?si=OeEJIRCyLzbN1UJa";
+    public static final String YOUTUBE = "https://www.youtube.com/@OfficialDevilclient";
+    public static final String INSTAGRAM = "https://www.instagram.com/devillauncher?avpt=MXUyYXlhMGsybm0yMQ==";
 
     private CsLinks() {}
 
