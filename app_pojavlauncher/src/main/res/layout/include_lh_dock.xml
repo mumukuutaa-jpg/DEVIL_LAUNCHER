@@ -42,27 +42,8 @@
             android:src="@drawable/ic_nav_friends"
             app:tint="#DFD0D5"
             android:contentDescription="Friends &amp; Multiplayer" />
-    </FrameLayout>
-
-    <FrameLayout
-        android:id="@+id/lh_nav_inbox"
-        android:layout_width="@dimen/lh_dock_icon"
-        android:layout_height="@dimen/lh_dock_icon"
-        android:layout_marginTop="@dimen/lh_dock_gap"
-        android:background="@drawable/bg_hd_sidebar_item"
-        android:clickable="true"
-        android:focusable="true">
-
-        <ImageView
-            android:layout_width="@dimen/lh_dock_icon_inner"
-            android:layout_height="@dimen/lh_dock_icon_inner"
-            android:layout_gravity="center"
-            android:contentDescription="Inbox"
-            android:src="@drawable/ic_nav_inbox"
-            app:tint="#DFD0D5" />
-
         <View
-            android:id="@+id/lh_inbox_unread"
+            android:id="@+id/lh_friends_dock_unread"
             android:layout_width="7dp"
             android:layout_height="7dp"
             android:layout_gravity="top|end"

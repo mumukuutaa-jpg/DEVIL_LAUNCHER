@@ -388,18 +388,16 @@ public class LauncherActivity extends BaseActivity {
     private void bindDockNavigation() {
         View home = findViewById(R.id.lh_nav_home);
         View friends = findViewById(R.id.lh_nav_friends);
-        View inbox = findViewById(R.id.lh_nav_inbox);
         View cursor = findViewById(R.id.lh_nav_cursor);
         View controls = findViewById(R.id.lh_nav_controls);
         View about = findViewById(R.id.lh_nav_about);
         View settings = findViewById(R.id.lh_nav_settings);
         if (home == null) return;   // layout without the dock
 
-        UiMotion.pressFeedback(home, friends, inbox, cursor, controls, about, settings);
+        UiMotion.pressFeedback(home, friends, cursor, controls, about, settings);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             home.setTooltipText("Home");
             if (friends != null) friends.setTooltipText("Friends & Multiplayer");
-            if (inbox != null) inbox.setTooltipText("Inbox");
             cursor.setTooltipText("Cursor customization");
             controls.setTooltipText("Custom controls");
             about.setTooltipText("About");
@@ -414,11 +412,6 @@ public class LauncherActivity extends BaseActivity {
                     Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.FriendsFragment.class,
                             net.kdt.pojavlaunch.fragments.FriendsFragment.TAG, null));
         }
-        if (inbox != null) {
-            inbox.setOnClickListener(v ->
-                    Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.InboxFragment.class,
-                            net.kdt.pojavlaunch.fragments.InboxFragment.TAG, null));
-        }
         cursor.setOnClickListener(v ->
                 Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
                         net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null));
@@ -431,7 +424,7 @@ public class LauncherActivity extends BaseActivity {
                 net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
                 "SETTINGS_FRAGMENT", null));
 
-        animateDockEntrance(home, friends, inbox, cursor, controls, about, settings);
+        animateDockEntrance(home, friends, cursor, controls, about, settings);
         updateInboxBadge(net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount());
     }
 
@@ -464,19 +457,18 @@ public class LauncherActivity extends BaseActivity {
     /** Keeps the dock communicating "you are here" for the resumed page. */
     private void updateDockSelection(@NonNull Fragment fragment) {
         setDockSelected(fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.FriendsFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.InboxFragment,
+                fragment instanceof net.kdt.pojavlaunch.fragments.FriendsFragment
+                        || fragment instanceof net.kdt.pojavlaunch.fragments.InboxFragment,
                 fragment instanceof net.kdt.pojavlaunch.fragments.CursorCustomizationFragment,
                 false,   // Control Customization is a separate full-screen activity
                 fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
                 fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
     }
 
-    private void setDockSelected(boolean home, boolean friends, boolean inbox, boolean cursor,
+    private void setDockSelected(boolean home, boolean friends, boolean cursor,
                                  boolean controls, boolean about, boolean settings) {
         applyDockState(findViewById(R.id.lh_nav_home), home);
         applyDockState(findViewById(R.id.lh_nav_friends), friends);
-        applyDockState(findViewById(R.id.lh_nav_inbox), inbox);
         applyDockState(findViewById(R.id.lh_nav_cursor), cursor);
         applyDockState(findViewById(R.id.lh_nav_controls), controls);
         applyDockState(findViewById(R.id.lh_nav_about), about);
@@ -485,7 +477,7 @@ public class LauncherActivity extends BaseActivity {
 
     /** Red dot for pending friend requests + unread inbox items. */
     private void updateInboxBadge(int unreadCount) {
-        View inboxBadge = findViewById(R.id.lh_inbox_unread);
+        View inboxBadge = findViewById(R.id.lh_friends_dock_unread);
         if (inboxBadge != null) {
             inboxBadge.setVisibility(unreadCount > 0 ? View.VISIBLE : View.GONE);
         }
@@ -1054,7 +1046,7 @@ public class LauncherActivity extends BaseActivity {
             android.util.Log.w("LauncherActivity", "firebase sync skipped", t);
         }
         // Firebase friends: register the active player, listen for incoming
-        // requests/inbox items and refresh the red dot on the Inbox dock icon.
+        // requests/inbox items and refresh the red dot on the Friends dock icon.
         try {
             net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.start(this, null);
             net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.addListener(mInboxDotListener);

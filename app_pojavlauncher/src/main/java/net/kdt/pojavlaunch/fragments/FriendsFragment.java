@@ -600,6 +600,7 @@ public class FriendsFragment extends Fragment {
                         server, note, null, new FirebaseSocialManager.SimpleCallback() {
                             @Override
                             public void onSuccess() {
+                                if (!isAdded() || getView() == null) return;
                                 editing.server = server;
                                 editing.note = note;
                                 applyFilter();
@@ -645,6 +646,7 @@ public class FriendsFragment extends Fragment {
                             new FirebaseSocialManager.SimpleCallback() {
                                 @Override
                                 public void onSuccess() {
+                                    if (!isAdded() || getView() == null) return;
                                     dialog.dismiss();
                                     Toast.makeText(requireContext(),
                                             "Friend request sent to " + user.nameWithTag(),
