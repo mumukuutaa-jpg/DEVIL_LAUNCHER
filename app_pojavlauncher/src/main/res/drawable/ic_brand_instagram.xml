@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVIL LAUNCHER PRO — Instagram brand mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,2.5 L17,2.5 A4.5,4.5 0 0 1 21.5,7 L21.5,17 A4.5,4.5 0 0 1 17,21.5 L7,21.5 A4.5,4.5 0 0 1 2.5,17 L2.5,7 A4.5,4.5 0 0 1 7,2.5 Z"
+        android:strokeColor="#FF5C69"
+        android:strokeWidth="1.7"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M12,7.6 m-4.4,0 a4.4,4.4 0 1,0 8.8,0 a4.4,4.4 0 1,0 -8.8,0"
+        android:strokeColor="#FF5C69"
+        android:strokeWidth="1.7"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M17.4,6.6 m-1.05,0 a1.05,1.05 0 1,1 2.1,0 a1.05,1.05 0 1,1 -2.1,0"
+        android:fillColor="#FF5C69" />
+</vector>
