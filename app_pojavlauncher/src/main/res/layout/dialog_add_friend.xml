@@ -37,7 +37,7 @@
         android:layout_height="40dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_devil_input"
-        android:hint="Friend Code (min 4 letters + #1234)"
+        android:hint="Friend Code — Name#1234 (must exist in Firebase)"
         android:inputType="textNoSuggestions"
         android:maxLines="1"
         android:paddingHorizontal="12dp"

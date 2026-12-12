@@ -43,6 +43,7 @@ import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.profiles.ProfileIconCache;
+import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
 import net.kdt.pojavlaunch.tutorial.DragTutorialHost;
 import net.kdt.pojavlaunch.tutorial.HomeTutorial;
 import net.kdt.pojavlaunch.ui.PremiumPlayButtonView;
@@ -118,6 +119,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private TextView mAccountName, mAccountType;
     private String mLastAccountLabel = null;
     private View mEmptyHint;
+    private View mFriendsUnread;
+    private FirebaseSocialManager.UnreadWatcher mSocialUnreadWatcher;
 
     // Library
     private RecyclerView mLibrary;
@@ -211,12 +214,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View yt = view.findViewById(R.id.lh_btn_youtube);
         View dc = view.findViewById(R.id.lh_btn_discord);
         View friendsBtn = view.findViewById(R.id.lh_btn_friends);
-        View friendsUnread = view.findViewById(R.id.lh_friends_unread);
-        if (friendsUnread != null) {
-            friendsUnread.setVisibility(
-                    net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount() > 0
-                            ? View.VISIBLE : View.GONE);
-        }
+        mFriendsUnread = view.findViewById(R.id.lh_friends_unread);
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -887,6 +885,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();
+        startSocialBadge();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
         registerDlListeners();
@@ -895,13 +894,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // popup also re-checks itself — once seen it never returns here.
         final View root = getView();
         if (root != null) {
-            // Keep the friends/inbox dot honest after returning from Inbox.
-            View friendsUnread = root.findViewById(R.id.lh_friends_unread);
-            if (friendsUnread != null) {
-                friendsUnread.setVisibility(
-                        net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount() > 0
-                                ? View.VISIBLE : View.GONE);
-            }
             root.post(() -> {
                 if (!isAdded() || getActivity() == null) return;
                 if (PlusWelcomeDialog.maybeShow(getActivity())) return;
@@ -913,6 +905,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     @Override
     public void onPause() {
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
+        stopSocialBadge();
         stopPoseDriver();
         unregisterDlListeners();
         if (mPlayer != null) mPlayer.onPause();
@@ -924,10 +917,27 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     public void onDestroyView() {
         DragTutorialHost.Registry.unregister(this);
         mDemoPracticeListener = null;
+        stopSocialBadge();
         stopPoseDriver();
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         if (mMenu != null) { mMenu.dismiss(); mMenu = null; }
         super.onDestroyView();
+    }
+
+    /** Realtime red dot on the home Friends button for inbox / request activity. */
+    private void startSocialBadge() {
+        if (mSocialUnreadWatcher != null || !isAdded()) return;
+        mSocialUnreadWatcher = FirebaseSocialManager.watchUnread(requireContext(), count -> {
+            if (mFriendsUnread != null) {
+                mFriendsUnread.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+            }
+        });
+    }
+
+    private void stopSocialBadge() {
+        if (mSocialUnreadWatcher == null) return;
+        mSocialUnreadWatcher.stop();
+        mSocialUnreadWatcher = null;
     }
 
     private void loadData() {

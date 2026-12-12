@@ -119,6 +119,37 @@
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
+
+            <!-- Inbox: icon button with unread red dot -->
+            <FrameLayout
+                android:id="@+id/fr_tab_inbox"
+                android:layout_width="32dp"
+                android:layout_height="29dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_devil_tab"
+                android:clickable="true"
+                android:contentDescription="Inbox"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/fr_tab_btn_inbox"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_nav_inbox"
+                    app:tint="#F5ECEE" />
+
+                <View
+                    android:id="@+id/fr_inbox_dot"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/bg_devil_live_dot"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
@@ -392,38 +423,6 @@
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
 
-                <!-- Inbox: incoming requests + unread launcher items -->
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginTop="7dp">
-
-                    <TextView
-                        android:id="@+id/fr_btn_inbox"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_devil_chip_subtle"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:letterSpacing="0.06"
-                        android:text="INBOX"
-                        android:textColor="#F0DCE0"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold"
-                        tools:ignore="HardcodedText" />
-
-                    <View
-                        android:id="@+id/fr_inbox_badge"
-                        android:layout_width="7dp"
-                        android:layout_height="7dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginEnd="7dp"
-                        android:background="@drawable/bg_devil_live_dot"
-                        android:visibility="gone" />
-                </FrameLayout>
-
                 <!-- Secondary CTA: Server Hub -->
                 <TextView
                     android:id="@+id/fr_btn_open_hub_side"
@@ -530,7 +529,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="monospace"
-                        android:text="OFFLINE ROSTER · Save friends, fetch Minecraft skin heads and join a saved server. Real-time online presence requires a cloud backend."
+                        android:text="FIREBASE ROSTER · Friend codes are verified live. Requests, inbox items and roster changes sync through Realtime Database."
                         android:textColor="#B89EA6"
                         android:textSize="8sp"
                         tools:ignore="HardcodedText,SmallSp" />
@@ -582,7 +581,7 @@
                         android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:maxWidth="310dp"
-                        android:text="Save Minecraft usernames and server addresses, then join a server with one tap."
+                        android:text="Add a verified friend code. Incoming requests appear in your Inbox."
                         android:textColor="#BFAAB0"
                         android:textSize="10.5sp"
                         tools:ignore="HardcodedText" />
@@ -1167,6 +1166,120 @@
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
+
+            <!-- TAB 4: INBOX (friend requests + unseen launcher items) -->
+            <LinearLayout
+                android:id="@+id/fr_pane_inbox"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ab_legal"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="13dp"
+                    android:paddingVertical="8dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_inbox"
+                        app:tint="#FF6B76" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Inbox"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Friend requests and unseen items · synced live from Firebase"
+                            android:textColor="#B89EA6"
+                            android:textSize="8.5sp"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/fr_inbox_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_devil_founder_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="22dp">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:background="@drawable/au9_icon_well">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nav_inbox"
+                            app:tint="#FF5C69" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/fr_inbox_empty_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Inbox Zero"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:id="@+id/fr_inbox_empty_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:maxWidth="310dp"
+                        android:text="Friend requests and launcher notifications land here. The red dot clears as soon as you open this tab."
+                        android:textColor="#BFAAB0"
+                        android:textSize="10.5sp"
+                        tools:ignore="HardcodedText" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/fr_inbox_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingBottom="10dp"
+                    android:visibility="gone" />
+            </LinearLayout>
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

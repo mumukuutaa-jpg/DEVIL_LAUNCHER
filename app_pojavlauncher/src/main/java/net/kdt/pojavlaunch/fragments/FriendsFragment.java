@@ -37,12 +37,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.MainActivity;
-import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
-import net.kdt.pojavlaunch.friends.FirebaseFriendsRepository;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
 import net.kdt.pojavlaunch.servers.ServerEntry;
 import net.kdt.pojavlaunch.servers.ServerHubActivity;
 import net.kdt.pojavlaunch.servers.ServerListSync;
@@ -51,7 +50,6 @@ import net.kdt.pojavlaunch.servers.ServerStore;
 import net.kdt.pojavlaunch.ui.AvatarView;
 import net.kdt.pojavlaunch.ui.CsConfirmDialog;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
-import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -67,16 +65,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * DEVIL LAUNCHER PRO — Friends &amp; Multiplayer Hub.
+ * DEVIL LAUNCHER PRO — Friends, Multiplayer &amp; Inbox Hub.
  *
- * <p>Provides:
+ * <p>Friends, incoming requests and inbox items now live in Firebase Realtime
+ * Database through {@link FirebaseSocialManager}. The old device-local roster
+ * (SharedPreferences JSON) is no longer read or written.</p>
+ *
  * <ul>
- *   <li>A Firebase Realtime Database Friends roster with live Minecraft head avatars
- *       (mc-heads.net), Devil Friend Codes, favorites, search, shareable invites,
- *       and 1-tap server joining.</li>
- *   <li>Quick direct server ping &amp; join backed by {@link ServerPinger} + {@link ServerStore},
- *       and quick access to {@link ServerHubActivity}.</li>
- *   <li>Simple Voice Chat microphone permission check + Devil Launcher community links.</li>
+ *   <li>Accounts are verified against {@code /users}; unknown friend codes show
+ *       a clear “User does not exist” error.</li>
+ *   <li>Incoming requests are delivered to the INBOX tab, which carries a small
+ *       red dot until the tab is opened.</li>
+ *   <li>Requests can be accepted or declined directly in the inbox.</li>
+ *   <li>Favourite, note and server IP are stored on the Firebase friend entry.</li>
  * </ul>
  */
 public class FriendsFragment extends Fragment {
@@ -89,45 +90,36 @@ public class FriendsFragment extends Fragment {
     private static final ExecutorService sNetPool = Executors.newFixedThreadPool(3);
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
-    private final List<FirebaseFriendsRepository.FriendProfile> mAllFriends = new ArrayList<>();
-    private final List<FirebaseFriendsRepository.FriendProfile> mFiltered = new ArrayList<>();
+    private final List<FirebaseSocialManager.FriendEntry> mAllFriends = new ArrayList<>();
+    private final List<FirebaseSocialManager.FriendEntry> mFiltered = new ArrayList<>();
+    private final List<FirebaseSocialManager.InboxItem> mInboxItems = new ArrayList<>();
 
     private FriendAdapter mAdapter;
+    private InboxAdapter mInboxAdapter;
     private boolean mFavsOnly = false;
     private String mQuery = "";
     private String mSelfUsername = "Player";
     private String mSelfFriendCode = "Player#0000";
     private String mActiveProfileKey = "default";
     private int mPingRequestId;
+    private int mCurrentTab = 0;
 
-    private View mPaneFriends, mPaneMultiplayer, mPaneVoice;
+    private FirebaseSocialManager.Identity mIdentity;
+    private FirebaseSocialManager.Session mSocialSession;
+
+    private View mPaneFriends, mPaneMultiplayer, mPaneVoice, mPaneInbox;
     private TextView mTabFriends, mTabMultiplayer, mTabVoice;
+    private View mTabInbox, mInboxDot;
     private TextView mStatTotal, mStatFavs;
     private View mEmptyState;
     private TextView mEmptyTitle, mEmptySubtitle;
     private RecyclerView mRecycler;
+
+    private View mInboxEmptyState;
+    private TextView mInboxEmptyTitle, mInboxEmptySubtitle;
+    private RecyclerView mInboxRecycler;
+
     private TextView mMicStatusBadge, mBtnMicPerm;
-    private View mInboxBadge;
-
-    private final FirebaseFriendsRepository.Listener mRepositoryListener =
-            new FirebaseFriendsRepository.Listener() {
-                @Override
-                public void onFriendsChanged(@NonNull List<FirebaseFriendsRepository.FriendProfile> friends) {
-                    loadFriendsFromRepository();
-                }
-
-                @Override
-                public void onUnreadChanged(int unreadCount) {
-                    updateInboxBadge(unreadCount);
-                }
-
-                @Override
-                public void onError(@NonNull String message) {
-                    if (isAdded()) {
-                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-                    }
-                }
-            };
 
     private final ActivityResultLauncher<String> mMicPermLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -140,6 +132,34 @@ public class FriendsFragment extends Fragment {
                 }
             });
 
+    private final FirebaseSocialManager.SessionListener mSocialListener =
+            new FirebaseSocialManager.SessionListener() {
+                @Override
+                public void onFriends(@NonNull List<FirebaseSocialManager.FriendEntry> friends) {
+                    mAllFriends.clear();
+                    mAllFriends.addAll(friends);
+                    sortFriends();
+                    applyFilter();
+                }
+
+                @Override
+                public void onInbox(@NonNull List<FirebaseSocialManager.InboxItem> items,
+                                    int unreadCount) {
+                    mInboxItems.clear();
+                    mInboxItems.addAll(items);
+                    if (mInboxAdapter != null) mInboxAdapter.notifyDataSetChanged();
+                    updateInboxEmpty();
+                    setInboxDot(unreadCount > 0);
+                    if (mCurrentTab == 3 && unreadCount > 0) markInboxViewed();
+                }
+
+                @Override
+                public void onSyncError(@NonNull String message) {
+                    if (!isAdded()) return;
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                }
+            };
+
     public FriendsFragment() {
         super(R.layout.fragment_friends);
     }
@@ -149,6 +169,7 @@ public class FriendsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         mActiveProfileKey = resolveActiveProfileKey();
+        mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
         loadSelfIdentity(view);
 
         // Back button
@@ -166,14 +187,18 @@ public class FriendsFragment extends Fragment {
         mPaneFriends = view.findViewById(R.id.fr_pane_friends);
         mPaneMultiplayer = view.findViewById(R.id.fr_pane_multiplayer);
         mPaneVoice = view.findViewById(R.id.fr_pane_voice);
+        mPaneInbox = view.findViewById(R.id.fr_pane_inbox);
         mTabFriends = view.findViewById(R.id.fr_tab_btn_friends);
         mTabMultiplayer = view.findViewById(R.id.fr_tab_btn_multiplayer);
         mTabVoice = view.findViewById(R.id.fr_tab_btn_voice);
+        mTabInbox = view.findViewById(R.id.fr_tab_inbox);
+        mInboxDot = view.findViewById(R.id.fr_inbox_dot);
 
-        UiMotion.pressFeedback(mTabFriends, mTabMultiplayer, mTabVoice);
+        UiMotion.pressFeedback(mTabFriends, mTabMultiplayer, mTabVoice, mTabInbox);
         mTabFriends.setOnClickListener(v -> selectTab(0));
         mTabMultiplayer.setOnClickListener(v -> selectTab(1));
         mTabVoice.setOnClickListener(v -> selectTab(2));
+        mTabInbox.setOnClickListener(v -> selectTab(3));
 
         // Left sidebar buttons
         mStatTotal = view.findViewById(R.id.fr_stat_total);
@@ -182,23 +207,14 @@ public class FriendsFragment extends Fragment {
         View btnCopy = view.findViewById(R.id.fr_btn_copy_code);
         View btnShare = view.findViewById(R.id.fr_btn_share_code);
         View btnAdd = view.findViewById(R.id.fr_btn_add_friend);
-        View btnInbox = view.findViewById(R.id.fr_btn_inbox);
         View btnHubSide = view.findViewById(R.id.fr_btn_open_hub_side);
-        mInboxBadge = view.findViewById(R.id.fr_inbox_badge);
-        UiMotion.pressFeedback(btnCopy, btnShare, btnAdd, btnInbox, btnHubSide);
+        UiMotion.pressFeedback(btnCopy, btnShare, btnAdd, btnHubSide);
 
         btnCopy.setOnClickListener(v -> copyFriendCode());
         btnShare.setOnClickListener(v -> shareText(
                 "Add me on DEVIL LAUNCHER PRO! My Friend Code is " + mSelfFriendCode
                         + " (Minecraft: " + mSelfUsername + "). Join our Discord: " + CsLinks.DISCORD));
         btnAdd.setOnClickListener(v -> showFriendDialog(null));
-        if (btnInbox != null) {
-            btnInbox.setOnClickListener(v -> {
-                if (isAdded()) {
-                    Tools.swapFragment(requireActivity(), InboxFragment.class, InboxFragment.TAG, null);
-                }
-            });
-        }
         btnHubSide.setOnClickListener(v -> openServerHub());
 
         // Tab 1: Friends list
@@ -237,36 +253,33 @@ public class FriendsFragment extends Fragment {
             applyFilter();
         });
 
+        // Tab 4: Inbox
+        mInboxEmptyState = view.findViewById(R.id.fr_inbox_empty);
+        mInboxEmptyTitle = view.findViewById(R.id.fr_inbox_empty_title);
+        mInboxEmptySubtitle = view.findViewById(R.id.fr_inbox_empty_subtitle);
+        mInboxRecycler = view.findViewById(R.id.fr_inbox_recycler);
+        mInboxRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mInboxAdapter = new InboxAdapter();
+        mInboxRecycler.setAdapter(mInboxAdapter);
+
         // Tab 2: Multiplayer & Servers
         wireMultiplayerTab(view);
 
         // Tab 3: Voice & Community
         wireVoiceTab(view);
 
-        // Load the Firebase-backed roster & open initial tab.
-        FirebaseFriendsRepository.addListener(mRepositoryListener);
-        loadFriendsFromRepository();
-        updateInboxBadge(FirebaseFriendsRepository.getUnreadCount());
+        applyFilter();
+        updateInboxEmpty();
+        setInboxDot(false);
         selectTab(0);
+
+        mSocialSession = new FirebaseSocialManager.Session(requireContext(), mSocialListener);
+        mSocialSession.start();
     }
 
     private void loadSelfIdentity(@NonNull View root) {
-        Context ctx = requireContext();
-        boolean isMs = false;
-        try {
-            MinecraftAccount acc = PojavProfile.getCurrentProfileContent(ctx, null);
-            if (acc != null && !TextUtils.isEmpty(acc.username)) {
-                mSelfUsername = acc.username.trim();
-                isMs = acc.isMicrosoft;
-            }
-        } catch (Throwable ignored) {}
-
-        // Register / sign in the player in Firebase RTDB and use the stable
-        // Name#1234 code stored for this device + username.
-        String display = FirebaseFriendsRepository.start(ctx, mSelfUsername);
-        String resolvedUsername = FirebaseFriendsRepository.getSelfUsername();
-        if (!TextUtils.isEmpty(resolvedUsername)) mSelfUsername = resolvedUsername;
-        if (!TextUtils.isEmpty(display)) mSelfFriendCode = display;
+        mSelfUsername = mIdentity.username;
+        mSelfFriendCode = mIdentity.friendCode;
 
         TextView nameTv = root.findViewById(R.id.fr_self_name);
         TextView badgeTv = root.findViewById(R.id.fr_self_account_badge);
@@ -275,7 +288,7 @@ public class FriendsFragment extends Fragment {
         AvatarView selfAvatar = root.findViewById(R.id.fr_self_avatar);
 
         if (nameTv != null) nameTv.setText(mSelfUsername);
-        if (badgeTv != null) badgeTv.setText(isMs ? "MICROSOFT" : "LOCAL");
+        if (badgeTv != null) badgeTv.setText(mIdentity.microsoft ? "MICROSOFT" : "LOCAL");
         if (profTv != null) profTv.setText(mActiveProfileKey);
         if (codeTv != null) codeTv.setText(mSelfFriendCode);
         if (selfAvatar != null) {
@@ -284,9 +297,11 @@ public class FriendsFragment extends Fragment {
     }
 
     private void selectTab(int idx) {
+        mCurrentTab = idx;
         mTabFriends.setSelected(idx == 0);
         mTabMultiplayer.setSelected(idx == 1);
         mTabVoice.setSelected(idx == 2);
+        if (mTabInbox != null) mTabInbox.setSelected(idx == 3);
         mTabFriends.setTextColor(idx == 0 ? Color.WHITE : 0xFFD9C3C9);
         mTabMultiplayer.setTextColor(idx == 1 ? Color.WHITE : 0xFFD9C3C9);
         mTabVoice.setTextColor(idx == 2 ? Color.WHITE : 0xFFD9C3C9);
@@ -294,13 +309,51 @@ public class FriendsFragment extends Fragment {
         mPaneFriends.setVisibility(idx == 0 ? View.VISIBLE : View.GONE);
         mPaneMultiplayer.setVisibility(idx == 1 ? View.VISIBLE : View.GONE);
         mPaneVoice.setVisibility(idx == 2 ? View.VISIBLE : View.GONE);
+        mPaneInbox.setVisibility(idx == 3 ? View.VISIBLE : View.GONE);
 
-        View active = idx == 0 ? mPaneFriends : (idx == 1 ? mPaneMultiplayer : mPaneVoice);
+        View active = idx == 0 ? mPaneFriends
+                : (idx == 1 ? mPaneMultiplayer : (idx == 2 ? mPaneVoice : mPaneInbox));
         if (MotionSpeed.isEnabled() && active != null) {
             active.setAlpha(0f);
             active.animate().alpha(1f).setDuration(MotionSpeed.scale(180L)).start();
         }
         if (idx == 2) updateMicStatus();
+        if (idx == 3) markInboxViewed();
+    }
+
+    private void setInboxDot(boolean visible) {
+        if (mInboxDot != null) {
+            mInboxDot.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void markInboxViewed() {
+        if (mIdentity == null) return;
+        List<FirebaseSocialManager.InboxItem> unread = new ArrayList<>();
+        for (FirebaseSocialManager.InboxItem item : mInboxItems) {
+            if (!item.read) unread.add(item);
+        }
+        if (unread.isEmpty()) return;
+        setInboxDot(false);
+        FirebaseSocialManager.markInboxRead(mIdentity, unread, null);
+    }
+
+    private void updateInboxEmpty() {
+        boolean empty = mInboxItems.isEmpty();
+        if (mInboxEmptyState != null) {
+            mInboxEmptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+            if (empty && mInboxEmptyTitle != null) {
+                mInboxEmptyTitle.setText("Inbox Zero");
+                if (mInboxEmptySubtitle != null) {
+                    mInboxEmptySubtitle.setText(
+                            "Friend requests and launcher notifications land here. "
+                                    + "The red dot clears as soon as you open this tab.");
+                }
+            }
+        }
+        if (mInboxRecycler != null) {
+            mInboxRecycler.setVisibility(empty ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void wireMultiplayerTab(@NonNull View root) {
@@ -388,8 +441,6 @@ public class FriendsFragment extends Fragment {
         });
 
         hubCard.setOnClickListener(v -> openServerHub());
-
-
     }
 
     private void wireVoiceTab(@NonNull View root) {
@@ -428,37 +479,23 @@ public class FriendsFragment extends Fragment {
         }
     }
 
-    // ── Firebase Friends & Dialogs ─────────────────────────────────────────
-
-    private void loadFriendsFromRepository() {
-        if (!isAdded()) return;
-        mAllFriends.clear();
-        mAllFriends.addAll(FirebaseFriendsRepository.getFriends());
-        sortFriends();
-        applyFilter();
-    }
-
-    private void updateInboxBadge(int unreadCount) {
-        if (mInboxBadge != null) {
-            mInboxBadge.setVisibility(unreadCount > 0 ? View.VISIBLE : View.GONE);
-        }
-    }
+    // ── Friends persistence & dialogs (Firebase) ───────────────────────────
 
     private void sortFriends() {
         Collections.sort(mAllFriends, (a, b) -> {
             if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
-            return a.fullName().compareToIgnoreCase(b.fullName());
+            return a.displayName().compareToIgnoreCase(b.displayName());
         });
     }
 
     private void applyFilter() {
         mFiltered.clear();
         int favCount = 0;
-        for (FirebaseFriendsRepository.FriendProfile f : mAllFriends) {
+        for (FirebaseSocialManager.FriendEntry f : mAllFriends) {
             if (f.favorite) favCount++;
             if (mFavsOnly && !f.favorite) continue;
             if (!mQuery.isEmpty()) {
-                String hay = (f.fullName() + " " + f.key + " " + f.server + " " + f.note)
+                String hay = (f.username + " " + f.tag + " " + f.server + " " + f.note)
                         .toLowerCase(Locale.ROOT);
                 if (!hay.contains(mQuery)) continue;
             }
@@ -473,7 +510,7 @@ public class FriendsFragment extends Fragment {
             if (empty) {
                 if (mAllFriends.isEmpty()) {
                     mEmptyTitle.setText("Build Your Squad");
-                    mEmptySubtitle.setText("Add friends by their Devil Friend Code. Incoming requests land in your Inbox.");
+                    mEmptySubtitle.setText("Add a verified Devil Friend Code. Requests arrive in your Inbox.");
                 } else {
                     mEmptyTitle.setText("No Matching Friends");
                     mEmptySubtitle.setText("Try clearing your search filter or disabling the Favorites toggle.");
@@ -484,8 +521,8 @@ public class FriendsFragment extends Fragment {
         if (mAdapter != null) mAdapter.notifyDataSetChanged();
     }
 
-    private void showFriendDialog(@Nullable final FirebaseFriendsRepository.FriendProfile editing) {
-        if (!isAdded()) return;
+    private void showFriendDialog(@Nullable final FirebaseSocialManager.FriendEntry editing) {
+        if (!isAdded() || mIdentity == null) return;
         final Dialog dialog = new Dialog(requireContext());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_add_friend);
@@ -510,12 +547,14 @@ public class FriendsFragment extends Fragment {
 
         if (editing != null) {
             titleTv.setText("Edit Friend");
-            saveBtn.setText("UPDATE");
-            userEt.setText(editing.fullName());
+            saveBtn.setText("SAVE");
+            userEt.setText(editing.displayName());
             userEt.setEnabled(false);
+            userEt.setAlpha(0.65f);
             srvEt.setText(editing.server);
             noteEt.setText(editing.note);
         } else {
+            titleTv.setText("Add a Friend");
             saveBtn.setText("SEND REQUEST");
         }
 
@@ -531,89 +570,131 @@ public class FriendsFragment extends Fragment {
             CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
             String pasted = text == null ? "" : text.toString().trim();
             java.util.regex.Matcher code = java.util.regex.Pattern
-                    .compile("(?<![A-Za-z0-9_])([A-Za-z0-9_]{4,16}#[0-9]{4})(?![0-9])")
+                    .compile("(?<![A-Za-z0-9_])([A-Za-z0-9_]{4,20}#[0-9]{4,6})(?![0-9])")
                     .matcher(pasted);
             if (code.find()) pasted = code.group(1);
             userEt.setText(pasted);
             userEt.setSelection(userEt.length());
             errTv.setVisibility(View.GONE);
         });
+
         saveBtn.setOnClickListener(v -> {
-            if (editing != null) {
-                editing.server = srvEt.getText().toString().trim();
-                editing.note = noteEt.getText().toString().trim();
-                FirebaseFriendsRepository.setFriendMeta(editing.key, editing.favorite,
-                        editing.server, editing.note);
-                applyFilter();
-                dialog.dismiss();
-                Toast.makeText(requireContext(), "Updated " + editing.fullName(), Toast.LENGTH_SHORT).show();
+            String rawUser = userEt.getText().toString().trim();
+            String normalized = FirebaseSocialManager.normalizeCode(rawUser);
+            if (normalized == null) {
+                showDialogError(errTv,
+                        "Use Name#1234: at least 4 letters, then # and a number tag.");
                 return;
             }
 
-            String rawUser = userEt.getText().toString().trim();
-            String validationError = FirebaseFriendsRepository.validateDisplayName(rawUser);
-            if (validationError != null) {
-                errTv.setText(validationError);
-                errTv.setVisibility(View.VISIBLE);
+            String server = srvEt.getText().toString().trim();
+            String note = noteEt.getText().toString().trim();
+
+            if (editing != null) {
+                saveBtn.setEnabled(false);
+                saveBtn.setAlpha(0.6f);
+                FirebaseSocialManager.updateFriendMeta(mIdentity, editing.uid,
+                        server, note, null, new FirebaseSocialManager.SimpleCallback() {
+                            @Override
+                            public void onSuccess() {
+                                editing.server = server;
+                                editing.note = note;
+                                applyFilter();
+                                dialog.dismiss();
+                                Toast.makeText(requireContext(),
+                                        "Updated " + editing.displayName(), Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                saveBtn.setEnabled(true);
+                                saveBtn.setAlpha(1f);
+                                showDialogError(errTv, message);
+                            }
+                        });
                 return;
             }
-            FirebaseFriendsRepository.NameParts parts =
-                    FirebaseFriendsRepository.parseDisplayName(rawUser);
-            if (parts == null) {
-                errTv.setText(FirebaseFriendsRepository.ERROR_INVALID);
-                errTv.setVisibility(View.VISIBLE);
-                return;
-            }
-            if (parts.key.equals(FirebaseFriendsRepository.getSelfKey())) {
-                errTv.setText(FirebaseFriendsRepository.ERROR_SELF);
-                errTv.setVisibility(View.VISIBLE);
-                return;
-            }
-            for (FirebaseFriendsRepository.FriendProfile existing : mAllFriends) {
-                if (existing.key.equals(parts.key)) {
-                    errTv.setText(FirebaseFriendsRepository.ERROR_ALREADY_FRIEND);
-                    errTv.setVisibility(View.VISIBLE);
+
+            for (FirebaseSocialManager.FriendEntry existing : mAllFriends) {
+                if (existing.displayName().equalsIgnoreCase(normalized)) {
+                    showDialogError(errTv, normalized + " is already in your friends list.");
                     return;
                 }
             }
 
             errTv.setVisibility(View.GONE);
             saveBtn.setEnabled(false);
+            saveBtn.setAlpha(0.6f);
             saveBtn.setText("CHECKING…");
-            FirebaseFriendsRepository.sendFriendRequest(rawUser, (success, message) -> {
-                if (!isAdded()) return;
-                if (!success) {
-                    errTv.setText(message == null ? FirebaseFriendsRepository.ERROR_NOT_EXISTS : message);
-                    errTv.setVisibility(View.VISIBLE);
-                    saveBtn.setEnabled(true);
-                    saveBtn.setText("SEND REQUEST");
-                    return;
+
+            FirebaseSocialManager.lookupUser(normalized, new FirebaseSocialManager.UserCallback() {
+                @Override
+                public void onResult(@Nullable FirebaseSocialManager.User user) {
+                    if (!isAdded()) return;
+                    if (user == null) {
+                        saveBtn.setEnabled(true);
+                        saveBtn.setAlpha(1f);
+                        saveBtn.setText("SEND REQUEST");
+                        showDialogError(errTv, "User does not exist");
+                        return;
+                    }
+                    FirebaseSocialManager.sendFriendRequest(mIdentity, user,
+                            new FirebaseSocialManager.SimpleCallback() {
+                                @Override
+                                public void onSuccess() {
+                                    dialog.dismiss();
+                                    Toast.makeText(requireContext(),
+                                            "Friend request sent to " + user.nameWithTag(),
+                                            Toast.LENGTH_LONG).show();
+                                }
+
+                                @Override
+                                public void onError(@NonNull String message) {
+                                    saveBtn.setEnabled(true);
+                                    saveBtn.setAlpha(1f);
+                                    saveBtn.setText("SEND REQUEST");
+                                    showDialogError(errTv, message);
+                                }
+                            });
                 }
-                dialog.dismiss();
-                Toast.makeText(requireContext(),
-                        message == null ? "Friend request sent." : message,
-                        Toast.LENGTH_SHORT).show();
+
+                @Override
+                public void onError(@NonNull String message) {
+                    if (!isAdded()) return;
+                    saveBtn.setEnabled(true);
+                    saveBtn.setAlpha(1f);
+                    saveBtn.setText("SEND REQUEST");
+                    showDialogError(errTv, message);
+                }
             });
         });
         dialog.show();
     }
 
-    private void confirmRemove(@NonNull FirebaseFriendsRepository.FriendProfile f) {
+    private void showDialogError(@NonNull TextView errorView, @NonNull String message) {
+        errorView.setText(message);
+        errorView.setVisibility(View.VISIBLE);
+    }
+
+    private void confirmRemove(@NonNull FirebaseSocialManager.FriendEntry f) {
         new CsConfirmDialog(requireContext())
                 .kicker("FRIENDS")
-                .title("Remove " + f.fullName() + "?")
-                .message("This removes the friendship from Firebase for both players.")
-                .detail(f.fullName())
+                .title("Remove " + f.username + "?")
+                .message("They will be removed from your Firebase friends roster and from their roster too.")
+                .detail(f.tag.isEmpty() ? f.username : f.displayName())
                 .cancelLabel("Cancel")
-                .danger("Remove", () -> {
-                    mAllFriends.remove(f);
-                    applyFilter();
-                    FirebaseFriendsRepository.removeFriend(f.key, (success, message) -> {
-                        if (isAdded() && message != null) {
-                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                })
+                .danger("Remove", () -> FirebaseSocialManager.removeFriend(mIdentity, f.uid,
+                        new FirebaseSocialManager.SimpleCallback() {
+                            @Override
+                            public void onSuccess() { }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                                }
+                            }
+                        }))
                 .show();
     }
 
@@ -743,12 +824,15 @@ public class FriendsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         mPingRequestId++;
-        FirebaseFriendsRepository.removeListener(mRepositoryListener);
+        if (mSocialSession != null) {
+            mSocialSession.stop();
+            mSocialSession = null;
+        }
         super.onDestroyView();
         mMain.removeCallbacksAndMessages(null);
     }
 
-    // ── Adapter ────────────────────────────────────────────────────────────
+    // ── Adapters ────────────────────────────────────────────────────────────
 
     private final class FriendAdapter extends RecyclerView.Adapter<FriendVH> {
         @NonNull
@@ -761,7 +845,7 @@ public class FriendsFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull FriendVH h, int position) {
-            final FirebaseFriendsRepository.FriendProfile f = mFiltered.get(position);
+            final FirebaseSocialManager.FriendEntry f = mFiltered.get(position);
             h.avatar.setCornerRadiusDp(9f);
             loadMinecraftHead(f.username, h.avatar);
 
@@ -789,7 +873,8 @@ public class FriendsFragment extends Fragment {
                 f.favorite = !f.favorite;
                 sortFriends();
                 applyFilter();
-                FirebaseFriendsRepository.setFriendMeta(f.key, f.favorite, f.server, f.note);
+                FirebaseSocialManager.updateFriendMeta(mIdentity, f.uid, null, null,
+                        f.favorite, null);
             });
 
             h.btnJoin.setText(f.server.isEmpty() ? "SET IP" : "JOIN");
@@ -811,6 +896,78 @@ public class FriendsFragment extends Fragment {
         }
     }
 
+    private final class InboxAdapter extends RecyclerView.Adapter<InboxVH> {
+        @NonNull
+        @Override
+        public InboxVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_inbox_card, parent, false);
+            return new InboxVH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull InboxVH h, int position) {
+            final FirebaseSocialManager.InboxItem item = mInboxItems.get(position);
+            h.kind.setText(item.isFriendRequest() ? "FRIEND REQUEST" : "NOTIFICATION");
+            h.name.setText(item.senderName());
+            h.body.setText(!TextUtils.isEmpty(item.body) ? item.body : item.title);
+            h.avatar.setCornerRadiusDp(9f);
+
+            if (!TextUtils.isEmpty(item.fromUsername)) {
+                loadMinecraftHead(item.fromUsername, h.avatar);
+            } else {
+                h.avatar.setImageResource(R.drawable.ic_profile_player);
+            }
+
+            if (item.isFriendRequest()) {
+                h.actions.setVisibility(View.VISIBLE);
+                h.accept.setOnClickListener(v -> FirebaseSocialManager.acceptFriendRequest(
+                        mIdentity, item, new FirebaseSocialManager.SimpleCallback() {
+                            @Override
+                            public void onSuccess() {
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(),
+                                            "You are now friends with " + item.senderName(),
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                                }
+                            }
+                        }));
+                h.decline.setOnClickListener(v -> FirebaseSocialManager.declineFriendRequest(
+                        mIdentity, item, new FirebaseSocialManager.SimpleCallback() {
+                            @Override
+                            public void onSuccess() {
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(),
+                                            "Declined " + item.senderName(),
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                                }
+                            }
+                        }));
+            } else {
+                h.actions.setVisibility(View.GONE);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return mInboxItems.size();
+        }
+    }
+
     private static final class FriendVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
         final TextView name, tag, meta;
@@ -825,6 +982,23 @@ public class FriendsFragment extends Fragment {
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnRemove = v.findViewById(R.id.item_fr_btn_remove);
+        }
+    }
+
+    private static final class InboxVH extends RecyclerView.ViewHolder {
+        final AvatarView avatar;
+        final TextView kind, name, body, accept, decline;
+        final View actions;
+
+        InboxVH(@NonNull View v) {
+            super(v);
+            avatar = v.findViewById(R.id.item_inbox_avatar);
+            kind = v.findViewById(R.id.item_inbox_kind);
+            name = v.findViewById(R.id.item_inbox_name);
+            body = v.findViewById(R.id.item_inbox_body);
+            actions = v.findViewById(R.id.item_inbox_actions);
+            accept = v.findViewById(R.id.item_inbox_accept);
+            decline = v.findViewById(R.id.item_inbox_decline);
         }
     }
 }
