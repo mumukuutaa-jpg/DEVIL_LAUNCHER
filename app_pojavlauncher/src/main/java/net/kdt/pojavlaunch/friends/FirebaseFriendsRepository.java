@@ -2,10 +2,7 @@ package net.kdt.pojavlaunch.friends;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,7 +11,6 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 
 import net.kdt.pojavlaunch.PojavProfile;
@@ -27,95 +23,99 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
-import java.util.concurrent.CopyOnWriteArraySet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * DEVIL LAUNCHER PRO — Firebase Realtime Database friends service.
+ * DEVIL LAUNCHER PRO — cloud friends, requests and launcher inbox.
  *
- * <p>This is the single source of truth for player identities, friend requests,
- * accepted friends and the launcher inbox. It replaces the old
- * {@code devil_friends_store} SharedPreferences roster.</p>
+ * <p>Everything lives in Firebase Realtime Database so a friend code can only be
+ * added when the matching account really exists. The database layout is:</p>
  *
- * <p>Schema:</p>
  * <pre>
- *   /users/{userKey}                         registered player identity
- *   /friendRequests/{toKey}/{fromKey}        pending incoming request
- *   /friends/{userKey}/{friendKey}           accepted friend + per-user metadata
- *   /inbox/{userKey}/{pushId}                unread notifications / items
+ * users/{name_1234}                    username, tag, fullCode, createdAt, lastSeenAt
+ * friends/{name_1234}/{friend_1234}    username, tag, favorite, server, note, addedAt
+ * friend_requests/{to_1234}/{from_1234}  fromKey, username, tag, message, server, note, createdAt
+ * friend_requests_sent/{from_1234}/{to_1234}
+ * inbox/{name_1234}/{itemId}           title, message, type, url, read, createdAt
  * </pre>
  *
- * <p>{@code userKey} is the lowercase base username + "-" + numeric tag
- * (for example {@code alex-4821}). Firebase keys cannot contain {@code #},
- * so the display form stays {@code Alex#4821} while the key is URL-safe.</p>
+ * <p>Firebase keys cannot contain {@code #}, so the visible code
+ * {@code Name#1234} is stored under the key {@code name_1234}. The visible
+ * code is always preserved in the {@code fullCode} field (and reconstructed
+ * from {@code username} + {@code tag} for older records).</p>
  */
 public final class FirebaseFriendsRepository {
-
-    private static final String TAG = "DevilFriends";
 
     /** Dedicated RTDB instance for DEVIL LAUNCHER. */
     public static final String DATABASE_URL =
             "https://devil-launcher--default-rtdb.asia-southeast1.firebasedatabase.app";
 
-    public static final String ERROR_INVALID =
-            "Enter a valid username: at least 4 letters, then # and a random 4-digit tag (e.g. Alex#4821).";
-    public static final String ERROR_NOT_EXISTS = "User does not exist.";
-    public static final String ERROR_SELF = "You cannot add yourself.";
-    public static final String ERROR_ALREADY_FRIEND = "That player is already in your friends list.";
-
     private static final String NODE_USERS = "users";
-    private static final String NODE_REQUESTS = "friendRequests";
     private static final String NODE_FRIENDS = "friends";
+    private static final String NODE_REQUESTS = "friend_requests";
+    private static final String NODE_REQUESTS_SENT = "friend_requests_sent";
     private static final String NODE_INBOX = "inbox";
 
-    private static final String PREF_IDENTITY = "devil_friends_identity";
-    private static final String KEY_TAG_PREFIX = "self_code_suffix_";
-    private static final String KEY_LEGACY_TAG = "self_code_suffix";
-    private static final String PREF_LEGACY_STORE = "devil_friends_store";
+    private static final String IDENTITY_PREFS = "devil_friends_identity";
+    private static final String LEGACY_PREFS = "devil_friends_store";
+    private static final String KEY_TAG = "self_code_suffix";
+    private static final String KEY_SEEN_REQUESTS = "inbox_seen_requests_at";
+    private static final String KEY_SEEN_ITEMS = "inbox_seen_items_at";
 
-    private static final Pattern DISPLAY_PATTERN =
-            Pattern.compile("^([A-Za-z0-9_]{4,16})#([0-9]{4})$");
+    private static final Random RANDOM = new Random();
+    private static volatile FirebaseFriendsRepository sInstance;
+    private static volatile FirebaseDatabase sDatabase;
 
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final Object LOCK = new Object();
-    private static final Set<Listener> LISTENERS = new CopyOnWriteArraySet<>();
+    private FirebaseFriendsRepository() { }
 
-    private static FirebaseDatabase sDb;
-    private static String sSelfKey;
-    private static String sSelfUsername = "";
-    private static String sSelfTag = "";
-    private static String sSelfDisplayName = "";
-    private static String sAttachedKey;
-
-    private static DatabaseReference sRequestsRef;
-    private static DatabaseReference sFriendsRef;
-    private static DatabaseReference sInboxRef;
-    private static ValueEventListener sRequestsListener;
-    private static ValueEventListener sFriendsListener;
-    private static ValueEventListener sInboxListener;
-
-    private static final List<FriendProfile> sFriends = new ArrayList<>();
-    private static final List<FriendRequest> sRequests = new ArrayList<>();
-    private static final List<InboxItem> sInbox = new ArrayList<>();
-
-    private FirebaseFriendsRepository() {
+    public static FirebaseFriendsRepository get() {
+        FirebaseFriendsRepository local = sInstance;
+        if (local == null) {
+            synchronized (FirebaseFriendsRepository.class) {
+                local = sInstance;
+                if (local == null) {
+                    local = new FirebaseFriendsRepository();
+                    sInstance = local;
+                }
+            }
+        }
+        return local;
     }
 
-    // ─────────────────────────── public models ───────────────────────────
+    // ─────────────────────────── contracts ───────────────────────────
 
-    public static final class NameParts {
-        public final String key;
+    public interface Callback<T> {
+        void onSuccess(T value);
+        void onError(String message);
+    }
+
+    public interface ValueListener<T> {
+        void onValue(T value);
+    }
+
+    /** Removes a realtime listener. Safe to call more than once. */
+    public interface ListenerHandle {
+        void remove();
+    }
+
+    private static final ListenerHandle NO_OP_HANDLE = () -> { };
+
+    // ─────────────────────────── models ───────────────────────────
+
+    public static final class SelfIdentity {
         public final String username;
         public final String tag;
-        public final String displayName;
+        public final String fullCode;
+        public final String userKey;
+        public final boolean valid;
+        @Nullable public final String validationError;
 
-        NameParts(String key, String username, String tag, String displayName) {
-            this.key = key;
+        SelfIdentity(String username, String tag, boolean valid, @Nullable String validationError) {
             this.username = username;
             this.tag = tag;
-            this.displayName = displayName;
+            this.fullCode = username + "#" + tag;
+            this.userKey = toUserKey(this.fullCode);
+            this.valid = valid;
+            this.validationError = validationError;
         }
     }
 
@@ -123,798 +123,842 @@ public final class FirebaseFriendsRepository {
         public String key = "";
         public String username = "";
         public String tag = "";
-        public String displayName = "";
         public String server = "";
         public String note = "";
-        public boolean favorite = false;
-        public long addedAt = 0L;
+        public boolean favorite;
+        public long addedAt;
+        public long lastSeenAt;
 
-        public String fullName() {
-            if (!TextUtils.isEmpty(displayName)) return displayName;
-            return username + tag;
+        public String fullCode() {
+            if (TextUtils.isEmpty(tag)) return username;
+            return username + "#" + tag;
         }
     }
 
     public static final class FriendRequest {
-        public String id = "";
         public String fromKey = "";
-        public String fromUsername = "";
-        public String fromTag = "";
-        public String fromDisplayName = "";
-        public String toDisplayName = "";
-        public String status = "pending";
-        public long createdAt = 0L;
-        public boolean viewed = false;
+        public String username = "";
+        public String tag = "";
+        public String message = "";
+        public String server = "";
+        public String note = "";
+        public long createdAt;
+
+        public String fullCode() {
+            if (TextUtils.isEmpty(tag)) return username;
+            return username + "#" + tag;
+        }
     }
 
     public static final class InboxItem {
         public String id = "";
-        public String type = "";
         public String title = "";
-        public String body = "";
-        public String fromKey = "";
-        public long createdAt = 0L;
-        public boolean read = false;
+        public String message = "";
+        public String type = "message";
+        public String url = "";
+        public boolean read;
+        public long createdAt;
     }
 
-    public interface Listener {
-        default void onFriendsChanged(@NonNull List<FriendProfile> friends) { }
+    public static final class UnreadState {
+        public final int friendRequests;
+        public final int inboxItems;
 
-        default void onRequestsChanged(@NonNull List<FriendRequest> requests) { }
-
-        default void onInboxChanged(@NonNull List<InboxItem> items) { }
-
-        default void onUnreadChanged(int unreadCount) { }
-
-        default void onError(@NonNull String message) { }
-    }
-
-    public interface LookupCallback {
-        void onResult(@Nullable FriendProfile profile, @Nullable String error);
-    }
-
-    public interface ActionCallback {
-        void onComplete(boolean success, @Nullable String message);
-    }
-
-    // ─────────────────────────── lifecycle ───────────────────────────
-
-    /**
-     * Registers the current player (if needed) and starts real-time listeners.
-     *
-     * @param rawUsername optional Minecraft username; when null the active
-     *                    launcher profile is used.
-     * @return the full {@code Name#1234} identity, or null when Firebase is
-     * unavailable.
-     */
-    @Nullable
-    public static synchronized String start(@NonNull Context context, @Nullable String rawUsername) {
-        Identity identity = resolveIdentity(context, rawUsername);
-        if (identity == null) {
-            notifyError("Could not resolve your player identity.");
-            return null;
+        public UnreadState(int friendRequests, int inboxItems) {
+            this.friendRequests = friendRequests;
+            this.inboxItems = inboxItems;
         }
 
-        sSelfKey = identity.key;
-        sSelfUsername = identity.username;
-        sSelfTag = identity.tag;
-        sSelfDisplayName = identity.displayName;
-
-        FirebaseDatabase db = database();
-        if (db == null) return null;
-
-        ensureUserRegistered(db, identity);
-
-        if (!identity.key.equals(sAttachedKey)) {
-            synchronized (LOCK) {
-                sFriends.clear();
-                sRequests.clear();
-                sInbox.clear();
-            }
-            detachListeners();
-            attachListeners(db, identity.key);
-            sAttachedKey = identity.key;
-            publishAll();
+        public int total() {
+            return friendRequests + inboxItems;
         }
-        return identity.displayName;
-    }
 
-    public static void addListener(@NonNull Listener listener) {
-        LISTENERS.add(listener);
-        // Give a newly attached screen the state we already have.
-        listener.onFriendsChanged(getFriends());
-        listener.onRequestsChanged(getRequests());
-        listener.onInboxChanged(getInbox());
-        listener.onUnreadChanged(getUnreadCount());
-    }
-
-    public static void removeListener(@NonNull Listener listener) {
-        LISTENERS.remove(listener);
-    }
-
-    @Nullable
-    public static String getSelfDisplayName() {
-        return TextUtils.isEmpty(sSelfDisplayName) ? null : sSelfDisplayName;
-    }
-
-    @Nullable
-    public static String getSelfUsername() {
-        return TextUtils.isEmpty(sSelfUsername) ? null : sSelfUsername;
-    }
-
-    @Nullable
-    public static String getSelfKey() {
-        return sSelfKey;
-    }
-
-    public static boolean isReady() {
-        return sDb != null && !TextUtils.isEmpty(sSelfKey);
-    }
-
-    public static List<FriendProfile> getFriends() {
-        synchronized (LOCK) {
-            return new ArrayList<>(sFriends);
+        public boolean hasUnread() {
+            return total() > 0;
         }
     }
 
-    public static List<FriendRequest> getRequests() {
-        synchronized (LOCK) {
-            return new ArrayList<>(sRequests);
-        }
-    }
+    // ─────────────────────────── identity + validation ───────────────────────────
 
-    public static List<InboxItem> getInbox() {
-        synchronized (LOCK) {
-            return new ArrayList<>(sInbox);
-        }
-    }
-
-    public static int getUnreadCount() {
-        synchronized (LOCK) {
-            int unread = 0;
-            for (FriendRequest request : sRequests) {
-                if ("pending".equals(request.status) && !request.viewed) unread++;
-            }
-            for (InboxItem item : sInbox) {
-                if (!item.read) unread++;
-            }
-            return unread;
-        }
-    }
-
-    // ─────────────────────────── validation & lookup ───────────────────────────
-
-    @Nullable
-    public static NameParts parseDisplayName(@Nullable String raw) {
-        if (raw == null) return null;
-        String value = raw.trim();
-        Matcher matcher = DISPLAY_PATTERN.matcher(value);
-        if (!matcher.matches()) return null;
-        String username = matcher.group(1);
-        String tag = "#" + matcher.group(2);
-        String key = username.toLowerCase(Locale.ROOT) + "-" + matcher.group(2);
-        return new NameParts(key, username, tag, username + tag);
-    }
-
-    @Nullable
-    public static String validateDisplayName(@Nullable String raw) {
-        return parseDisplayName(raw) == null ? ERROR_INVALID : null;
+    public static SelfIdentity resolveIdentity(@NonNull Context context) {
+        String username = resolveProfileUsername(context);
+        String tag = ensureTag(context);
+        String error = validateFriendCode(username + "#" + tag);
+        return new SelfIdentity(username, tag, error == null, error);
     }
 
     /**
-     * Verifies that the full {@code Name#1234} identity exists under /users.
-     * A missing record is reported as the exact "User does not exist." error.
+     * Validates a visible friend code. Returns {@code null} when valid, or a
+     * user-facing message describing exactly what is wrong.
      */
-    public static void findUser(@Nullable String displayName, @NonNull LookupCallback callback) {
-        NameParts parts = parseDisplayName(displayName);
-        if (parts == null) {
-            callback.onResult(null, ERROR_INVALID);
-            return;
-        }
-        FirebaseDatabase db = database();
-        if (db == null) {
-            callback.onResult(null, "Firebase is unavailable right now.");
-            return;
-        }
-        db.getReference(NODE_USERS).child(parts.key)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        if (!snapshot.exists()) {
-                            callback.onResult(null, ERROR_NOT_EXISTS);
-                            return;
-                        }
-                        FriendProfile profile = new FriendProfile();
-                        profile.key = parts.key;
-                        profile.username = stringValue(snapshot, "username", parts.username);
-                        profile.tag = stringValue(snapshot, "tag", parts.tag);
-                        profile.displayName = stringValue(snapshot, "displayName", parts.displayName);
-                        if (TextUtils.isEmpty(profile.displayName)) {
-                            profile.displayName = profile.username + profile.tag;
-                        }
-                        callback.onResult(profile, null);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onResult(null, "Could not check that username: "
-                                + error.getMessage());
-                    }
-                });
-    }
-
-    // ─────────────────────────── actions ───────────────────────────
-
-    public static void sendFriendRequest(@Nullable String displayName,
-                                         @NonNull ActionCallback callback) {
-        requireReady(new ActionCallback() {
-            @Override
-            public void onComplete(boolean success, @Nullable String message) {
-                if (!success) {
-                    callback.onComplete(false, message);
-                    return;
-                }
-                final NameParts parts = parseDisplayName(displayName);
-                if (parts == null) {
-                    callback.onComplete(false, ERROR_INVALID);
-                    return;
-                }
-                if (parts.key.equals(sSelfKey)) {
-                    callback.onComplete(false, ERROR_SELF);
-                    return;
-                }
-                if (hasFriend(parts.key)) {
-                    callback.onComplete(false, ERROR_ALREADY_FRIEND);
-                    return;
-                }
-                findUser(displayName, new LookupCallback() {
-                    @Override
-                    public void onResult(@Nullable FriendProfile profile, @Nullable String error) {
-                        if (profile == null) {
-                            callback.onComplete(false, error == null ? ERROR_NOT_EXISTS : error);
-                            return;
-                        }
-                        Map<String, Object> request = new HashMap<>();
-                        request.put("fromKey", sSelfKey);
-                        request.put("fromUsername", sSelfUsername);
-                        request.put("fromTag", sSelfTag);
-                        request.put("fromDisplayName", sSelfDisplayName);
-                        request.put("toDisplayName", profile.displayName);
-                        request.put("status", "pending");
-                        request.put("viewed", false);
-                        request.put("createdAt", ServerValue.TIMESTAMP);
-
-                        database().getReference(NODE_REQUESTS).child(profile.key).child(sSelfKey)
-                                .setValue(request)
-                                .addOnCompleteListener(task -> {
-                                    if (task.isSuccessful()) {
-                                        callback.onComplete(true, "Friend request sent to "
-                                                + profile.displayName + ".");
-                                    } else {
-                                        callback.onComplete(false, "Could not send request: "
-                                                + taskException(task));
-                                    }
-                                });
-                    }
-                });
-            }
-        });
-    }
-
-    public static void acceptRequest(@Nullable FriendRequest request,
-                                     @NonNull ActionCallback callback) {
-        requireReady(new ActionCallback() {
-            @Override
-            public void onComplete(boolean success, @Nullable String message) {
-                if (!success) {
-                    callback.onComplete(false, message);
-                    return;
-                }
-                if (request == null || TextUtils.isEmpty(request.fromKey)) {
-                    callback.onComplete(false, "That friend request is no longer available.");
-                    return;
-                }
-                Map<String, Object> updates = new HashMap<>();
-                updates.put(NODE_FRIENDS + "/" + sSelfKey + "/" + request.fromKey,
-                        friendMap(request.fromKey, request.fromUsername, request.fromTag,
-                                request.fromDisplayName, false, "", "", null));
-                updates.put(NODE_FRIENDS + "/" + request.fromKey + "/" + sSelfKey,
-                        friendMap(sSelfKey, sSelfUsername, sSelfTag, sSelfDisplayName,
-                                false, "", "", null));
-                updates.put(NODE_REQUESTS + "/" + sSelfKey + "/" + request.fromKey, null);
-                updates.put(NODE_REQUESTS + "/" + request.fromKey + "/" + sSelfKey, null);
-
-                String inboxId = database().getReference(NODE_INBOX)
-                        .child(request.fromKey).push().getKey();
-                if (inboxId != null) {
-                    Map<String, Object> item = new HashMap<>();
-                    item.put("type", "friend_accepted");
-                    item.put("title", sSelfDisplayName + " accepted your friend request");
-                    item.put("body", "You are now friends. Open Friends to say hi.");
-                    item.put("fromKey", sSelfKey);
-                    item.put("createdAt", ServerValue.TIMESTAMP);
-                    item.put("read", false);
-                    updates.put(NODE_INBOX + "/" + request.fromKey + "/" + inboxId, item);
-                }
-
-                database().getReference().updateChildren(updates)
-                        .addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                callback.onComplete(true, "You are now friends with "
-                                        + request.fromDisplayName + ".");
-                            } else {
-                                callback.onComplete(false, "Could not accept request: "
-                                        + taskException(task));
-                            }
-                        });
-            }
-        });
-    }
-
-    public static void declineRequest(@Nullable FriendRequest request,
-                                      @NonNull ActionCallback callback) {
-        requireReady(new ActionCallback() {
-            @Override
-            public void onComplete(boolean success, @Nullable String message) {
-                if (!success) {
-                    callback.onComplete(false, message);
-                    return;
-                }
-                if (request == null || TextUtils.isEmpty(request.fromKey)) {
-                    callback.onComplete(false, "That friend request is no longer available.");
-                    return;
-                }
-                Map<String, Object> updates = new HashMap<>();
-                updates.put(NODE_REQUESTS + "/" + sSelfKey + "/" + request.fromKey, null);
-                updates.put(NODE_REQUESTS + "/" + request.fromKey + "/" + sSelfKey, null);
-                database().getReference().updateChildren(updates)
-                        .addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                callback.onComplete(true, "Friend request declined.");
-                            } else {
-                                callback.onComplete(false, "Could not decline request: "
-                                        + taskException(task));
-                            }
-                        });
-            }
-        });
-    }
-
-    public static void removeFriend(@Nullable String friendKey,
-                                    @Nullable ActionCallback callback) {
-        if (TextUtils.isEmpty(friendKey) || !isReady()) {
-            if (callback != null) callback.onComplete(false, "You are not signed in to friends.");
-            return;
-        }
-        Map<String, Object> updates = new HashMap<>();
-        updates.put(NODE_FRIENDS + "/" + sSelfKey + "/" + friendKey, null);
-        updates.put(NODE_FRIENDS + "/" + friendKey + "/" + sSelfKey, null);
-        database().getReference().updateChildren(updates)
-                .addOnCompleteListener(task -> {
-                    if (callback == null) return;
-                    if (task.isSuccessful()) {
-                        callback.onComplete(true, "Friend removed.");
-                    } else {
-                        callback.onComplete(false, "Could not remove friend: "
-                                + taskException(task));
-                    }
-                });
-    }
-
-    public static void setFriendMeta(@Nullable String friendKey, boolean favorite,
-                                     @Nullable String server, @Nullable String note) {
-        if (TextUtils.isEmpty(friendKey) || !isReady()) return;
-        Map<String, Object> values = new HashMap<>();
-        values.put("favorite", favorite);
-        values.put("server", server == null ? "" : server);
-        values.put("note", note == null ? "" : note);
-        database().getReference(NODE_FRIENDS).child(sSelfKey).child(friendKey)
-                .updateChildren(values);
-    }
-
-    /** Marks every incoming request/inbox item as viewed. Clears the red dot. */
-    public static void markInboxSeen() {
-        if (!isReady()) return;
-        Map<String, Object> updates = new HashMap<>();
-        synchronized (LOCK) {
-            for (FriendRequest request : sRequests) {
-                if ("pending".equals(request.status) && !request.viewed) {
-                    updates.put(NODE_REQUESTS + "/" + sSelfKey + "/" + request.fromKey
-                            + "/viewed", true);
-                }
-            }
-            for (InboxItem item : sInbox) {
-                if (!item.read) {
-                    updates.put(NODE_INBOX + "/" + sSelfKey + "/" + item.id + "/read", true);
-                }
-            }
-        }
-        if (!updates.isEmpty()) {
-            database().getReference().updateChildren(updates);
-        }
-    }
-
-    public static void markInboxItemRead(@Nullable String itemId) {
-        if (!isReady() || TextUtils.isEmpty(itemId)) return;
-        database().getReference(NODE_INBOX).child(sSelfKey).child(itemId)
-                .child("read").setValue(true);
-    }
-
-    /** Helper for admin/system notifications that should land in the Inbox. */
-    public static void pushInboxItem(@Nullable String toDisplayName, @Nullable String type,
-                                     @Nullable String title, @Nullable String body,
-                                     @Nullable ActionCallback callback) {
-        NameParts parts = parseDisplayName(toDisplayName);
-        if (parts == null) {
-            if (callback != null) callback.onComplete(false, ERROR_INVALID);
-            return;
-        }
-        FirebaseDatabase db = database();
-        if (db == null) {
-            if (callback != null) callback.onComplete(false, "Firebase is unavailable right now.");
-            return;
-        }
-        String itemId = db.getReference(NODE_INBOX).child(parts.key).push().getKey();
-        if (itemId == null) {
-            if (callback != null) callback.onComplete(false, "Could not create inbox item.");
-            return;
-        }
-        Map<String, Object> item = new HashMap<>();
-        item.put("type", type == null ? "system" : type);
-        item.put("title", title == null ? "" : title);
-        item.put("body", body == null ? "" : body);
-        item.put("createdAt", ServerValue.TIMESTAMP);
-        item.put("read", false);
-        db.getReference(NODE_INBOX).child(parts.key).child(itemId).setValue(item)
-                .addOnCompleteListener(task -> {
-                    if (callback == null) return;
-                    callback.onComplete(task.isSuccessful(),
-                            task.isSuccessful() ? "Inbox item delivered." : taskException(task));
-                });
-    }
-
-    // ─────────────────────────── identity ───────────────────────────
-
-    private static final class Identity {
-        final String key;
-        final String username;
-        final String tag;
-        final String displayName;
-
-        Identity(String key, String username, String tag, String displayName) {
-            this.key = key;
-            this.username = username;
-            this.tag = tag;
-            this.displayName = displayName;
-        }
-    }
-
     @Nullable
-    private static Identity resolveIdentity(@NonNull Context context, @Nullable String rawUsername) {
-        String raw = rawUsername;
-        if (TextUtils.isEmpty(raw)) {
-            try {
-                MinecraftAccount account = PojavProfile.getCurrentProfileContent(context, null);
-                if (account != null) raw = account.username;
-            } catch (Throwable ignored) { }
+    public static String validateFriendCode(@Nullable String rawCode) {
+        if (rawCode == null || rawCode.trim().isEmpty()) {
+            return "Enter a friend code, for example Name#1234.";
         }
-        String username = sanitizeUsername(raw);
-        if (username.isEmpty()) username = "Player";
-        while (username.length() < 4) username = username + "_";
-
-        SharedPreferences prefs = context.getSharedPreferences(PREF_IDENTITY, Context.MODE_PRIVATE);
-        String tagKey = KEY_TAG_PREFIX + username.toLowerCase(Locale.ROOT);
-        String suffix = prefs.getString(tagKey, null);
-        if (suffix == null) {
-            // One-time migration from the old local friend store.
-            try {
-                SharedPreferences legacy = context.getSharedPreferences(
-                        PREF_LEGACY_STORE, Context.MODE_PRIVATE);
-                String old = legacy.getString(KEY_LEGACY_TAG, null);
-                if (old != null && old.matches("[0-9]{4}")) suffix = old;
-            } catch (Throwable ignored) { }
+        String code = rawCode.trim();
+        int hash = code.indexOf('#');
+        if (hash < 0) {
+            return "Friend codes must end with # and four digits, for example Name#1234.";
         }
-        if (suffix == null || !suffix.matches("[0-9]{4}")) {
-            suffix = String.valueOf(1000 + new Random().nextInt(9000));
+        String name = code.substring(0, hash).trim();
+        String tag = code.substring(hash + 1).trim();
+        if (name.length() < 4) {
+            return "Usernames must be at least 4 letters long (e.g. Name#1234).";
         }
-        prefs.edit().putString(tagKey, suffix).apply();
-
-        String tag = "#" + suffix;
-        String displayName = username + tag;
-        String key = username.toLowerCase(Locale.ROOT) + "-" + suffix;
-        return new Identity(key, username, tag, displayName);
+        if (name.length() > 20) {
+            return "Usernames can be at most 20 characters before #.";
+        }
+        if (!name.matches("[A-Za-z0-9_]+")) {
+            return "Usernames can only use letters, numbers, and underscores.";
+        }
+        if (!tag.matches("[0-9]{4}")) {
+            return "Friend codes must end with # and four digits, for example Name#1234.";
+        }
+        if (!code.substring(hash + 1).equals(tag)) {
+            return "Friend codes must end with # and four digits, for example Name#1234.";
+        }
+        return null;
     }
 
-    @NonNull
-    private static String sanitizeUsername(@Nullable String raw) {
-        if (raw == null) return "";
-        String cleaned = raw.trim().replaceAll("[^A-Za-z0-9_]", "");
-        if (cleaned.length() > 16) cleaned = cleaned.substring(0, 16);
-        return cleaned;
+    public static boolean isValidFriendCode(@Nullable String rawCode) {
+        return validateFriendCode(rawCode) == null;
     }
 
-    // ─────────────────────────── Firebase plumbing ───────────────────────────
+    /** Firebase-safe key for a visible {@code Name#1234} code. */
+    public static String toUserKey(@NonNull String rawCode) {
+        String code = rawCode.trim();
+        int hash = code.indexOf('#');
+        if (hash < 0) {
+            return code.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        }
+        String name = code.substring(0, hash).trim().toLowerCase(Locale.ROOT);
+        String tag = code.substring(hash + 1).trim();
+        return name + "_" + tag;
+    }
 
-    @Nullable
-    private static FirebaseDatabase database() {
-        if (sDb != null) return sDb;
+    private static String resolveProfileUsername(@NonNull Context context) {
         try {
-            sDb = FirebaseDatabase.getInstance(DATABASE_URL);
-            try {
-                sDb.setPersistenceEnabled(true);
-            } catch (Throwable ignored) { }
-        } catch (Throwable t) {
-            Log.w(TAG, "Firebase database unavailable", t);
-            sDb = null;
-            notifyError("Could not reach the DEVIL friends database.");
-        }
-        return sDb;
-    }
-
-    private static void ensureUserRegistered(@NonNull FirebaseDatabase db, @NonNull Identity identity) {
-        DatabaseReference ref = db.getReference(NODE_USERS).child(identity.key);
-        ref.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                Map<String, Object> values = new HashMap<>();
-                values.put("key", identity.key);
-                values.put("username", identity.username);
-                values.put("tag", identity.tag);
-                values.put("displayName", identity.displayName);
-                values.put("lastSeen", ServerValue.TIMESTAMP);
-                if (!snapshot.exists()) {
-                    values.put("createdAt", ServerValue.TIMESTAMP);
-                    ref.setValue(values);
-                } else {
-                    ref.updateChildren(values);
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.w(TAG, "Could not register user: " + error.getMessage());
-            }
-        });
-    }
-
-    private static void attachListeners(@NonNull FirebaseDatabase db, @NonNull String selfKey) {
-        sRequestsRef = db.getReference(NODE_REQUESTS).child(selfKey);
-        sRequestsListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                List<FriendRequest> requests = new ArrayList<>();
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    FriendRequest request = toRequest(child);
-                    if (request != null && "pending".equals(request.status)) requests.add(request);
-                }
-                Collections.sort(requests, (a, b) -> Long.compare(b.createdAt, a.createdAt));
-                synchronized (LOCK) {
-                    sRequests.clear();
-                    sRequests.addAll(requests);
-                }
-                publishAll();
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.w(TAG, "Requests listener cancelled: " + error.getMessage());
-                notifyError("Friend requests could not be loaded: " + error.getMessage());
-            }
-        };
-        sRequestsRef.addValueEventListener(sRequestsListener);
-
-        sFriendsRef = db.getReference(NODE_FRIENDS).child(selfKey);
-        sFriendsListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                List<FriendProfile> friends = new ArrayList<>();
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    FriendProfile profile = toFriend(child);
-                    if (profile != null) friends.add(profile);
-                }
-                Collections.sort(friends, (a, b) -> {
-                    if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
-                    return a.fullName().compareToIgnoreCase(b.fullName());
-                });
-                synchronized (LOCK) {
-                    sFriends.clear();
-                    sFriends.addAll(friends);
-                }
-                publishAll();
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.w(TAG, "Friends listener cancelled: " + error.getMessage());
-                notifyError("Friends could not be loaded: " + error.getMessage());
-            }
-        };
-        sFriendsRef.addValueEventListener(sFriendsListener);
-
-        sInboxRef = db.getReference(NODE_INBOX).child(selfKey);
-        sInboxListener = new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                List<InboxItem> items = new ArrayList<>();
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    InboxItem item = toInboxItem(child);
-                    if (item != null) items.add(item);
-                }
-                Collections.sort(items, (a, b) -> Long.compare(b.createdAt, a.createdAt));
-                synchronized (LOCK) {
-                    sInbox.clear();
-                    sInbox.addAll(items);
-                }
-                publishAll();
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.w(TAG, "Inbox listener cancelled: " + error.getMessage());
-                notifyError("Inbox could not be loaded: " + error.getMessage());
-            }
-        };
-        sInboxRef.addValueEventListener(sInboxListener);
-    }
-
-    private static void detachListeners() {
-        try {
-            if (sRequestsRef != null && sRequestsListener != null) {
-                sRequestsRef.removeEventListener(sRequestsListener);
-            }
-            if (sFriendsRef != null && sFriendsListener != null) {
-                sFriendsRef.removeEventListener(sFriendsListener);
-            }
-            if (sInboxRef != null && sInboxListener != null) {
-                sInboxRef.removeEventListener(sInboxListener);
+            MinecraftAccount account = PojavProfile.getCurrentProfileContent(context, null);
+            if (account != null && !TextUtils.isEmpty(account.username)) {
+                return account.username.trim();
             }
         } catch (Throwable ignored) { }
-        sRequestsRef = null;
-        sFriendsRef = null;
-        sInboxRef = null;
-        sRequestsListener = null;
-        sFriendsListener = null;
-        sInboxListener = null;
+        return "Player";
     }
 
-    private static void publishAll() {
-        final List<FriendProfile> friends = getFriends();
-        final List<FriendRequest> requests = getRequests();
-        final List<InboxItem> items = getInbox();
-        final int unread = getUnreadCount();
-        MAIN.post(() -> {
-            for (Listener listener : LISTENERS) {
-                listener.onFriendsChanged(friends);
-                listener.onRequestsChanged(requests);
-                listener.onInboxChanged(items);
-                listener.onUnreadChanged(unread);
-            }
-        });
-    }
-
-    private static void notifyError(@NonNull String message) {
-        MAIN.post(() -> {
-            for (Listener listener : LISTENERS) {
-                listener.onError(message);
-            }
-        });
-    }
-
-    private static void requireReady(@NonNull ActionCallback callback) {
-        if (!isReady()) {
-            callback.onComplete(false, "Open a Minecraft account first to use friends.");
-        } else {
-            callback.onComplete(true, null);
+    private static String ensureTag(@NonNull Context context) {
+        SharedPreferences identity = context.getSharedPreferences(IDENTITY_PREFS, Context.MODE_PRIVATE);
+        SharedPreferences legacy = context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE);
+        String tag = identity.getString(KEY_TAG, null);
+        String legacyTag = legacy.getString(KEY_TAG, null);
+        if (isValidTag(legacyTag)) {
+            // Keep the code the player already shared before the cloud migration.
+            tag = legacyTag;
         }
+        if (!isValidTag(tag)) {
+            tag = String.valueOf(1000 + RANDOM.nextInt(9000));
+        }
+        if (!tag.equals(identity.getString(KEY_TAG, null))) {
+            identity.edit().putString(KEY_TAG, tag).apply();
+        }
+        if (!tag.equals(legacyTag)) {
+            legacy.edit().putString(KEY_TAG, tag).apply();
+        }
+        return tag;
     }
 
-    private static boolean hasFriend(@Nullable String friendKey) {
-        if (TextUtils.isEmpty(friendKey)) return false;
-        synchronized (LOCK) {
-            for (FriendProfile friend : sFriends) {
-                if (friend.key.equals(friendKey)) return true;
+    private static boolean isValidTag(@Nullable String tag) {
+        return tag != null && tag.matches("[0-9]{4}");
+    }
+
+    // ─────────────────────────── database helpers ───────────────────────────
+
+    private static DatabaseReference root() {
+        FirebaseDatabase database = sDatabase;
+        if (database == null) {
+            synchronized (FirebaseFriendsRepository.class) {
+                database = sDatabase;
+                if (database == null) {
+                    database = FirebaseDatabase.getInstance(DATABASE_URL);
+                    sDatabase = database;
+                }
             }
         }
-        return false;
+        return database.getReference();
     }
 
-    private static Map<String, Object> friendMap(@NonNull String key, @Nullable String username,
-                                                  @Nullable String tag, @Nullable String displayName,
-                                                  boolean favorite, @Nullable String server,
-                                                  @Nullable String note, @Nullable Long addedAt) {
-        Map<String, Object> values = new HashMap<>();
-        values.put("key", key);
-        values.put("username", username == null ? "" : username);
-        values.put("tag", tag == null ? "" : tag);
-        values.put("displayName", displayName == null ? "" : displayName);
-        values.put("favorite", favorite);
-        values.put("server", server == null ? "" : server);
-        values.put("note", note == null ? "" : note);
-        values.put("since", addedAt == null ? ServerValue.TIMESTAMP : addedAt);
-        return values;
+    private static String string(DataSnapshot snapshot, String key) {
+        if (snapshot == null) return "";
+        Object value = snapshot.child(key).getValue();
+        return value == null ? "" : String.valueOf(value);
     }
 
-    @Nullable
-    private static FriendProfile toFriend(@NonNull DataSnapshot snapshot) {
-        String key = snapshot.getKey();
-        if (TextUtils.isEmpty(key)) return null;
-        FriendProfile profile = new FriendProfile();
-        profile.key = key;
-        profile.username = stringValue(snapshot, "username", "");
-        profile.tag = stringValue(snapshot, "tag", "");
-        profile.displayName = stringValue(snapshot, "displayName", "");
-        if (TextUtils.isEmpty(profile.displayName)) {
-            profile.displayName = profile.username + profile.tag;
+    private static long longValue(DataSnapshot snapshot, String key) {
+        if (snapshot == null) return 0L;
+        Object value = snapshot.child(key).getValue();
+        if (value instanceof Number) return ((Number) value).longValue();
+        if (value != null) {
+            try { return Long.parseLong(String.valueOf(value)); } catch (Throwable ignored) { }
         }
-        profile.favorite = booleanValue(snapshot, "favorite", false);
-        profile.server = stringValue(snapshot, "server", "");
-        profile.note = stringValue(snapshot, "note", "");
-        profile.addedAt = longValue(snapshot, "since", 0L);
-        return profile;
+        return 0L;
     }
 
-    @Nullable
-    private static FriendRequest toRequest(@NonNull DataSnapshot snapshot) {
-        String key = snapshot.getKey();
-        if (TextUtils.isEmpty(key)) return null;
+    private static boolean boolValue(DataSnapshot snapshot, String key) {
+        if (snapshot == null) return false;
+        Object value = snapshot.child(key).getValue();
+        if (value instanceof Boolean) return (Boolean) value;
+        return value != null && Boolean.parseBoolean(String.valueOf(value));
+    }
+
+    private static FriendProfile friendFrom(DataSnapshot snapshot, String fallbackKey) {
+        FriendProfile friend = new FriendProfile();
+        friend.key = snapshot.getKey() != null ? snapshot.getKey() : fallbackKey;
+        friend.username = string(snapshot, "username");
+        friend.tag = string(snapshot, "tag");
+        friend.server = string(snapshot, "server");
+        friend.note = string(snapshot, "note");
+        friend.favorite = boolValue(snapshot, "favorite");
+        friend.addedAt = longValue(snapshot, "addedAt");
+        friend.lastSeenAt = longValue(snapshot, "lastSeenAt");
+        if (TextUtils.isEmpty(friend.username)) {
+            String fullCode = string(snapshot, "fullCode");
+            int hash = fullCode.indexOf('#');
+            if (hash > 0) {
+                friend.username = fullCode.substring(0, hash);
+                if (TextUtils.isEmpty(friend.tag)) friend.tag = fullCode.substring(hash + 1);
+            }
+        }
+        return friend;
+    }
+
+    private static FriendRequest requestFrom(DataSnapshot snapshot) {
         FriendRequest request = new FriendRequest();
-        request.id = key;
-        request.fromKey = stringValue(snapshot, "fromKey", key);
-        request.fromUsername = stringValue(snapshot, "fromUsername", "");
-        request.fromTag = stringValue(snapshot, "fromTag", "");
-        request.fromDisplayName = stringValue(snapshot, "fromDisplayName", "");
-        request.toDisplayName = stringValue(snapshot, "toDisplayName", "");
-        request.status = stringValue(snapshot, "status", "pending");
-        request.viewed = booleanValue(snapshot, "viewed", false);
-        request.createdAt = longValue(snapshot, "createdAt", 0L);
-        if (TextUtils.isEmpty(request.fromDisplayName)) {
-            request.fromDisplayName = request.fromUsername + request.fromTag;
+        request.fromKey = snapshot.getKey() != null ? snapshot.getKey() : string(snapshot, "fromKey");
+        request.username = string(snapshot, "username");
+        request.tag = string(snapshot, "tag");
+        request.message = string(snapshot, "message");
+        request.server = string(snapshot, "server");
+        request.note = string(snapshot, "note");
+        request.createdAt = longValue(snapshot, "createdAt");
+        if (TextUtils.isEmpty(request.username)) {
+            String fullCode = string(snapshot, "fullCode");
+            int hash = fullCode.indexOf('#');
+            if (hash > 0) {
+                request.username = fullCode.substring(0, hash);
+                if (TextUtils.isEmpty(request.tag)) request.tag = fullCode.substring(hash + 1);
+            }
         }
         return request;
     }
 
-    @Nullable
-    private static InboxItem toInboxItem(@NonNull DataSnapshot snapshot) {
-        String key = snapshot.getKey();
-        if (TextUtils.isEmpty(key)) return null;
+    private static InboxItem inboxItemFrom(DataSnapshot snapshot) {
         InboxItem item = new InboxItem();
-        item.id = key;
-        item.type = stringValue(snapshot, "type", "system");
-        item.title = stringValue(snapshot, "title", "");
-        item.body = stringValue(snapshot, "body", "");
-        item.fromKey = stringValue(snapshot, "fromKey", "");
-        item.createdAt = longValue(snapshot, "createdAt", 0L);
-        item.read = booleanValue(snapshot, "read", false);
+        item.id = snapshot.getKey() != null ? snapshot.getKey() : "";
+        item.title = string(snapshot, "title");
+        item.message = string(snapshot, "message");
+        item.type = string(snapshot, "type");
+        item.url = string(snapshot, "url");
+        item.read = boolValue(snapshot, "read");
+        item.createdAt = longValue(snapshot, "createdAt");
+        if (TextUtils.isEmpty(item.type)) item.type = "message";
         return item;
     }
 
-    private static String stringValue(@NonNull DataSnapshot snapshot, @NonNull String key,
-                                      @NonNull String fallback) {
-        Object value = snapshot.child(key).getValue();
-        if (value == null) return fallback;
-        String text = String.valueOf(value);
-        return text.isEmpty() ? fallback : text;
+    private static Map<String, Object> friendValues(String username, String tag, String server,
+                                                   String note, long addedAt, boolean favorite) {
+        Map<String, Object> values = new HashMap<>();
+        values.put("username", username);
+        values.put("tag", tag);
+        values.put("fullCode", TextUtils.isEmpty(tag) ? username : username + "#" + tag);
+        values.put("server", server == null ? "" : server);
+        values.put("note", note == null ? "" : note);
+        values.put("favorite", favorite);
+        values.put("addedAt", addedAt);
+        return values;
     }
 
-    private static boolean booleanValue(@NonNull DataSnapshot snapshot, @NonNull String key,
-                                        boolean fallback) {
-        Object value = snapshot.child(key).getValue();
-        if (value instanceof Boolean) return (Boolean) value;
-        if (value != null) return Boolean.parseBoolean(String.valueOf(value));
-        return fallback;
-    }
+    // ─────────────────────────── account registration ───────────────────────────
 
-    private static long longValue(@NonNull DataSnapshot snapshot, @NonNull String key,
-                                  long fallback) {
-        Object value = snapshot.child(key).getValue();
-        if (value instanceof Number) return ((Number) value).longValue();
-        return fallback;
-    }
-
-    private static String taskException(@NonNull com.google.android.gms.tasks.Task<?> task) {
-        if (task.getException() != null && task.getException().getMessage() != null) {
-            return task.getException().getMessage();
+    /**
+     * Registers (or refreshes) the current player under {@code /users}. This is
+     * what makes a friend code discoverable by other players.
+     */
+    public void ensureCurrentUser(@NonNull Context context, @NonNull Callback<SelfIdentity> callback) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            callback.onError(self.validationError != null
+                    ? self.validationError
+                    : "Your username must be at least 4 letters long.");
+            return;
         }
-        return "Firebase request failed.";
+        try {
+            final DatabaseReference userRef = root().child(NODE_USERS).child(self.userKey);
+            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    long now = System.currentTimeMillis();
+                    Map<String, Object> values = new HashMap<>();
+                    values.put("username", self.username);
+                    values.put("tag", self.tag);
+                    values.put("fullCode", self.fullCode);
+                    values.put("lastSeenAt", now);
+                    if (!snapshot.exists()) values.put("createdAt", now);
+                    userRef.updateChildren(values).addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            callback.onSuccess(self);
+                        } else {
+                            callback.onError("Could not sync your account with Firebase.");
+                        }
+                    });
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    callback.onError("Could not reach Firebase: " + error.getMessage());
+                }
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    /**
+     * Looks a visible friend code up in {@code /users}. A missing record is
+     * reported as the required "User does not exist" error.
+     */
+    public void findUser(@Nullable String rawCode, @NonNull Callback<FriendProfile> callback) {
+        String validation = validateFriendCode(rawCode);
+        if (validation != null) {
+            callback.onError(validation);
+            return;
+        }
+        final String code = rawCode.trim();
+        final String key = toUserKey(code);
+        try {
+            root().child(NODE_USERS).child(key)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            if (!snapshot.exists()) {
+                                callback.onError("User does not exist");
+                                return;
+                            }
+                            FriendProfile profile = friendFrom(snapshot, key);
+                            if (TextUtils.isEmpty(profile.username)) profile.username = code;
+                            callback.onSuccess(profile);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            callback.onError("Could not check that user: " + error.getMessage());
+                        }
+                    });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    // ─────────────────────────── friend requests ───────────────────────────
+
+    public void sendFriendRequest(@NonNull Context context, @Nullable String rawCode,
+                                  @Nullable String server, @Nullable String note,
+                                  @NonNull Callback<FriendProfile> callback) {
+        String validation = validateFriendCode(rawCode);
+        if (validation != null) {
+            callback.onError(validation);
+            return;
+        }
+        final String code = rawCode.trim();
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            callback.onError(self.validationError != null
+                    ? self.validationError
+                    : "Your username must be at least 4 letters long.");
+            return;
+        }
+        final String targetKey = toUserKey(code);
+        if (targetKey.equals(self.userKey)) {
+            callback.onError("You cannot add yourself.");
+            return;
+        }
+
+        ensureCurrentUser(context, new Callback<SelfIdentity>() {
+            @Override
+            public void onSuccess(SelfIdentity value) {
+                lookupThenSend(self, targetKey, code, server, note, callback);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    private void lookupThenSend(SelfIdentity self, String targetKey, String code,
+                                @Nullable String server, @Nullable String note,
+                                Callback<FriendProfile> callback) {
+        try {
+            DatabaseReference users = root().child(NODE_USERS).child(targetKey);
+            users.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot userSnapshot) {
+                    if (!userSnapshot.exists()) {
+                        callback.onError("User does not exist");
+                        return;
+                    }
+                    final FriendProfile target = friendFrom(userSnapshot, targetKey);
+                    if (TextUtils.isEmpty(target.username)) target.username = code;
+                    if (TextUtils.isEmpty(target.tag)) {
+                        int hash = code.indexOf('#');
+                        if (hash > 0) target.tag = code.substring(hash + 1);
+                    }
+                    checkExisting(self, target, server, note, callback);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    callback.onError("Could not check that user: " + error.getMessage());
+                }
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    private void checkExisting(SelfIdentity self, FriendProfile target, @Nullable String server,
+                               @Nullable String note, Callback<FriendProfile> callback) {
+        DatabaseReference friendsRef = root().child(NODE_FRIENDS).child(self.userKey)
+                .child(target.key);
+        friendsRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot friendSnapshot) {
+                if (friendSnapshot.exists()) {
+                    callback.onError(target.username + " is already in your friends list.");
+                    return;
+                }
+                DatabaseReference pendingRef = root().child(NODE_REQUESTS).child(target.key)
+                        .child(self.userKey);
+                pendingRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot requestSnapshot) {
+                        if (requestSnapshot.exists()) {
+                            callback.onError("Friend request already sent to " + target.username + ".");
+                            return;
+                        }
+                        writeRequest(self, target, server, note, callback);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onError("Could not check pending requests: " + error.getMessage());
+                    }
+                });
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onError("Could not check your friends list: " + error.getMessage());
+            }
+        });
+    }
+
+    private void writeRequest(SelfIdentity self, FriendProfile target, @Nullable String server,
+                              @Nullable String note, Callback<FriendProfile> callback) {
+        long now = System.currentTimeMillis();
+        Map<String, Object> values = new HashMap<>();
+        values.put("fromKey", self.userKey);
+        values.put("username", self.username);
+        values.put("tag", self.tag);
+        values.put("fullCode", self.fullCode);
+        values.put("message", note == null ? "" : note);
+        values.put("server", server == null ? "" : server);
+        values.put("note", note == null ? "" : note);
+        values.put("createdAt", now);
+        values.put("status", "pending");
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("/" + NODE_REQUESTS + "/" + target.key + "/" + self.userKey, values);
+        updates.put("/" + NODE_REQUESTS_SENT + "/" + self.userKey + "/" + target.key, values);
+        try {
+            root().updateChildren(updates).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    callback.onSuccess(target);
+                } else {
+                    callback.onError("Could not send the friend request.");
+                }
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    public void acceptRequest(@NonNull Context context, @NonNull FriendRequest request,
+                              @NonNull Callback<Void> callback) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            callback.onError(self.validationError != null
+                    ? self.validationError : "Could not resolve your account.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("/" + NODE_FRIENDS + "/" + self.userKey + "/" + request.fromKey,
+                friendValues(request.username, request.tag, request.server, request.note,
+                        now, false));
+        updates.put("/" + NODE_FRIENDS + "/" + request.fromKey + "/" + self.userKey,
+                friendValues(self.username, self.tag, "", "", now, false));
+        updates.put("/" + NODE_REQUESTS + "/" + self.userKey + "/" + request.fromKey, null);
+        updates.put("/" + NODE_REQUESTS_SENT + "/" + request.fromKey + "/" + self.userKey, null);
+        Map<String, Object> inboxItem = new HashMap<>();
+        inboxItem.put("title", "Friend request accepted");
+        inboxItem.put("message", self.username + "#" + self.tag
+                + " accepted your friend request. You can now join each other's servers.");
+        inboxItem.put("type", "friend");
+        inboxItem.put("read", false);
+        inboxItem.put("createdAt", now);
+        updates.put("/" + NODE_INBOX + "/" + request.fromKey + "/accepted_" + self.userKey
+                + "_" + now, inboxItem);
+        try {
+            root().updateChildren(updates).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) callback.onSuccess(null);
+                else callback.onError("Could not accept that request.");
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    public void declineRequest(@NonNull Context context, @NonNull FriendRequest request,
+                               @NonNull Callback<Void> callback) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            callback.onError(self.validationError != null
+                    ? self.validationError : "Could not resolve your account.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("/" + NODE_REQUESTS + "/" + self.userKey + "/" + request.fromKey, null);
+        updates.put("/" + NODE_REQUESTS_SENT + "/" + request.fromKey + "/" + self.userKey, null);
+        try {
+            root().updateChildren(updates).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) callback.onSuccess(null);
+                else callback.onError("Could not decline that request.");
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    // ─────────────────────────── friend roster operations ───────────────────────────
+
+    public void removeFriend(@NonNull Context context, @NonNull String friendKey,
+                             @NonNull Callback<Void> callback) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (TextUtils.isEmpty(friendKey)) {
+            callback.onError("That friend no longer exists.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("/" + NODE_FRIENDS + "/" + self.userKey + "/" + friendKey, null);
+        updates.put("/" + NODE_FRIENDS + "/" + friendKey + "/" + self.userKey, null);
+        try {
+            root().updateChildren(updates).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) callback.onSuccess(null);
+                else callback.onError("Could not remove that friend.");
+            });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    public void setFavorite(@NonNull Context context, @NonNull String friendKey,
+                            boolean favorite) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (TextUtils.isEmpty(friendKey)) return;
+        try {
+            root().child(NODE_FRIENDS).child(self.userKey).child(friendKey)
+                    .child("favorite").setValue(favorite);
+        } catch (Throwable ignored) { }
+    }
+
+    public void updateFriendDetails(@NonNull Context context, @NonNull String friendKey,
+                                    @Nullable String server, @Nullable String note,
+                                    @NonNull Callback<Void> callback) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (TextUtils.isEmpty(friendKey)) {
+            callback.onError("That friend no longer exists.");
+            return;
+        }
+        Map<String, Object> values = new HashMap<>();
+        values.put("server", server == null ? "" : server);
+        values.put("note", note == null ? "" : note);
+        try {
+            root().child(NODE_FRIENDS).child(self.userKey).child(friendKey)
+                    .updateChildren(values).addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) callback.onSuccess(null);
+                        else callback.onError("Could not update that friend.");
+                    });
+        } catch (Throwable t) {
+            callback.onError("Cloud friends are unavailable right now.");
+        }
+    }
+
+    // ─────────────────────────── realtime listeners ───────────────────────────
+
+    public ListenerHandle watchFriends(@NonNull Context context,
+                                       @NonNull ValueListener<List<FriendProfile>> listener) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+        try {
+            final DatabaseReference ref = root().child(NODE_FRIENDS).child(self.userKey);
+            final ValueEventListener valueListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    List<FriendProfile> friends = new ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        FriendProfile friend = friendFrom(child, child.getKey());
+                        if (!TextUtils.isEmpty(friend.username)) friends.add(friend);
+                    }
+                    listener.onValue(friends);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    listener.onValue(Collections.emptyList());
+                }
+            };
+            ref.addValueEventListener(valueListener);
+            return () -> ref.removeEventListener(valueListener);
+        } catch (Throwable t) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+    }
+
+    public ListenerHandle watchIncomingRequests(@NonNull Context context,
+                                                @NonNull ValueListener<List<FriendRequest>> listener) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+        try {
+            final DatabaseReference ref = root().child(NODE_REQUESTS).child(self.userKey);
+            final ValueEventListener valueListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    List<FriendRequest> requests = new ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        FriendRequest request = requestFrom(child);
+                        if (!TextUtils.isEmpty(request.username)) requests.add(request);
+                    }
+                    Collections.sort(requests, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+                    listener.onValue(requests);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    listener.onValue(Collections.emptyList());
+                }
+            };
+            ref.addValueEventListener(valueListener);
+            return () -> ref.removeEventListener(valueListener);
+        } catch (Throwable t) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+    }
+
+    public ListenerHandle watchInbox(@NonNull Context context,
+                                     @NonNull ValueListener<List<InboxItem>> listener) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+        try {
+            final DatabaseReference ref = root().child(NODE_INBOX).child(self.userKey);
+            final ValueEventListener valueListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    List<InboxItem> items = new ArrayList<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        InboxItem item = inboxItemFrom(child);
+                        if (!TextUtils.isEmpty(item.title) || !TextUtils.isEmpty(item.message)) {
+                            items.add(item);
+                        }
+                    }
+                    Collections.sort(items, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+                    listener.onValue(items);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    listener.onValue(Collections.emptyList());
+                }
+            };
+            ref.addValueEventListener(valueListener);
+            return () -> ref.removeEventListener(valueListener);
+        } catch (Throwable t) {
+            listener.onValue(Collections.emptyList());
+            return NO_OP_HANDLE;
+        }
+    }
+
+    /**
+     * Watch the two counters that drive the red dot: pending friend requests
+     * plus unread inbox items. The request counter clears when the inbox is
+     * opened; inbox items clear when they are marked as read.
+     */
+    public ListenerHandle watchUnread(@NonNull Context context,
+                                      @NonNull ValueListener<UnreadState> listener) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid) {
+            listener.onValue(new UnreadState(0, 0));
+            return NO_OP_HANDLE;
+        }
+        final int[] counts = new int[]{0, 0};
+        final boolean[] received = new boolean[]{false, false};
+        final DatabaseReference requestsRef = root().child(NODE_REQUESTS).child(self.userKey);
+        final DatabaseReference inboxRef = root().child(NODE_INBOX).child(self.userKey);
+
+        final ValueEventListener requestsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int count = 0;
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    // Requests stay "unread" until the Inbox is opened and the
+                    // seen flag is written back to RTDB.
+                    if (!boolValue(child, "seen")) count++;
+                }
+                counts[0] = count;
+                received[0] = true;
+                if (received[0] && received[1]) {
+                    listener.onValue(new UnreadState(counts[0], counts[1]));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                received[0] = true;
+                if (received[0] && received[1]) {
+                    listener.onValue(new UnreadState(counts[0], counts[1]));
+                }
+            }
+        };
+
+        final ValueEventListener inboxListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int count = 0;
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    if (!boolValue(child, "read")) count++;
+                }
+                counts[1] = count;
+                received[1] = true;
+                if (received[0] && received[1]) {
+                    listener.onValue(new UnreadState(counts[0], counts[1]));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                received[1] = true;
+                if (received[0] && received[1]) {
+                    listener.onValue(new UnreadState(counts[0], counts[1]));
+                }
+            }
+        };
+
+        try {
+            requestsRef.addValueEventListener(requestsListener);
+            inboxRef.addValueEventListener(inboxListener);
+        } catch (Throwable t) {
+            listener.onValue(new UnreadState(0, 0));
+            return NO_OP_HANDLE;
+        }
+        return () -> {
+            requestsRef.removeEventListener(requestsListener);
+            inboxRef.removeEventListener(inboxListener);
+        };
+    }
+
+    // ─────────────────────────── inbox read state ───────────────────────────
+
+    /**
+     * Called when the inbox screen is opened: clears the red dot by marking
+     * every current inbox item read and remembering when requests were seen.
+     */
+    public void markInboxViewed(@NonNull Context context) {
+        final SelfIdentity self = resolveIdentity(context);
+        long now = System.currentTimeMillis();
+        context.getSharedPreferences(IDENTITY_PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_SEEN_REQUESTS, now)
+                .putLong(KEY_SEEN_ITEMS, now)
+                .apply();
+        if (!self.valid) return;
+        try {
+            root().child(NODE_USERS).child(self.userKey).child("inboxSeenAt").setValue(now);
+            final DatabaseReference inboxRef = root().child(NODE_INBOX).child(self.userKey);
+            inboxRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    Map<String, Object> updates = new HashMap<>();
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        if (!boolValue(child, "read")) {
+                            String id = child.getKey();
+                            if (id == null) continue;
+                            updates.put("/" + NODE_INBOX + "/" + self.userKey + "/" + id + "/read", true);
+                            updates.put("/" + NODE_INBOX + "/" + self.userKey + "/" + id + "/readAt", now);
+                        }
+                    }
+                    if (!updates.isEmpty()) root().updateChildren(updates);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) { }
+            });
+
+            // Friend requests use a per-request "seen" flag so the red dot
+            // clears immediately, for every device, once the Inbox is opened.
+            root().child(NODE_REQUESTS).child(self.userKey)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            Map<String, Object> updates = new HashMap<>();
+                            for (DataSnapshot child : snapshot.getChildren()) {
+                                if (!boolValue(child, "seen")) {
+                                    String id = child.getKey();
+                                    if (id == null) continue;
+                                    updates.put("/" + NODE_REQUESTS + "/" + self.userKey
+                                            + "/" + id + "/seen", true);
+                                    updates.put("/" + NODE_REQUESTS + "/" + self.userKey
+                                            + "/" + id + "/seenAt", now);
+                                }
+                            }
+                            if (!updates.isEmpty()) root().updateChildren(updates);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) { }
+                    });
+        } catch (Throwable ignored) { }
+    }
+
+    public void markInboxItemRead(@NonNull Context context, @NonNull String itemId) {
+        final SelfIdentity self = resolveIdentity(context);
+        if (!self.valid || TextUtils.isEmpty(itemId)) return;
+        try {
+            Map<String, Object> values = new HashMap<>();
+            values.put("read", true);
+            values.put("readAt", System.currentTimeMillis());
+            root().child(NODE_INBOX).child(self.userKey).child(itemId)
+                    .updateChildren(values);
+        } catch (Throwable ignored) { }
     }
 }
