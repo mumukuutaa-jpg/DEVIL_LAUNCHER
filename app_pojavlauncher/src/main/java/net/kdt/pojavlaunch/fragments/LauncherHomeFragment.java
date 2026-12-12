@@ -895,6 +895,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // popup also re-checks itself — once seen it never returns here.
         final View root = getView();
         if (root != null) {
+            // Keep the friends/inbox dot honest after returning from Inbox.
+            View friendsUnread = root.findViewById(R.id.lh_friends_unread);
+            if (friendsUnread != null) {
+                friendsUnread.setVisibility(
+                        net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount() > 0
+                                ? View.VISIBLE : View.GONE);
+            }
             root.post(() -> {
                 if (!isAdded() || getActivity() == null) return;
                 if (PlusWelcomeDialog.maybeShow(getActivity())) return;
