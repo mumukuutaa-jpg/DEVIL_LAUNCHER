@@ -1,0 +1,655 @@
+package net.kdt.pojavlaunch.fragments;
+
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.inputmethod.EditorInfo;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.UiMotion;
+import net.kdt.pojavlaunch.remote.FirebaseChatManager;
+import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * DEVIL LAUNCHER PRO — Chats hub.
+ *
+ * <p>One screen for real-time 1-on-1 DMs and named group chats, backed by the
+ * same Firebase Realtime Database instance as the friends roster. The top
+ * segmented control lists both chat kinds (DIRECT / GROUPS); tapping a row
+ * opens the live thread with sender name, timestamp and message bubbles.</p>
+ */
+public class ChatsFragment extends Fragment {
+
+    public static final String TAG = "ChatsFragment";
+    public static final String EXTRA_CHAT_ID = "extra_chat_id";
+    public static final String EXTRA_CHAT_TITLE = "extra_chat_title";
+
+    private static final int TAB_DIRECT = 0;
+    private static final int TAB_GROUPS = 1;
+
+    private FirebaseSocialManager.Identity mIdentity;
+    private FirebaseChatManager.ChatListSession mListSession;
+    private FirebaseChatManager.ThreadSession mThreadSession;
+    private FirebaseSocialManager.Session mPickerSession;
+    private Dialog mPickerDialog;
+
+    private final List<FirebaseChatManager.ChatSummary> mAllChats = new ArrayList<>();
+    private final List<FirebaseChatManager.ChatSummary> mVisibleChats = new ArrayList<>();
+    private final List<FirebaseChatManager.Message> mMessages = new ArrayList<>();
+
+    private ChatAdapter mChatAdapter;
+    private MessageAdapter mMessageAdapter;
+
+    private View mListPane, mThreadPane;
+    private TextView mTabDirect, mTabGroups, mChatsSummary;
+    private TextView mEmptyTitle, mEmptySubtitle;
+    private View mEmptyState;
+    private RecyclerView mChatRecycler;
+    private RecyclerView mMessageRecycler;
+    private View mThreadEmpty;
+    private TextView mThreadTitle, mThreadSubtitle;
+    private EditText mComposer;
+    private TextView mSendButton;
+
+    private int mTab = TAB_DIRECT;
+    private int mLastMessageCount = 0;
+    private boolean mSending = false;
+    private String mOpenChatId;
+    private String mOpenChatTitle = "";
+
+    private final FirebaseChatManager.ChatListListener mListListener =
+            new FirebaseChatManager.ChatListListener() {
+                @Override
+                public void onChats(@NonNull List<FirebaseChatManager.ChatSummary> chats) {
+                    mAllChats.clear();
+                    mAllChats.addAll(chats);
+                    applyFilter();
+                }
+
+                @Override
+                public void onError(@NonNull String message) {
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                    }
+                }
+            };
+
+    public ChatsFragment() {
+        super(R.layout.fragment_chats);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
+        FirebaseSocialManager.registerSelf(requireContext(), mIdentity, null);
+
+        view.findViewById(R.id.chats_back_button).setOnClickListener(v -> navigateBack());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (mThreadPane != null && mThreadPane.getVisibility() == View.VISIBLE) {
+                            closeThread();
+                        } else {
+                            navigateBack();
+                        }
+                    }
+                });
+
+        mListPane = view.findViewById(R.id.chats_list_pane);
+        mThreadPane = view.findViewById(R.id.chats_thread_pane);
+        mTabDirect = view.findViewById(R.id.chats_tab_direct);
+        mTabGroups = view.findViewById(R.id.chats_tab_groups);
+        mChatsSummary = view.findViewById(R.id.chats_summary);
+        mEmptyState = view.findViewById(R.id.chats_empty);
+        mEmptyTitle = view.findViewById(R.id.chats_empty_title);
+        mEmptySubtitle = view.findViewById(R.id.chats_empty_subtitle);
+        mThreadTitle = view.findViewById(R.id.chats_thread_title);
+        mThreadSubtitle = view.findViewById(R.id.chats_thread_subtitle);
+        mThreadEmpty = view.findViewById(R.id.chats_thread_empty);
+        mComposer = view.findViewById(R.id.chats_composer);
+        mSendButton = view.findViewById(R.id.chats_send);
+
+        View newDirect = view.findViewById(R.id.chats_new_direct);
+        View newGroup = view.findViewById(R.id.chats_new_group);
+        View threadBack = view.findViewById(R.id.chats_thread_back);
+        UiMotion.pressFeedback(mTabDirect, mTabGroups, newDirect, newGroup, threadBack,
+                mSendButton);
+        mTabDirect.setOnClickListener(v -> selectTab(TAB_DIRECT));
+        mTabGroups.setOnClickListener(v -> selectTab(TAB_GROUPS));
+        newDirect.setOnClickListener(v -> showPickerDialog(false));
+        newGroup.setOnClickListener(v -> showPickerDialog(true));
+        threadBack.setOnClickListener(v -> closeThread());
+        mSendButton.setOnClickListener(v -> sendCurrentMessage());
+
+        mChatRecycler = view.findViewById(R.id.chats_recycler);
+        mChatRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mChatAdapter = new ChatAdapter();
+        mChatRecycler.setAdapter(mChatAdapter);
+
+        LinearLayoutManager messageLayout = new LinearLayoutManager(requireContext());
+        messageLayout.setStackFromEnd(true);
+        mMessageRecycler = view.findViewById(R.id.chats_messages);
+        mMessageRecycler.setLayoutManager(messageLayout);
+        mMessageAdapter = new MessageAdapter();
+        mMessageRecycler.setAdapter(mMessageAdapter);
+
+        mComposer.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                sendCurrentMessage();
+                return true;
+            }
+            return false;
+        });
+
+        selectTab(TAB_DIRECT);
+        applyFilter();
+
+        mListSession = new FirebaseChatManager.ChatListSession(mIdentity, mListListener);
+        mListSession.start();
+
+        String chatId = null;
+        String chatTitle = null;
+        Bundle args = getArguments();
+        if (args != null) {
+            chatId = args.getString(EXTRA_CHAT_ID);
+            chatTitle = args.getString(EXTRA_CHAT_TITLE);
+        }
+        if (!TextUtils.isEmpty(chatId)) {
+            openThread(chatId, chatTitle);
+        }
+    }
+
+    // ───────────────────────── navigation ─────────────────────────
+
+    private void selectTab(int tab) {
+        mTab = tab;
+        mTabDirect.setSelected(tab == TAB_DIRECT);
+        mTabGroups.setSelected(tab == TAB_GROUPS);
+        mTabDirect.setTextColor(tab == TAB_DIRECT ? Color.WHITE : 0xFFD9C3C9);
+        mTabGroups.setTextColor(tab == TAB_GROUPS ? Color.WHITE : 0xFFD9C3C9);
+        applyFilter();
+    }
+
+    private void navigateBack() {
+        if (!isAdded()) return;
+        Fragment parent = getParentFragment();
+        if (parent != null) {
+            parent.getChildFragmentManager().popBackStackImmediate();
+        } else {
+            Tools.removeCurrentFragment(requireActivity());
+        }
+    }
+
+    private void applyFilter() {
+        mVisibleChats.clear();
+        int directCount = 0;
+        int groupCount = 0;
+        for (FirebaseChatManager.ChatSummary chat : mAllChats) {
+            if (chat.isGroup()) groupCount++;
+            else directCount++;
+            if (mTab == TAB_DIRECT && !chat.isGroup()) mVisibleChats.add(chat);
+            if (mTab == TAB_GROUPS && chat.isGroup()) mVisibleChats.add(chat);
+        }
+
+        if (mChatsSummary != null) {
+            mChatsSummary.setText(directCount + " direct · " + groupCount + " group"
+                    + (groupCount == 1 ? "" : "s") + " · Firebase realtime");
+        }
+
+        boolean empty = mVisibleChats.isEmpty();
+        if (mEmptyState != null) {
+            mEmptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+            if (empty && mEmptyTitle != null) {
+                if (mTab == TAB_GROUPS) {
+                    mEmptyTitle.setText("No Group Chats Yet");
+                    mEmptySubtitle.setText("Tap ＋ GROUP, name your squad and invite "
+                            + "accepted friends. Messages sync live for everyone.");
+                } else {
+                    mEmptyTitle.setText("No Direct Chats Yet");
+                    mEmptySubtitle.setText("Tap ＋ DM to message an accepted friend. "
+                            + "Every message syncs instantly through Firebase.");
+                }
+            }
+        }
+        if (mChatRecycler != null) {
+            mChatRecycler.setVisibility(empty ? View.GONE : View.VISIBLE);
+        }
+        if (mChatAdapter != null) mChatAdapter.notifyDataSetChanged();
+    }
+
+    // ───────────────────────── thread ─────────────────────────
+
+    private void openThread(@NonNull String chatId, @Nullable String fallbackTitle) {
+        mOpenChatId = chatId;
+        mOpenChatTitle = fallbackTitle == null ? "" : fallbackTitle;
+        mListPane.setVisibility(View.GONE);
+        mThreadPane.setVisibility(View.VISIBLE);
+        mThreadTitle.setText(TextUtils.isEmpty(mOpenChatTitle) ? "Chat" : mOpenChatTitle);
+        mThreadSubtitle.setText("Connecting to Firebase…");
+        mMessages.clear();
+        mLastMessageCount = 0;
+        mMessageAdapter.notifyDataSetChanged();
+        updateThreadEmpty();
+
+        if (mThreadSession != null) mThreadSession.stop();
+        mThreadSession = new FirebaseChatManager.ThreadSession(chatId,
+                new FirebaseChatManager.ThreadListener() {
+                    @Override
+                    public void onMeta(@NonNull FirebaseChatManager.ChatSummary chat) {
+                        if (!isAdded() || !chat.id.equals(mOpenChatId)) return;
+                        String title = chat.titleFor(mIdentity.uid);
+                        if (!TextUtils.isEmpty(title)) {
+                            mOpenChatTitle = title;
+                            mThreadTitle.setText(title);
+                        }
+                        if (chat.isGroup()) {
+                            mThreadSubtitle.setText(chat.members.size() + " members · live via Firebase");
+                        } else {
+                            mThreadSubtitle.setText("Direct chat · live via Firebase");
+                        }
+                    }
+
+                    @Override
+                    public void onMessages(@NonNull List<FirebaseChatManager.Message> messages) {
+                        if (!isAdded()) return;
+                        int previous = mLastMessageCount;
+                        mMessages.clear();
+                        mMessages.addAll(messages);
+                        mLastMessageCount = mMessages.size();
+                        mMessageAdapter.notifyDataSetChanged();
+                        updateThreadEmpty();
+                        if (mLastMessageCount > previous) scrollToLatest();
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        if (!isAdded()) return;
+                        mThreadSubtitle.setText("Connection issue");
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                    }
+                });
+        mThreadSession.start();
+    }
+
+    private void closeThread() {
+        if (mThreadSession != null) {
+            mThreadSession.stop();
+            mThreadSession = null;
+        }
+        mOpenChatId = null;
+        mThreadPane.setVisibility(View.GONE);
+        mListPane.setVisibility(View.VISIBLE);
+    }
+
+    private void updateThreadEmpty() {
+        if (mThreadEmpty != null) {
+            mThreadEmpty.setVisibility(mMessages.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void scrollToLatest() {
+        if (mMessageAdapter.getItemCount() == 0) return;
+        mMessageRecycler.post(() ->
+                mMessageRecycler.scrollToPosition(mMessageAdapter.getItemCount() - 1));
+    }
+
+    private void sendCurrentMessage() {
+        if (mSending || TextUtils.isEmpty(mOpenChatId) || mIdentity == null) return;
+        String text = mComposer.getText().toString().trim();
+        if (text.isEmpty()) return;
+        mSending = true;
+        mSendButton.setEnabled(false);
+        mSendButton.setAlpha(0.55f);
+        FirebaseChatManager.sendMessage(mIdentity, mOpenChatId, text,
+                new FirebaseSocialManager.SimpleCallback() {
+                    @Override
+                    public void onSuccess() {
+                        mSending = false;
+                        if (!isAdded()) return;
+                        mSendButton.setEnabled(true);
+                        mSendButton.setAlpha(1f);
+                        mComposer.setText("");
+                        scrollToLatest();
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        mSending = false;
+                        if (!isAdded()) return;
+                        mSendButton.setEnabled(true);
+                        mSendButton.setAlpha(1f);
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    // ───────────────────────── picker dialog ─────────────────────────
+
+    private void showPickerDialog(final boolean group) {
+        if (!isAdded() || mIdentity == null) return;
+        final Dialog dialog = new Dialog(requireContext());
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_chat_picker);
+        dialog.setCanceledOnTouchOutside(true);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = Math.min(
+                    Math.round(430 * getResources().getDisplayMetrics().density),
+                    Math.round(getResources().getDisplayMetrics().widthPixels * 0.9f));
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        mPickerDialog = dialog;
+
+        TextView title = dialog.findViewById(R.id.dlg_chat_title);
+        final EditText nameInput = dialog.findViewById(R.id.dlg_chat_name);
+        TextView label = dialog.findViewById(R.id.dlg_chat_label);
+        final LinearLayout memberBox = dialog.findViewById(R.id.dlg_chat_members);
+        final TextView error = dialog.findViewById(R.id.dlg_chat_error);
+        View cancel = dialog.findViewById(R.id.dlg_chat_cancel);
+        final TextView create = dialog.findViewById(R.id.dlg_chat_create);
+
+        title.setText(group ? "New Group Chat" : "New Direct Chat");
+        nameInput.setVisibility(group ? View.VISIBLE : View.GONE);
+        label.setText(group ? "INVITE FRIENDS" : "CHOOSE A FRIEND");
+        create.setText(group ? "CREATE GROUP" : "OPEN CHAT");
+
+        final TextView loading = new TextView(requireContext());
+        loading.setText("Loading your friends…");
+        loading.setTextColor(0xFFA88F96);
+        loading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        loading.setPadding(0, dp(10), 0, dp(10));
+        memberBox.addView(loading);
+
+        cancel.setOnClickListener(v -> dialog.dismiss());
+
+        final List<CheckBox> boxes = new ArrayList<>();
+        loadFriendsForPicker(dialog, memberBox, loading, boxes, group);
+
+        create.setOnClickListener(v -> {
+            List<FirebaseSocialManager.FriendEntry> selected = new ArrayList<>();
+            for (CheckBox box : boxes) {
+                if (box.isChecked() && box.getTag() instanceof FirebaseSocialManager.FriendEntry) {
+                    selected.add((FirebaseSocialManager.FriendEntry) box.getTag());
+                }
+            }
+            if (selected.isEmpty()) {
+                showPickerError(error, "Pick at least one friend first.");
+                return;
+            }
+            create.setEnabled(false);
+            create.setAlpha(0.6f);
+            create.setText("CONNECTING…");
+            FirebaseChatManager.ChatReadyCallback callback =
+                    new FirebaseChatManager.ChatReadyCallback() {
+                        @Override
+                        public void onReady(@NonNull String chatId, @NonNull String chatTitle) {
+                            if (!isAdded()) return;
+                            dialog.dismiss();
+                            openThread(chatId, chatTitle);
+                        }
+
+                        @Override
+                        public void onError(@NonNull String message) {
+                            if (!isAdded()) return;
+                            create.setEnabled(true);
+                            create.setAlpha(1f);
+                            create.setText(group ? "CREATE GROUP" : "OPEN CHAT");
+                            showPickerError(error, message);
+                        }
+                    };
+            if (group) {
+                FirebaseChatManager.createGroup(mIdentity, nameInput.getText().toString(),
+                        selected, callback);
+            } else {
+                FirebaseChatManager.openOrCreateDirect(mIdentity, selected.get(0), callback);
+            }
+        });
+
+        dialog.show();
+    }
+
+    private void loadFriendsForPicker(@NonNull final Dialog dialog, final LinearLayout memberBox,
+                                      final TextView loading, final List<CheckBox> boxes,
+                                      final boolean group) {
+        if (mPickerSession != null) {
+            mPickerSession.stop();
+            mPickerSession = null;
+        }
+        mPickerSession = new FirebaseSocialManager.Session(requireContext(),
+                new FirebaseSocialManager.SessionListener() {
+                    @Override
+                    public void onFriends(@NonNull List<FirebaseSocialManager.FriendEntry> friends) {
+                        if (mPickerSession != null) {
+                            mPickerSession.stop();
+                            mPickerSession = null;
+                        }
+                        if (!isAdded() || !dialog.isShowing()) return;
+                        memberBox.removeView(loading);
+                        boxes.clear();
+                        if (friends.isEmpty()) {
+                            TextView empty = new TextView(requireContext());
+                            empty.setText("No accepted friends yet. Add friends in the "
+                                    + "Friends hub, then come back to chat.");
+                            empty.setTextColor(0xFFA88F96);
+                            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+                            empty.setPadding(0, dp(7), 0, dp(7));
+                            memberBox.addView(empty);
+                            return;
+                        }
+                        for (FirebaseSocialManager.FriendEntry friend : friends) {
+                            CheckBox box = new CheckBox(requireContext());
+                            box.setText(friend.displayName());
+                            box.setTextColor(0xFFF0DCE0);
+                            box.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+                            box.setPadding(0, dp(6), 0, dp(6));
+                            box.setTag(friend);
+                            box.setOnCheckedChangeListener((buttonView, checked) -> {
+                                if (!checked || group) return;
+                                for (CheckBox other : boxes) {
+                                    if (other != buttonView) other.setChecked(false);
+                                }
+                            });
+                            boxes.add(box);
+                            memberBox.addView(box);
+                        }
+                    }
+
+                    @Override
+                    public void onInbox(@NonNull List<FirebaseSocialManager.InboxItem> items,
+                                        int unreadCount) {
+                        // Not needed for the picker.
+                    }
+
+                    @Override
+                    public void onSyncError(@NonNull String message) {
+                        if (mPickerSession != null) {
+                            mPickerSession.stop();
+                            mPickerSession = null;
+                        }
+                        if (!isAdded() || !dialog.isShowing()) return;
+                        memberBox.removeView(loading);
+                        TextView dialogError = dialog.findViewById(R.id.dlg_chat_error);
+                        showPickerError(dialogError, message);
+                    }
+                });
+        mPickerSession.start();
+    }
+
+    private void showPickerError(@Nullable TextView errorView, @NonNull String message) {
+        if (errorView == null) return;
+        errorView.setText(message);
+        errorView.setVisibility(View.VISIBLE);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    // ───────────────────────── lifecycle ─────────────────────────
+
+    @Override
+    public void onDestroyView() {
+        if (mListSession != null) {
+            mListSession.stop();
+            mListSession = null;
+        }
+        if (mThreadSession != null) {
+            mThreadSession.stop();
+            mThreadSession = null;
+        }
+        if (mPickerSession != null) {
+            mPickerSession.stop();
+            mPickerSession = null;
+        }
+        if (mPickerDialog != null) {
+            mPickerDialog.dismiss();
+            mPickerDialog = null;
+        }
+        super.onDestroyView();
+    }
+
+    // ───────────────────────── adapters ─────────────────────────
+
+    private final class ChatAdapter extends RecyclerView.Adapter<ChatVH> {
+        @NonNull
+        @Override
+        public ChatVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_chat_conversation, parent, false);
+            return new ChatVH(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ChatVH holder, int position) {
+            final FirebaseChatManager.ChatSummary chat = mVisibleChats.get(position);
+            String title = chat.titleFor(mIdentity == null ? null : mIdentity.uid);
+            holder.title.setText(title);
+            holder.subtitle.setText(chat.subtitleFor(mIdentity == null ? null : mIdentity.uid));
+            holder.time.setText(formatTime(chat.sortKey()));
+            holder.badge.setText(chat.isGroup() ? "GROUP" : "DM");
+            holder.avatar.setText(initialOf(title));
+            holder.avatar.setBackgroundResource(chat.isGroup()
+                    ? R.drawable.bg_chat_avatar_group : R.drawable.bg_chat_avatar);
+            holder.itemView.setOnClickListener(v ->
+                    openThread(chat.id, chat.titleFor(mIdentity == null ? null : mIdentity.uid)));
+        }
+
+        @Override
+        public int getItemCount() {
+            return mVisibleChats.size();
+        }
+    }
+
+    private final class MessageAdapter extends RecyclerView.Adapter<MessageVH> {
+        @NonNull
+        @Override
+        public MessageVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_chat_message, parent, false);
+            return new MessageVH(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull MessageVH holder, int position) {
+            FirebaseChatManager.Message message = mMessages.get(position);
+            boolean mine = mIdentity != null && message.isMine(mIdentity.uid);
+            holder.row.setGravity(mine ? Gravity.END : Gravity.START);
+            holder.row.setPadding(dp(4), 0, dp(36), 0);
+            if (mine) {
+                holder.row.setPadding(dp(36), 0, dp(4), 0);
+            }
+            holder.bubble.setBackgroundResource(mine
+                    ? R.drawable.bg_chat_bubble_me : R.drawable.bg_chat_bubble_other);
+
+            String sender = TextUtils.isEmpty(message.senderName) ? "Player" : message.senderName;
+            String stamp = formatTime(message.createdAt);
+            holder.meta.setText(mine
+                    ? ("YOU" + (stamp.isEmpty() ? "" : " · " + stamp))
+                    : (sender + (stamp.isEmpty() ? "" : " · " + stamp)));
+            holder.text.setText(message.text);
+        }
+
+        @Override
+        public int getItemCount() {
+            return mMessages.size();
+        }
+    }
+
+    private static final class ChatVH extends RecyclerView.ViewHolder {
+        final TextView avatar, title, subtitle, time, badge;
+
+        ChatVH(@NonNull View itemView) {
+            super(itemView);
+            avatar = itemView.findViewById(R.id.item_chat_avatar);
+            title = itemView.findViewById(R.id.item_chat_title);
+            subtitle = itemView.findViewById(R.id.item_chat_subtitle);
+            time = itemView.findViewById(R.id.item_chat_time);
+            badge = itemView.findViewById(R.id.item_chat_badge);
+        }
+    }
+
+    private static final class MessageVH extends RecyclerView.ViewHolder {
+        final LinearLayout row;
+        final LinearLayout bubble;
+        final TextView meta, text;
+
+        MessageVH(@NonNull View itemView) {
+            super(itemView);
+            row = itemView.findViewById(R.id.item_msg_row);
+            bubble = itemView.findViewById(R.id.item_msg_bubble);
+            meta = itemView.findViewById(R.id.item_msg_meta);
+            text = itemView.findViewById(R.id.item_msg_text);
+        }
+    }
+
+    // ───────────────────────── formatting ─────────────────────────
+
+    @NonNull
+    private static String initialOf(@Nullable String name) {
+        if (TextUtils.isEmpty(name)) return "?";
+        String trimmed = name.trim();
+        return trimmed.isEmpty() ? "?" : trimmed.substring(0, 1).toUpperCase(Locale.ROOT);
+    }
+
+    @NonNull
+    private static String formatTime(long timestamp) {
+        if (timestamp <= 0L) return "";
+        Calendar now = Calendar.getInstance();
+        Calendar then = Calendar.getInstance();
+        then.setTimeInMillis(timestamp);
+        boolean today = now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
+                && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR);
+        String pattern = today ? "HH:mm" : "d MMM";
+        return new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date(timestamp));
+    }
+}

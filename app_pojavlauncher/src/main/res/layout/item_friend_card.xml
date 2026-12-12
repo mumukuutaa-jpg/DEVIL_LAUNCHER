@@ -115,6 +115,21 @@
         tools:ignore="HardcodedText" />
 
     <TextView
+        android:id="@+id/item_fr_btn_chat"
+        android:layout_width="28dp"
+        android:layout_height="29dp"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/bg_devil_chip_subtle"
+        android:clickable="true"
+        android:contentDescription="Open direct chat"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="💬"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
         android:id="@+id/item_fr_btn_remove"
         android:layout_width="28dp"
         android:layout_height="29dp"

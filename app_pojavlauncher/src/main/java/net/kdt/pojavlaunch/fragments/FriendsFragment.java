@@ -41,6 +41,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.remote.FirebaseChatManager;
 import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
 import net.kdt.pojavlaunch.servers.ServerEntry;
 import net.kdt.pojavlaunch.servers.ServerHubActivity;
@@ -208,7 +209,8 @@ public class FriendsFragment extends Fragment {
         View btnShare = view.findViewById(R.id.fr_btn_share_code);
         View btnAdd = view.findViewById(R.id.fr_btn_add_friend);
         View btnHubSide = view.findViewById(R.id.fr_btn_open_hub_side);
-        UiMotion.pressFeedback(btnCopy, btnShare, btnAdd, btnHubSide);
+        View btnChatsSide = view.findViewById(R.id.fr_btn_open_chats_side);
+        UiMotion.pressFeedback(btnCopy, btnShare, btnAdd, btnHubSide, btnChatsSide);
 
         btnCopy.setOnClickListener(v -> copyFriendCode());
         btnShare.setOnClickListener(v -> shareText(
@@ -216,6 +218,7 @@ public class FriendsFragment extends Fragment {
                         + " (Minecraft: " + mSelfUsername + "). Join our Discord: " + CsLinks.DISCORD));
         btnAdd.setOnClickListener(v -> showFriendDialog(null));
         btnHubSide.setOnClickListener(v -> openServerHub());
+        if (btnChatsSide != null) btnChatsSide.setOnClickListener(v -> openChatsHub());
 
         // Tab 1: Friends list
         mEmptyState = view.findViewById(R.id.fr_empty_state);
@@ -707,6 +710,35 @@ public class FriendsFragment extends Fragment {
         startActivity(intent);
     }
 
+    private void openChatsHub() {
+        if (!isAdded()) return;
+        Tools.swapFragment(requireActivity(), ChatsFragment.class, ChatsFragment.TAG, null);
+    }
+
+    /** Opens (or lazily creates) the Firebase DM with an accepted friend. */
+    private void openDirectChat(@NonNull FirebaseSocialManager.FriendEntry friend) {
+        if (!isAdded() || mIdentity == null) return;
+        FirebaseChatManager.openOrCreateDirect(mIdentity, friend,
+                new FirebaseChatManager.ChatReadyCallback() {
+                    @Override
+                    public void onReady(@NonNull String chatId, @NonNull String title) {
+                        if (!isAdded()) return;
+                        Bundle args = new Bundle();
+                        args.putString(ChatsFragment.EXTRA_CHAT_ID, chatId);
+                        args.putString(ChatsFragment.EXTRA_CHAT_TITLE, title);
+                        Tools.swapFragment(requireActivity(), ChatsFragment.class,
+                                ChatsFragment.TAG, args);
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        if (isAdded()) {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+    }
+
     private void joinServerAddress(@NonNull String address) {
         if (!isAdded()) return;
         Context ctx = requireContext();
@@ -886,6 +918,7 @@ public class FriendsFragment extends Fragment {
                 }
             });
 
+            h.btnChat.setOnClickListener(v -> openDirectChat(f));
             h.btnRemove.setOnClickListener(v -> confirmRemove(f));
             h.itemView.setOnClickListener(v -> showFriendDialog(f));
         }
@@ -971,7 +1004,7 @@ public class FriendsFragment extends Fragment {
     private static final class FriendVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
         final TextView name, tag, meta;
-        final TextView btnFav, btnJoin, btnRemove;
+        final TextView btnFav, btnJoin, btnChat, btnRemove;
 
         FriendVH(@NonNull View v) {
             super(v);
@@ -981,6 +1014,7 @@ public class FriendsFragment extends Fragment {
             meta = v.findViewById(R.id.item_fr_meta);
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
+            btnChat = v.findViewById(R.id.item_fr_btn_chat);
             btnRemove = v.findViewById(R.id.item_fr_btn_remove);
         }
     }

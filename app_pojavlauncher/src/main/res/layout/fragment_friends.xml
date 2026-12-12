@@ -423,6 +423,23 @@
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
 
+                <!-- Secondary CTA: Chats hub -->
+                <TextView
+                    android:id="@+id/fr_btn_open_chats_side"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_devil_chip_subtle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:letterSpacing="0.06"
+                    android:text="💬  CHATS  ·  DM &amp; GROUPS"
+                    android:textColor="#FFB3BA"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
                 <!-- Secondary CTA: Server Hub -->
                 <TextView
                     android:id="@+id/fr_btn_open_hub_side"
