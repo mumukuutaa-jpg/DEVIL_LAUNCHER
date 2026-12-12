@@ -121,6 +121,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private View mEmptyHint;
     private View mFriendsUnread;
     private FirebaseSocialManager.UnreadWatcher mSocialUnreadWatcher;
+    private boolean mSocialRegistered;
 
     // Library
     private RecyclerView mLibrary;
@@ -927,6 +928,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     /** Realtime red dot on the home Friends button for inbox / request activity. */
     private void startSocialBadge() {
         if (mSocialUnreadWatcher != null || !isAdded()) return;
+        // Register the active player once per home view so other launchers can
+        // find this account even if the Friends screen was never opened.
+        if (!mSocialRegistered) {
+            mSocialRegistered = true;
+            FirebaseSocialManager.registerSelf(requireContext(),
+                    FirebaseSocialManager.resolveIdentity(requireContext()), null);
+        }
         mSocialUnreadWatcher = FirebaseSocialManager.watchUnread(requireContext(), count -> {
             if (mFriendsUnread != null) {
                 mFriendsUnread.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
