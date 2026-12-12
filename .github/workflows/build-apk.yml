@@ -309,12 +309,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.1.apk"
-          if gh release view v1.0.1 >/dev/null 2>&1; then
-            gh release upload v1.0.1 "$APK_PATH" --clobber
-          else
-            gh release create v1.0.1 "$APK_PATH" \
-              --target "${{ github.sha }}" \
-              --title "DEVIL LAUNCHER PRO v1.0.1" \
-              --notes "Signed release APK for **Devil Launcher Pro** (\`DEVIL-LAUNCHER-1.0.1.apk\`)."
-          fi
+          # Create a draft first so an incomplete upload can never appear as a release.
+          python3 - <<'PYCODE'
+          import json, os
+          body = """DEVIL LAUNCHER PRO v1.0.1
+
+          - Removed the duplicate Inbox from the launcher sidebar. The Inbox inside Friends remains available.
+          - Added lifecycle guards for asynchronous friend actions.
+
+          **Important:** Friends and chat are experimental. Their current identity system is not authenticated and database access rules have not been verified. Do not use them for private or sensitive information. Real-device stability and Minecraft 26.4 compatibility have not been verified.
+          """
+          with open('/tmp/devil-release.json', 'w') as f:
+              json.dump({'tag_name': 'v1.0.1', 'target_commitish': os.environ['GITHUB_SHA'],
+                         'name': 'DEVIL LAUNCHER PRO v1.0.1', 'body': body,
+                         'draft': True, 'prerelease': False}, f)
+          PYCODE
+          RELEASE_ID=$(gh api "repos/$GITHUB_REPOSITORY/releases" --method POST --input /tmp/devil-release.json --jq .id)
+          gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=DEVIL-LAUNCHER-1.0.1.apk" \
+            -H 'Content-Type: application/vnd.android.package-archive' --input "$APK_PATH" --jq '{name,size,browser_download_url}'
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --method PATCH -F draft=false --jq '{html_url,tag_name,draft}'
