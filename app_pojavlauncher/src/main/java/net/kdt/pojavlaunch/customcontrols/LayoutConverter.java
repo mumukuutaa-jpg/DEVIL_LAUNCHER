@@ -360,11 +360,8 @@ public class LayoutConverter {
     }
 
     private static void safeArrayPut(JSONArray array, Object value) {
-        try {
-            array.put(value);
-        } catch (JSONException ignored) {
-            // Constant values only; never abort an import because of a default.
-        }
+        // Android's JSONArray.put(Object) cannot fail for our constant values.
+        array.put(value);
     }
 
     private static void safePut(JSONObject object, String key, Object value) {
