@@ -20,7 +20,7 @@ public final class CsLinks {
 
     /** Community channels for Devil Launcher Pro. */
     public static final String DISCORD = "https://discord.gg/KgpXCZ4Ex";
-    public static final String WEBSITE = "https://officialdevilstudios.netlify.app/";
+    public static final String WEBSITE = "https://devilstudiowebsite.vercel.app/";
     public static final String YOUTUBE = "https://www.youtube.com/@OfficialDevilclient";
     public static final String INSTAGRAM = "https://www.instagram.com/devillauncher?avpt=MXUyYXlhMGsybm0yMQ==";
 
