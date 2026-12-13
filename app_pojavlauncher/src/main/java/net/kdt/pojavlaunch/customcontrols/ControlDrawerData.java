@@ -13,8 +13,8 @@ import static net.kdt.pojavlaunch.customcontrols.ControlDrawerData.Orientation.F
 @androidx.annotation.Keep
 public class ControlDrawerData {
 
-    public final ArrayList<ControlData> buttonProperties;
-    public final ControlData properties;
+    public ArrayList<ControlData> buttonProperties;
+    public ControlData properties;
     public Orientation orientation;
 
     @androidx.annotation.Keep
@@ -74,10 +74,23 @@ public class ControlDrawerData {
     public ControlDrawerData(ControlDrawerData drawerData){
         buttonProperties = new ArrayList<>(drawerData.buttonProperties.size());
         for(ControlData controlData : drawerData.buttonProperties){
-            buttonProperties.add(new ControlData(controlData));
+            if (controlData != null) buttonProperties.add(new ControlData(controlData));
         }
         properties = new ControlData(drawerData.properties);
         orientation = drawerData.orientation;
+    }
+
+    /**
+     * v9 fallbacks for drawers coming from older layouts or hand-written MJ files.
+     */
+    public void applyDefaults() {
+        if (buttonProperties == null) buttonProperties = new ArrayList<>();
+        for (ControlData controlData : buttonProperties) {
+            if (controlData != null) controlData.applyDefaults();
+        }
+        if (properties == null) properties = new ControlData("Drawer");
+        properties.applyDefaults();
+        if (orientation == null) orientation = Orientation.LEFT;
     }
 
 }

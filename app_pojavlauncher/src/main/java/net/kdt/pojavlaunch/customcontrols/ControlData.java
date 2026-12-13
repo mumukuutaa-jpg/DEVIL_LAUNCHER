@@ -73,11 +73,11 @@ public class ControlData {
      * is made on a small device, then import the control to a
      * bigger device or vice versa.
      */
-    public String dynamicX, dynamicY;
+    public String dynamicX = "${margin}", dynamicY = "${margin}";
     public boolean isToggle, passThruEnabled;
-    public String name;
-    public int[] keycodes;      //Should store up to 4 keys
-    public float opacity;       //Alpha value from 0 to 1;
+    public String name = "button";
+    public int[] keycodes = new int[]{GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN};
+    public float opacity = 1f;  //Alpha value from 0 to 1;
     public int bgColor;
     public int strokeColor;
     public float strokeWidth;     // Dp instead of % now
@@ -133,8 +133,8 @@ public class ControlData {
         return iconType != ICON_NONE
                 || (customIcon != null && customIcon.startsWith("data:image"));
     }
-    private float width;         //Dp instead of Px now
-    private float height;        //Dp instead of Px now
+    private float width = 50f;         //Dp instead of Px now
+    private float height = 50f;        //Dp instead of Px now
 
     public ControlData() {
         this("button");
@@ -282,8 +282,38 @@ public class ControlData {
 
     private static int[] inflateKeycodeArray(int[] keycodes) {
         int[] inflatedArray = new int[]{GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN, GLFW_KEY_UNKNOWN};
-        System.arraycopy(keycodes, 0, inflatedArray, 0, keycodes.length);
+        if (keycodes != null) {
+            System.arraycopy(keycodes, 0, inflatedArray, 0, Math.min(keycodes.length, inflatedArray.length));
+        }
         return inflatedArray;
+    }
+
+    private static boolean isFinite(float value) {
+        return !Float.isNaN(value) && !Float.isInfinite(value);
+    }
+
+    /**
+     * Fill in every optional v9 property that may be missing from an older
+     * (v7/v8) or hand-written custom layout. This keeps Gson-parsed controls
+     * safe to render without changing any value that was actually provided.
+     */
+    public void applyDefaults() {
+        if (dynamicX == null || dynamicX.trim().isEmpty()) dynamicX = "${margin}";
+        if (dynamicY == null || dynamicY.trim().isEmpty()) dynamicY = "${margin}";
+        if (name == null) name = "button";
+        if (keycodes == null || keycodes.length != 4) keycodes = inflateKeycodeArray(keycodes);
+
+        if (!isFinite(width) || width <= 0f) width = 50f;
+        if (!isFinite(height) || height <= 0f) height = 50f;
+        if (!isFinite(opacity)) opacity = 1f;
+        opacity = Math.max(0f, Math.min(1f, opacity));
+        if (!isFinite(strokeWidth) || strokeWidth < 0f) strokeWidth = 0f;
+        if (!isFinite(cornerRadius) || cornerRadius < 0f) cornerRadius = 0f;
+        if (!isFinite(fpsTextSize) || fpsTextSize < 0f) fpsTextSize = 0f;
+
+        if (iconType < ICON_NONE) iconType = ICON_NONE;
+        if (iconTint < 0) iconTint = 0;
+        if (atlasRect != null && atlasRect.length != 4) atlasRect = null;
     }
 
     /**
@@ -308,6 +338,7 @@ public class ControlData {
     }
 
     public float insertDynamicPos(String dynamicPos) {
+        if (dynamicPos == null) return 0f;
         // Insert value to ${variable}
         String insertedPos = JSONUtils.insertSingleJSONValue(dynamicPos, fillConversionMap());
 
@@ -317,6 +348,7 @@ public class ControlData {
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean containsKeycode(int keycodeToCheck) {
+        if (keycodes == null) return false;
         for (int keycode : keycodes)
             if (keycodeToCheck == keycode)
                 return true;

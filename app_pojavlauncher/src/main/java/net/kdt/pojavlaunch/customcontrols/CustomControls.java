@@ -9,6 +9,9 @@ import net.kdt.pojavlaunch.*;
 
 @Keep
 public class CustomControls {
+	/** Current on-screen control layout schema (MJ / Pojav / Mojo v9). */
+	public static final int CURRENT_VERSION = 9;
+
 	public int version = -1;
     public float scaledAt;
 	public List<ControlData> mControlDataList;
@@ -56,14 +59,38 @@ public class CustomControls {
 		this.mControlDataList.add(shiftData);
 		this.mControlDataList.add(new ControlData(ctx, R.string.control_jump, new int[]{LwjglGlfwKeycode.GLFW_KEY_SPACE}, "${right} - ${margin} * 2 - ${width}", "${bottom} - ${margin} * 2 - ${height}", true));
 
-		//The default controls are conform to the V3
-		version = 8;
+		//The default controls are conform to the V3.2 (v9 schema)
+		version = CURRENT_VERSION;
+	}
+
+	/**
+	 * Normalize the layout to the current v9 schema in memory. Missing lists,
+	 * drawers, fixed-size properties and dynamic positions all get safe
+	 * defaults, while every value present in the file is preserved.
+	 */
+	public void applyDefaults() {
+		if (mControlDataList == null) mControlDataList = new ArrayList<>();
+		if (mDrawerDataList == null) mDrawerDataList = new ArrayList<>();
+		if (mJoystickDataList == null) mJoystickDataList = new ArrayList<>();
+		if (Float.isNaN(scaledAt) || Float.isInfinite(scaledAt) || scaledAt <= 0f) scaledAt = 100f;
+
+		for (ControlData controlData : mControlDataList) {
+			if (controlData != null) controlData.applyDefaults();
+		}
+		for (ControlDrawerData drawerData : mDrawerDataList) {
+			if (drawerData != null) drawerData.applyDefaults();
+		}
+		for (ControlJoystickData joystickData : mJoystickDataList) {
+			if (joystickData != null) joystickData.applyDefaults();
+		}
+
+		version = CURRENT_VERSION;
 	}
 
 	
 	public void save(String path) throws IOException {
-		//Current version is the V3.2 so the version as to be marked as 8 !
-		version = 8;
+		// Always export the current v9 (MJ / Pojav / Mojo) control schema.
+		applyDefaults();
 
 		Tools.write(path, Tools.GLOBAL_GSON.toJson(this));
 	}

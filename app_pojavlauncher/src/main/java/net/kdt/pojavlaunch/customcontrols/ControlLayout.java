@@ -505,19 +505,26 @@ public class ControlLayout extends FrameLayout {
 		
 
 		// Joystick(s) first, to workaround the touch dispatch
-		for(ControlJoystickData joystick : mLayout.mJoystickDataList){
-			addJoystickView(joystick);
+		if(mLayout.mJoystickDataList != null) {
+			for(ControlJoystickData joystick : mLayout.mJoystickDataList){
+				if (joystick != null) addJoystickView(joystick);
+			}
 		}
 
 		//CONTROL BUTTON
-		for (ControlData button : controlLayout.mControlDataList) {
-			addControlView(button);
+		if(controlLayout.mControlDataList != null) {
+			for (ControlData button : controlLayout.mControlDataList) {
+				if (button != null) addControlView(button);
+			}
 		}
 
 		//CONTROL DRAWER
-		for(ControlDrawerData drawerData : controlLayout.mDrawerDataList){
-			ControlDrawer drawer = addDrawerView(drawerData);
-			if(mModifiable) drawer.areButtonsVisible = true;
+		if(controlLayout.mDrawerDataList != null) {
+			for(ControlDrawerData drawerData : controlLayout.mDrawerDataList){
+				if (drawerData == null) continue;
+				ControlDrawer drawer = addDrawerView(drawerData);
+				if(mModifiable) drawer.areButtonsVisible = true;
+			}
 		}
 
 		mLayout.scaledAt = LauncherPreferences.PREF_BUTTONSIZE;
@@ -858,7 +865,9 @@ public class ControlLayout extends FrameLayout {
 
 	public boolean hasMenuButton() {
 		for(ControlInterface controlInterface : getButtonChildren()){
-			for (int keycode : controlInterface.getProperties().keycodes) {
+			int[] keycodes = controlInterface.getProperties().keycodes;
+			if (keycodes == null) continue;
+			for (int keycode : keycodes) {
 				if (keycode == ControlData.SPECIALBTN_MENU) return true;
 			}
 		}
