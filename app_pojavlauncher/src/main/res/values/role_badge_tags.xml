@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="devil_badge_uid" type="id" />
+    <item name="devil_badge_role" type="id" />
+</resources>

@@ -21,8 +21,8 @@ import net.kdt.pojavlaunch.remote.FirebaseRoleManager;
  */
 public final class RoleBadgeUi {
 
-    private static final String TAG_UID = "devil_badge_uid";
-    private static final String TAG_ROLE = "devil_badge_role";
+    private static final int TAG_UID = R.id.devil_badge_uid;
+    private static final int TAG_ROLE = R.id.devil_badge_role;
     private static final long TOOLTIP_MS = 2000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
