@@ -11,7 +11,7 @@ if (file("google-services.json").exists()) {
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 // Keep the installed version stable regardless of which Git tag CI checked out.
-def launcherVersion = "1.0.2"
+def launcherVersion = "1.0.3"
 
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");
@@ -67,7 +67,7 @@ android {
         applicationId "com.devillauncher.pro"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10010002
+        versionCode 10010003
         versionName "v${launcherVersion}"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
@@ -203,6 +203,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:32.8.1')
     implementation 'com.google.firebase:firebase-database'
     implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
     implementation 'commons-codec:commons-codec:1.15'
     // implementation 'com.wu-man:android-bsf-api:3.1.3'

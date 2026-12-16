@@ -110,6 +110,8 @@ public class ChatsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        net.kdt.pojavlaunch.notifications.SocialNotifications.refresh(requireContext());
+        net.kdt.pojavlaunch.notifications.SocialNotifications.requestPermission(requireActivity());
         mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
         FirebaseSocialManager.registerSelf(requireContext(), mIdentity, null);
 
@@ -252,6 +254,10 @@ public class ChatsFragment extends Fragment {
 
     private void openThread(@NonNull String chatId, @Nullable String fallbackTitle) {
         mOpenChatId = chatId;
+        if (isResumed()) {
+            mSocialHeartbeat.removeCallbacks(mRenewOpenChat);
+            mRenewOpenChat.run();
+        }
         mOpenChatTitle = fallbackTitle == null ? "" : fallbackTitle;
         mListPane.setVisibility(View.GONE);
         mThreadPane.setVisibility(View.VISIBLE);
@@ -308,6 +314,7 @@ public class ChatsFragment extends Fragment {
             mThreadSession = null;
         }
         mOpenChatId = null;
+        if (isAdded()) net.kdt.pojavlaunch.notifications.SocialNotifications.setOpenChat(requireContext(), null);
         mThreadPane.setVisibility(View.GONE);
         mListPane.setVisibility(View.VISIBLE);
     }
@@ -522,6 +529,25 @@ public class ChatsFragment extends Fragment {
     }
 
     // ───────────────────────── lifecycle ─────────────────────────
+
+    private final android.os.Handler mSocialHeartbeat = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable mRenewOpenChat = new Runnable() {
+        @Override public void run() {
+            if (!isResumed() || !isAdded()) return;
+            net.kdt.pojavlaunch.notifications.SocialNotifications.setOpenChat(requireContext(), mOpenChatId);
+            if (mOpenChatId != null) mSocialHeartbeat.postDelayed(this, 30_000L);
+        }
+    };
+    @Override public void onResume() {
+        super.onResume();
+        mSocialHeartbeat.removeCallbacks(mRenewOpenChat);
+        mRenewOpenChat.run();
+    }
+    @Override public void onPause() {
+        mSocialHeartbeat.removeCallbacks(mRenewOpenChat);
+        if (isAdded()) net.kdt.pojavlaunch.notifications.SocialNotifications.setOpenChat(requireContext(), null);
+        super.onPause();
+    }
 
     @Override
     public void onDestroyView() {

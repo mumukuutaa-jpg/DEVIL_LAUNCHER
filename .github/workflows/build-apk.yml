@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.2 APK
+name: Build DEVIL-LAUNCHER-1.0.3 APK
 
 on:
   push:
@@ -199,7 +199,7 @@ jobs:
                   )
           PY
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.2.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.3.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -227,7 +227,7 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.2.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
@@ -244,13 +244,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010002' versionName='v1.0.2'"; then
-            echo "::error::Expected version v1.0.2 (10010002), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010003' versionName='v1.0.3'"; then
+            echo "::error::Expected version v1.0.3 (10010003), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.2.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -296,39 +296,46 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.2.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.3.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.2
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.2.apk
+          name: DEVIL-LAUNCHER-1.0.3
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release v1.0.2 (direct APK download)
+      - name: Extract built APK artifact for release
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@v4
+        with:
+          name: DEVIL-LAUNCHER-1.0.3
+          path: release-artifact
+
+      - name: Publish GitHub Release v1.0.3 (direct APK download)
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.2.apk"
+          APK_PATH="release-artifact/DEVIL-LAUNCHER-1.0.3.apk"
+          test -s "$APK_PATH"
           # Create a draft first so an incomplete upload can never appear as a release.
           python3 - <<'PYCODE'
           import json, os
-          body = """DEVIL LAUNCHER PRO v1.0.2
+          body = """DEVIL LAUNCHER PRO v1.0.3
 
-          - Upgraded the on-screen control layout format to v9 (MJ / Pojav / Mojo).
-          - Existing v7/v8 layouts import cleanly and are upgraded in memory to v9 defaults.
-          - Added safe fallbacks for missing button, drawer, joystick, swipe, dynamic position and scale properties to prevent crashes.
-          - Bundled default controls now ship in v9 format.
+          - Added device notifications for messages and friend requests, with a Push Notifications toggle in Extras.
+          - Background delivery is best effort: Android may stop live listeners, and the network-constrained periodic check can run later than 15 minutes or stop after force-stop.
+          - Tap an alert to open the related chat or Friends inbox.
 
           **Important:** Friends and chat are experimental. Their current identity system is not authenticated and database access rules have not been verified. Do not use them for private or sensitive information. Real-device stability and Minecraft 26.4 compatibility have not been verified.
           """
           with open('/tmp/devil-release.json', 'w') as f:
-              json.dump({'tag_name': 'v1.0.2', 'target_commitish': os.environ['GITHUB_SHA'],
-                         'name': 'DEVIL LAUNCHER PRO v1.0.2', 'body': body,
+              json.dump({'tag_name': 'v1.0.3', 'target_commitish': os.environ['GITHUB_SHA'],
+                         'name': 'DEVIL LAUNCHER PRO v1.0.3', 'body': body,
                          'draft': True, 'prerelease': False}, f)
           PYCODE
           RELEASE_ID=$(gh api "repos/$GITHUB_REPOSITORY/releases" --method POST --input /tmp/devil-release.json --jq .id)
-          gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=DEVIL-LAUNCHER-1.0.2.apk" \
+          gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=DEVIL-LAUNCHER-1.0.3.apk" \
             -H 'Content-Type: application/vnd.android.package-archive' --input "$APK_PATH" --jq '{name,size,browser_download_url}'
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --method PATCH -F draft=false --jq '{html_url,tag_name,draft}'

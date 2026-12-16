@@ -193,6 +193,11 @@ public class PojavApplication extends Application {
 			try {
 				net.kdt.pojavlaunch.remote.FirebasePresenceManager.start(this);
 			} catch (Throwable ignored) {}
+            try {
+                net.kdt.pojavlaunch.notifications.SocialNotifications.startProcess(this);
+            } catch (Throwable t) {
+                android.util.Log.w("SocialNotifications", "Startup skipped", t);
+            }
 		} catch (Throwable throwable) {
 			Intent ferrorIntent = new Intent(this, FatalErrorActivity.class);
 			ferrorIntent.putExtra("throwable", throwable);

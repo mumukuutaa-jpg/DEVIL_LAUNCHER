@@ -146,9 +146,9 @@ public final class FirebaseSocialManager {
     public static synchronized FirebaseDatabase db() {
         if (sDatabase == null) {
             sDatabase = FirebaseDatabase.getInstance(DB_URL);
-            try {
-                sDatabase.setPersistenceEnabled(true);
-            } catch (Throwable ignored) { }
+            // This RTDB is used by both :launcher and :game. Firebase's disk
+            // persistence cache is single-process; keep it disabled to avoid lock failures.
+
         }
         return sDatabase;
     }

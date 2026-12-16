@@ -170,6 +170,8 @@ public class FriendsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        net.kdt.pojavlaunch.notifications.SocialNotifications.refresh(requireContext());
+        net.kdt.pojavlaunch.notifications.SocialNotifications.requestPermission(requireActivity());
 
         mActiveProfileKey = resolveActiveProfileKey();
         mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
@@ -276,7 +278,7 @@ public class FriendsFragment extends Fragment {
         applyFilter();
         updateInboxEmpty();
         setInboxDot(false);
-        selectTab(0);
+        selectTab(getArguments() != null && getArguments().getBoolean("open_social_inbox", false) ? 3 : 0);
 
         mSocialSession = new FirebaseSocialManager.Session(requireContext(), mSocialListener);
         mSocialSession.start();

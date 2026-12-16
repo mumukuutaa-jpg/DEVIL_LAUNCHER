@@ -693,6 +693,7 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
+    private boolean mSocialPermissionRequestPending;
     private ActivityResultLauncher<String> mRequestMicrophonePermissionLauncher;
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
     private WeakReference<Runnable> mRequestMicrophonePermissionRunnable;
@@ -789,6 +790,7 @@ public class LauncherActivity extends BaseActivity {
         mRequestNotificationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
+                    mSocialPermissionRequestPending = false;
                     if(!isAllowed) handleNoNotificationPermission();
                     else {
                         Runnable runnable = Tools.getWeakReference(mRequestNotificationPermissionRunnable);
@@ -974,6 +976,29 @@ public class LauncherActivity extends BaseActivity {
         }
         consumeOpenDownloadsIntent(intent);
         handleFcmNotificationIntent(intent);
+        getWindow().getDecorView().post(this::consumeSocialIntent);
+    }
+
+    private void consumeSocialIntent() {
+        if (isFinishing() || isDestroyed() || getSupportFragmentManager().isStateSaved()) return;
+        Intent intent = getIntent();
+        if (intent == null) return;
+        String destination = intent.getStringExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_DESTINATION);
+        if (destination == null) return;
+        Bundle args = new Bundle();
+        if (net.kdt.pojavlaunch.notifications.SocialNotifications.DEST_CHAT.equals(destination)) {
+            String id = intent.getStringExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_CHAT);
+            if (id == null || !id.matches("[A-Za-z0-9_-]{1,256}")) return;
+            args.putString(net.kdt.pojavlaunch.fragments.ChatsFragment.EXTRA_CHAT_ID, id);
+            Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.ChatsFragment.class,
+                    net.kdt.pojavlaunch.fragments.ChatsFragment.TAG, args);
+        } else if (net.kdt.pojavlaunch.notifications.SocialNotifications.DEST_INBOX.equals(destination)) {
+            args.putBoolean("open_social_inbox", true);
+            Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.FriendsFragment.class,
+                    net.kdt.pojavlaunch.fragments.FriendsFragment.TAG, args);
+        } else return;
+        intent.removeExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_DESTINATION);
+        intent.removeExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_CHAT);
     }
 
     /**
@@ -1034,6 +1059,11 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
+        try {
+            net.kdt.pojavlaunch.notifications.SocialNotifications.schedule(this);
+            net.kdt.pojavlaunch.notifications.SocialNotifications.refresh(this);
+            getWindow().getDecorView().post(this::consumeSocialIntent);
+        } catch (Throwable t) { android.util.Log.w("SocialNotifications", "Resume skipped", t); }
         // Discord Rich Presence: the launcher owns the connection whenever the game
         // process is not running; coming back from a session simply re-publishes this.
         try {
@@ -1241,11 +1271,13 @@ public class LauncherActivity extends BaseActivity {
     }
 
     public void askForNotificationPermission(Runnable onSuccessRunnable) {
-        if(Build.VERSION.SDK_INT < 33) return;
+        if(Build.VERSION.SDK_INT < 33 || checkForNotificationPermission() || mSocialPermissionRequestPending) return;
         if(onSuccessRunnable != null) {
             mRequestNotificationPermissionRunnable = new WeakReference<>(onSuccessRunnable);
         }
-        mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        mSocialPermissionRequestPending = true;
+        try { mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS); }
+        catch (RuntimeException e) { mSocialPermissionRequestPending = false; throw e; }
     }
 
     public void askForMicrophonePermission(Runnable onSuccessRunnable) {

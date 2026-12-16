@@ -67,6 +67,20 @@ public class TestStorageActivity extends Activity {
         AsyncAssetManager.unpackSingleFiles(this);
 
         Intent intent =  new Intent(this, LauncherActivity.class);
+        // Notification taps go through storage setup before opening the target screen.
+        Intent source = getIntent();
+        if (source != null) {
+            String destination = source.getStringExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_DESTINATION);
+            String chat = source.getStringExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_CHAT);
+            if (net.kdt.pojavlaunch.notifications.SocialNotifications.DEST_INBOX.equals(destination)) {
+                intent.putExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_DESTINATION, destination);
+            } else if (net.kdt.pojavlaunch.notifications.SocialNotifications.DEST_CHAT.equals(destination)
+                    && chat != null && chat.matches("[A-Za-z0-9_-]{1,256}")) {
+                intent.putExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_DESTINATION, destination);
+                intent.putExtra(net.kdt.pojavlaunch.notifications.SocialNotifications.EXTRA_CHAT, chat);
+            }
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
     }

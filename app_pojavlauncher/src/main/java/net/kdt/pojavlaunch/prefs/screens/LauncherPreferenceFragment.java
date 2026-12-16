@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc",
+            "discord_rpc", "social_push_notifications",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -809,6 +809,8 @@ public class LauncherPreferenceFragment extends Fragment {
                         .setSliderConfig(0, 500, 10, " ms"));
                 break;
             case "Extras":
+                items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
+                        "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the
                 // dedicated Enable/Disable control for Rich Presence.
                 items.add(new SettingItem("discord_rpc", SettingItem.TYPE_SWITCH,
@@ -1874,7 +1876,9 @@ public class LauncherPreferenceFragment extends Fragment {
                     tvTitle.setText(item.title);
                     tvSummary.setText(item.summary);
 
-                    boolean isChecked = mPrefs.getBoolean(item.key, (Boolean) item.defaultValue);
+                    boolean isChecked = "social_push_notifications".equals(item.key)
+                            ? net.kdt.pojavlaunch.notifications.SocialNotifications.isEnabled(requireContext())
+                            : mPrefs.getBoolean(item.key, (Boolean) item.defaultValue);
                     toggle.setChecked(isChecked, false);
 
                     itemView.setOnClickListener(v -> toggle.toggle());
@@ -1905,6 +1909,14 @@ public class LauncherPreferenceFragment extends Fragment {
                                         }
                                     });
                                 }
+                            }
+                        } else if ("social_push_notifications".equals(item.key)) {
+                            Context context = getContext();
+                            if (context != null) {
+                                net.kdt.pojavlaunch.notifications.SocialNotifications.setEnabled(context, checkedVal);
+                                mPrefs.edit().putBoolean(item.key, checkedVal).apply();
+                                if (checkedVal && getActivity() != null)
+                                    net.kdt.pojavlaunch.notifications.SocialNotifications.requestPermission(getActivity());
                             }
                         } else if ("discord_rpc".equals(item.key)) {
                             // Applies immediately: presence must stop the moment the
