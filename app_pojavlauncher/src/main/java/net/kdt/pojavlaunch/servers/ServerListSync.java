@@ -67,8 +67,10 @@ public class ServerListSync {
                         }
                     }
                 } catch (Exception readFail) {
-                    Log.w(TAG, "existing servers.dat unreadable, rebuilding: " + readFail);
-                    known.clear();
+                    // CRITICAL: never overwrite/reset an existing servers.dat we couldn't read.
+                    // (Corruption or transient I/O should not wipe the user's server list.)
+                    Log.w(TAG, "existing servers.dat unreadable; leaving file untouched to avoid data loss: " + readFail);
+                    return;
                 }
             }
 
