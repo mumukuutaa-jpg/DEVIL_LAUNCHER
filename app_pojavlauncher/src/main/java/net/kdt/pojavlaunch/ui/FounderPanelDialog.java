@@ -42,6 +42,22 @@ public final class FounderPanelDialog {
                 .create();
         holder[0] = dialog;
 
+        // Keep one cancellable request per dialog. A disconnected or incorrect
+        // database can otherwise leave the button disabled indefinitely.
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        final com.google.firebase.database.DatabaseReference[] pendingRef = {null};
+        final com.google.firebase.database.ValueEventListener[] pendingListener = {null};
+        final Runnable[] timeout = {null};
+        Runnable cancelRequest = () -> {
+            if (pendingRef[0] != null && pendingListener[0] != null) {
+                pendingRef[0].removeEventListener(pendingListener[0]);
+            }
+            pendingRef[0] = null;
+            pendingListener[0] = null;
+            if (timeout[0] != null) main.removeCallbacks(timeout[0]);
+            timeout[0] = null;
+        };
+        dialog.setOnDismissListener(d -> cancelRequest.run());
         dialog.setOnShowListener(d -> {
             Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             positive.setOnClickListener(v -> {
@@ -51,44 +67,73 @@ public final class FounderPanelDialog {
                     return;
                 }
                 positive.setEnabled(false);
+                positive.setText("Verifying…");
                 try {
-                    com.google.firebase.database.FirebaseDatabase.getInstance(
+                    pendingRef[0] = com.google.firebase.database.FirebaseDatabase.getInstance(
                             "https://devil-launcher--default-rtdb.asia-southeast1.firebasedatabase.app")
-                            .getReference("founder_access").child("pin").get()
-                            .addOnCompleteListener(task -> {
-                                if (!dialog.isShowing()) return;
-                                positive.setEnabled(true);
-                                if (!task.isSuccessful() || task.getResult() == null) {
-                                    Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
+                            .getReference("founder_access").child("pin");
+                    pendingListener[0] = new com.google.firebase.database.ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull com.google.firebase.database.DataSnapshot snapshot) {
+                            if (pendingListener[0] != this) return;
+                            cancelRequest.run();
+                            if (!dialog.isShowing()) return;
+                            positive.setEnabled(true);
+                            positive.setText("Unlock");
+                            Object value = snapshot.getValue();
+                            String expected;
+                            if (value instanceof String) {
+                                expected = ((String) value).trim();
+                            } else if (value instanceof Number) {
+                                try {
+                                    expected = new java.math.BigDecimal(value.toString())
+                                            .stripTrailingZeros().toPlainString();
+                                } catch (NumberFormatException e) {
+                                    Toast.makeText(context, "Founder PIN is invalid in Firebase.", Toast.LENGTH_LONG).show();
                                     return;
                                 }
-                                Object value = task.getResult().getValue();
-                                String expected;
-                                if (value instanceof String) {
-                                    expected = ((String) value).trim();
-                                } else if (value instanceof Number) {
-                                    try {
-                                        expected = new java.math.BigDecimal(value.toString())
-                                                .stripTrailingZeros().toPlainString();
-                                    } catch (NumberFormatException e) {
-                                        Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
-                                        return;
-                                    }
-                                } else {
-                                    Toast.makeText(context, "Founder PIN is unavailable.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                if (TextUtils.isEmpty(expected) || !expected.equals(pin)) {
-                                    Toast.makeText(context, "Incorrect founder PIN.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                dialog.dismiss();
-                                showPanel(context, pin);
-                                if (onUnlocked != null) onUnlocked.run();
-                            });
+                            } else {
+                                Toast.makeText(context, "Founder PIN is missing or invalid in Firebase.", Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            if (TextUtils.isEmpty(expected) || !expected.equals(pin)) {
+                                Toast.makeText(context, "Incorrect founder PIN.", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            dialog.dismiss();
+                            showPanel(context, pin);
+                            if (onUnlocked != null) onUnlocked.run();
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull com.google.firebase.database.DatabaseError error) {
+                            if (pendingListener[0] != this) return;
+                            cancelRequest.run();
+                            if (!dialog.isShowing()) return;
+                            positive.setEnabled(true);
+                            positive.setText("Unlock");
+                            String message = error.getCode() == com.google.firebase.database.DatabaseError.PERMISSION_DENIED
+                                    ? "PIN access denied. Check Firebase database rules."
+                                    : "Could not verify PIN. Check the database and connection.";
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+                        }
+                    };
+                    timeout[0] = () -> {
+                        if (pendingListener[0] == null) return;
+                        cancelRequest.run();
+                        if (!dialog.isShowing()) return;
+                        positive.setEnabled(true);
+                        positive.setText("Unlock");
+                        Toast.makeText(context, "PIN check timed out. Check the database URL, rules, and connection.",
+                                Toast.LENGTH_LONG).show();
+                    };
+                    main.postDelayed(timeout[0], 15_000L);
+                    pendingRef[0].addValueEventListener(pendingListener[0]);
                 } catch (RuntimeException e) {
+                    cancelRequest.run();
                     positive.setEnabled(true);
-                    Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
+                    positive.setText("Unlock");
+                    Toast.makeText(context, "Could not access the founder PIN database.", Toast.LENGTH_LONG).show();
                 }
             });
         });
