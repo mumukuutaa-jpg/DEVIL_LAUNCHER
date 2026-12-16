@@ -266,6 +266,19 @@ public class LauncherActivity extends BaseActivity {
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return false;
         }
+        // If a game session is already running, bring the existing game Activity to front
+        // instead of restarting the launch sequence (prevents minimize/reopen relaunch bug).
+        if (net.kdt.pojavlaunch.performance.GameSessionState.isGameActive(this)) {
+            try {
+                Intent resumeIntent = new Intent(this, MainActivity.class);
+                resumeIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(resumeIntent);
+                Toast.makeText(this, R.string.cs_notif_open_launcher, Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Log.w("LauncherActivity", "Failed to resume running game session", e);
+            }
+            return false;
+        }
         // Relaunch guard (item-1/6 companion fix): the launch overlay no longer
         // eats taps, so PLAY stays reachable mid-launch — a second tap must be
         // absorbed here semantically. Any non-IDLE/non-FAILED phase means a
