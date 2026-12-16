@@ -156,10 +156,15 @@ public final class Tools {
 
 
     public static File getPojavStorageRoot(Context ctx) {
-        if(SDK_INT >= 29) {
+        // Prefer app-scoped external storage so Android 11+ scoped storage never
+        // silently blocks Minecraft from writing servers.dat/options.txt.
+        File appScoped = ctx.getExternalFilesDir(null);
+        if (appScoped != null) return appScoped;
+        // Legacy fallback only when app-scoped dir is unavailable.
+        if (SDK_INT >= 29) {
             return ctx.getExternalFilesDir(null);
-        }else{
-            return new File(Environment.getExternalStorageDirectory(),"games/Amethyst");
+        } else {
+            return new File(Environment.getExternalStorageDirectory(), "games/Amethyst");
         }
     }
 
@@ -438,6 +443,20 @@ public final class Tools {
         // Pre-process specific files
         disableSplash(gamedir);
         String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
+        // Ensure --gameDir is always passed explicitly (some flows/templates may omit it).
+        try {
+            List<String> gameArgList = new ArrayList<>(Arrays.asList(launchArgs));
+            boolean hasGameDir = false;
+            for (int i = 0; i < gameArgList.size(); i++) {
+                if ("--gameDir".equals(gameArgList.get(i))) { hasGameDir = true; break; }
+            }
+            if (!hasGameDir) {
+                gameArgList.add("--gameDir");
+                gameArgList.add(gamedir.getAbsolutePath());
+                launchArgs = gameArgList.toArray(new String[0]);
+                Log.i("Tools", "Injected explicit --gameDir=" + gamedir.getAbsolutePath());
+            }
+        } catch (Exception ignored) {}
         // ── Plus V1.0 Server Hub: 1-click auto-join injection ──
         // Two things happen here, and both used to be missing:
         //  1. servers.dat is re-synced right before the game starts, so hub servers really do
