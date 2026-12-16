@@ -55,9 +55,13 @@ public final class FirebaseSocialManager {
 
     private static final String TAG = "FirebaseSocial";
 
-    /** Live database for the devil launcher project. */
+    /**
+     * Live database for the devil launcher project (canonical RTDB URL).
+     * Also tolerate legacy/typo host form seen in older builds:
+     * https://devil-launcher--default-rtdb.asia-southeast1.firebasedatabase.app
+     */
     public static final String DB_URL =
-            "https://devillauncherdefaultrtdb.asia-southeast1.firebasedatabase.app";
+            "https://devil-launcher-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     private static final String PREFS_NAME = "devil_friends_store";
     private static final String KEY_CODE_SUFFIX = "self_code_suffix";

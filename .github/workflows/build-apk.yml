@@ -311,7 +311,7 @@ jobs:
           name: DEVIL-LAUNCHER-1.0.3
           path: release-artifact
 
-      - name: Publish GitHub Release v1.0.3 (direct APK download)
+      - name: Replace APK asset on existing GitHub Release v1.0.3
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -319,23 +319,18 @@ jobs:
           set -euo pipefail
           APK_PATH="release-artifact/DEVIL-LAUNCHER-1.0.3.apk"
           test -s "$APK_PATH"
-          # Create a draft first so an incomplete upload can never appear as a release.
-          python3 - <<'PYCODE'
-          import json, os
-          body = """DEVIL LAUNCHER PRO v1.0.3
-
-          - Added device notifications for messages and friend requests, with a Push Notifications toggle in Extras.
-          - Background delivery is best effort: Android may stop live listeners, and the network-constrained periodic check can run later than 15 minutes or stop after force-stop.
-          - Tap an alert to open the related chat or Friends inbox.
-
-          **Important:** Friends and chat are experimental. Their current identity system is not authenticated and database access rules have not been verified. Do not use them for private or sensitive information. Real-device stability and Minecraft 26.4 compatibility have not been verified.
-          """
-          with open('/tmp/devil-release.json', 'w') as f:
-              json.dump({'tag_name': 'v1.0.3', 'target_commitish': os.environ['GITHUB_SHA'],
-                         'name': 'DEVIL LAUNCHER PRO v1.0.3', 'body': body,
-                         'draft': True, 'prerelease': False}, f)
-          PYCODE
-          RELEASE_ID=$(gh api "repos/$GITHUB_REPOSITORY/releases" --method POST --input /tmp/devil-release.json --jq .id)
+          RELEASE_ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.0.3" --jq .id)
+          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
+            echo "::error::Existing release v1.0.3 not found"
+            exit 1
+          fi
+          # Remove existing APK asset(s) with the same name so the new build replaces it.
+          ASSET_IDS=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --jq '.[] | select(.name=="DEVIL-LAUNCHER-1.0.3.apk") | .id')
+          for AID in $ASSET_IDS; do
+            echo "Deleting existing asset $AID"
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$AID"
+          done
           gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=DEVIL-LAUNCHER-1.0.3.apk" \
             -H 'Content-Type: application/vnd.android.package-archive' --input "$APK_PATH" --jq '{name,size,browser_download_url}'
-          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --method PATCH -F draft=false --jq '{html_url,tag_name,draft}'
+          # Keep existing release notes/body unchanged; just ensure release is published.
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --method PATCH -F draft=false --jq '{html_url,tag_name,draft,name}'
