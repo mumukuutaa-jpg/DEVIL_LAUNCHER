@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="Assign Role"
+        android:textColor="#FFF1F2F5"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Search by #tag or user ID, then choose a role."
+        android:textColor="#FFB9A7AE"
+        android:textSize="12sp" />
+
+    <EditText
+        android:id="@+id/founder_panel_query"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_profile_editor_card_new"
+        android:hint="Player#1234 or user ID"
+        android:imeOptions="actionSearch"
+        android:maxLines="1"
+        android:padding="11dp"
+        android:textColor="#FFFFFFFF"
+        android:textColorHint="#FF8A8F98"
+        android:textSize="13sp" />
+
+    <Button
+        android:id="@+id/founder_panel_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="#FF8E123B"
+        android:text="FIND USER"
+        android:textColor="#FFFFFFFF"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/founder_panel_result"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="monospace"
+        android:text="No user selected"
+        android:textColor="#FFC7D0DA"
+        android:textSize="11.5sp" />
+
+    <Spinner
+        android:id="@+id/founder_panel_roles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_profile_editor_card_new"
+        android:minHeight="44dp" />
+
+    <Button
+        android:id="@+id/founder_panel_assign"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#FFB3123F"
+        android:text="ASSIGN ROLE"
+        android:textColor="#FFFFFFFF"
+        android:textSize="11sp" />
+</LinearLayout>

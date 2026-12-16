@@ -57,7 +57,7 @@ public final class FirebaseFriendsRepository {
 
     /** Dedicated RTDB instance for DEVIL LAUNCHER. */
     public static final String DATABASE_URL =
-            "https://devil-launcher--default-rtdb.asia-southeast1.firebasedatabase.app";
+            "https://devillauncherdefaultrtdb.asia-southeast1.firebasedatabase.app";
 
     public static final String ERROR_INVALID =
             "Enter a valid username: at least 4 letters, then # and a random 4-digit tag (e.g. Alex#4821).";

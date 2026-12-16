@@ -6,6 +6,7 @@ import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,6 +20,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.friends.FirebaseFriendsRepository;
+import net.kdt.pojavlaunch.ui.RoleBadgeUi;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -166,6 +168,7 @@ public class InboxFragment extends Fragment {
             View row = inflater.inflate(R.layout.item_inbox_request, mRequestsContainer, false);
             TextView name = row.findViewById(R.id.item_req_name);
             TextView meta = row.findViewById(R.id.item_req_meta);
+            ImageView badge = row.findViewById(R.id.item_req_badge);
             TextView accept = row.findViewById(R.id.item_req_accept);
             TextView decline = row.findViewById(R.id.item_req_decline);
 
@@ -173,6 +176,7 @@ public class InboxFragment extends Fragment {
                     ? request.fromUsername + request.fromTag
                     : request.fromDisplayName);
             meta.setText("Wants to be your friend · " + relativeTime(request.createdAt));
+            RoleBadgeUi.bind(badge, request.fromKey, null);
 
             accept.setOnClickListener(v -> acceptRequest(request));
             decline.setOnClickListener(v -> declineRequest(request));
@@ -186,11 +190,13 @@ public class InboxFragment extends Fragment {
             TextView body = row.findViewById(R.id.item_inbox_body);
             TextView time = row.findViewById(R.id.item_inbox_time);
             View dot = row.findViewById(R.id.item_inbox_dot);
+            ImageView badge = row.findViewById(R.id.item_inbox_role_badge);
 
             title.setText(TextUtils.isEmpty(item.title) ? "Launcher update" : item.title);
             body.setText(TextUtils.isEmpty(item.body) ? "Tap to mark this item as read." : item.body);
             time.setText(relativeTime(item.createdAt));
             dot.setVisibility(item.read ? View.GONE : View.VISIBLE);
+            RoleBadgeUi.bind(badge, item.fromKey, null);
             row.setOnClickListener(v -> FirebaseFriendsRepository.markInboxItemRead(item.id));
             mItemsContainer.addView(row);
         }

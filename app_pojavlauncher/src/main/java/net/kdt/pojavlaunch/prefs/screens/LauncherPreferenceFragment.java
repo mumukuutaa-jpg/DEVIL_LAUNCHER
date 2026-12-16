@@ -815,6 +815,12 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Enable Discord Rich Presence",
                         "Show the game version you are playing on your Discord profile. Turn off to hide your status.",
                         true));
+                items.add(new SettingItem(
+                        net.kdt.pojavlaunch.remote.FirebasePresenceManager.PREF_SHARE_SERVER,
+                        SettingItem.TYPE_SWITCH,
+                        "Share Current Server with Friends",
+                        "Let friends see the server IP you are playing on and join you in one tap.",
+                        true));
                 break;
             default:
                 return;
@@ -1913,6 +1919,12 @@ public class LauncherPreferenceFragment extends Fragment {
                                     net.kdt.pojavlaunch.discord.DiscordPresenceManager.shutdown();
                                 }
                             } catch (Throwable ignored) {}
+                            markDirty();
+                        } else if (net.kdt.pojavlaunch.remote.FirebasePresenceManager.PREF_SHARE_SERVER
+                                .equals(item.key)) {
+                            mPrefs.edit().putBoolean(item.key, checkedVal).apply();
+                            net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, checkedVal);
+                            net.kdt.pojavlaunch.remote.FirebasePresenceManager.setOnline();
                             markDirty();
                         } else {
                             mPrefs.edit().putBoolean(item.key, checkedVal).apply();

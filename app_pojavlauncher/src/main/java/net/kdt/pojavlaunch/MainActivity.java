@@ -429,6 +429,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Friend joins reuse the running launcher task; make the new version/server
+        // extras visible to onResume and the launch path.
+        setIntent(intent);
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         // DEVIL PERFORMANCE ENGINE: raise the game threads for as long as the session is
@@ -442,6 +450,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable t) {
             Log.w(TAG, "Could not resume Discord game presence", t);
         }
+        try {
+            net.kdt.pojavlaunch.remote.FirebasePresenceManager.setOnline();
+        } catch (Throwable ignored) {}
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(true);
         if (minecraftGLView != null) minecraftGLView.onHostResume();
         if(mGameStateController!=null){if(mFirstGameFramePresented)mGameStateController.playing();else mGameStateController.loading();}
@@ -876,6 +887,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void runCraft(String versionId, JMinecraftVersionList.Version version) throws Throwable {
+        try {
+            String profileKey = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.getString(
+                    net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            String pendingServer = net.kdt.pojavlaunch.servers.ServerStore.getPending(this, profileKey);
+            net.kdt.pojavlaunch.remote.FirebasePresenceManager.setInGame(versionId, pendingServer);
+        } catch (Throwable ignored) {}
+
         String assetVersion;
         try {
             if (version.inheritsFrom != null) { // We are almost definitely modded if this runs

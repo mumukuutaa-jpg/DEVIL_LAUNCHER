@@ -20,6 +20,14 @@
         android:layout_marginEnd="10dp"
         android:background="@drawable/bg_devil_live_dot" />
 
+    <ImageView
+        android:id="@+id/item_inbox_role_badge"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_badge_member" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"

@@ -23,6 +23,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,6 +51,7 @@ import net.kdt.pojavlaunch.servers.ServerPinger;
 import net.kdt.pojavlaunch.servers.ServerStore;
 import net.kdt.pojavlaunch.ui.AvatarView;
 import net.kdt.pojavlaunch.ui.CsConfirmDialog;
+import net.kdt.pojavlaunch.ui.RoleBadgeUi;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 import java.io.InputStream;
@@ -289,6 +291,10 @@ public class FriendsFragment extends Fragment {
         TextView profTv = root.findViewById(R.id.fr_self_profile_label);
         TextView codeTv = root.findViewById(R.id.fr_self_code);
         AvatarView selfAvatar = root.findViewById(R.id.fr_self_avatar);
+        ImageView selfBadge = root.findViewById(R.id.fr_self_role_badge);
+        if (selfBadge != null && mIdentity != null) {
+            RoleBadgeUi.bind(selfBadge, mIdentity.uid, null);
+        }
 
         if (nameTv != null) nameTv.setText(mSelfUsername);
         if (badgeTv != null) badgeTv.setText(mIdentity.microsoft ? "MICROSOFT" : "LOCAL");
@@ -524,6 +530,45 @@ public class FriendsFragment extends Fragment {
         if (mAdapter != null) mAdapter.notifyDataSetChanged();
     }
 
+    /** Applies live presence colours and status text to a friend row. */
+    private void bindPresence(@NonNull FriendVH h, @NonNull FirebaseSocialManager.FriendEntry f) {
+        String status = TextUtils.isEmpty(f.status) ? "offline" : f.status.toLowerCase(Locale.ROOT);
+        int dot;
+        if ("in_game".equals(status)) {
+            dot = R.drawable.bg_status_ingame_dot;
+            if (!TextUtils.isEmpty(f.serverIp)) {
+                h.meta.setText("Playing on " + f.serverIp);
+            } else if (!TextUtils.isEmpty(f.mcVersion)) {
+                h.meta.setText("Playing " + f.mcVersion);
+            } else {
+                h.meta.setText("Playing Minecraft");
+            }
+        } else if ("online".equals(status)) {
+            dot = R.drawable.bg_status_online_dot;
+            if (!f.server.isEmpty() && !f.note.isEmpty()) {
+                h.meta.setText(f.server + "  ·  " + f.note + "  ·  Online");
+            } else if (!f.server.isEmpty()) {
+                h.meta.setText("SERVER · " + f.server + "  ·  Online");
+            } else if (!f.note.isEmpty()) {
+                h.meta.setText(f.note + "  ·  Online");
+            } else {
+                h.meta.setText("Online in launcher");
+            }
+        } else {
+            dot = R.drawable.bg_status_offline_dot;
+            if (!f.server.isEmpty() && !f.note.isEmpty()) {
+                h.meta.setText(f.server + "  ·  " + f.note + "  ·  Offline");
+            } else if (!f.server.isEmpty()) {
+                h.meta.setText("SERVER · " + f.server + "  ·  Offline");
+            } else if (!f.note.isEmpty()) {
+                h.meta.setText(f.note + "  ·  Offline");
+            } else {
+                h.meta.setText("Offline");
+            }
+        }
+        h.presence.setBackgroundResource(dot);
+    }
+
     private void showFriendDialog(@Nullable final FirebaseSocialManager.FriendEntry editing) {
         if (!isAdded() || mIdentity == null) return;
         final Dialog dialog = new Dialog(requireContext());
@@ -742,6 +787,11 @@ public class FriendsFragment extends Fragment {
     }
 
     private void joinServerAddress(@NonNull String address) {
+        joinServerAddress(address, null);
+    }
+
+    /** Queues a one-tap join and launches with the friend's matching MC version. */
+    private void joinServerAddress(@NonNull String address, @Nullable String mcVersion) {
         if (!isAdded()) return;
         Context ctx = requireContext();
         try {
@@ -755,6 +805,8 @@ public class FriendsFragment extends Fragment {
         } catch (Throwable ignored) {}
         Intent intent = new Intent(ctx, MainActivity.class);
         intent.putExtra(MainActivity.EXTRA_PROFILE_KEY, mActiveProfileKey);
+        intent.putExtra(MainActivity.INTENT_MINECRAFT_VERSION,
+                TextUtils.isEmpty(mcVersion) ? null : mcVersion.trim());
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         try {
             startActivity(intent);
@@ -891,15 +943,8 @@ public class FriendsFragment extends Fragment {
                 h.tag.setVisibility(View.GONE);
             }
 
-            if (!f.server.isEmpty() && !f.note.isEmpty()) {
-                h.meta.setText(f.server + "  ·  " + f.note);
-            } else if (!f.server.isEmpty()) {
-                h.meta.setText("SERVER · " + f.server);
-            } else if (!f.note.isEmpty()) {
-                h.meta.setText(f.note);
-            } else {
-                h.meta.setText("Tap card to add server IP or note");
-            }
+            RoleBadgeUi.bind(h.badge, f.uid, null);
+            bindPresence(h, f);
 
             h.btnFav.setText(f.favorite ? "★" : "☆");
             h.btnFav.setTextColor(f.favorite ? 0xFFFFBA52 : 0xFFC9B2B8);
@@ -911,12 +956,13 @@ public class FriendsFragment extends Fragment {
                         f.favorite, null);
             });
 
-            h.btnJoin.setText(f.server.isEmpty() ? "SET IP" : "JOIN");
+            final String joinAddress = TextUtils.isEmpty(f.serverIp) ? f.server : f.serverIp;
+            h.btnJoin.setText(TextUtils.isEmpty(joinAddress) ? "SET IP" : "JOIN");
             h.btnJoin.setOnClickListener(v -> {
-                if (f.server.isEmpty()) {
+                if (TextUtils.isEmpty(joinAddress)) {
                     showFriendDialog(f);
                 } else {
-                    joinServerAddress(f.server);
+                    joinServerAddress(joinAddress, f.mcVersion);
                 }
             });
 
@@ -953,6 +999,7 @@ public class FriendsFragment extends Fragment {
             } else {
                 h.avatar.setImageResource(R.drawable.ic_profile_player);
             }
+            RoleBadgeUi.bind(h.badge, item.fromUid, null);
 
             if (item.isFriendRequest()) {
                 h.actions.setVisibility(View.VISIBLE);
@@ -1006,6 +1053,8 @@ public class FriendsFragment extends Fragment {
     private static final class FriendVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
         final TextView name, tag, meta;
+        final View presence;
+        final ImageView badge;
         final TextView btnFav, btnJoin, btnChat, btnRemove;
 
         FriendVH(@NonNull View v) {
@@ -1014,6 +1063,8 @@ public class FriendsFragment extends Fragment {
             name = v.findViewById(R.id.item_fr_name);
             tag = v.findViewById(R.id.item_fr_tag);
             meta = v.findViewById(R.id.item_fr_meta);
+            presence = v.findViewById(R.id.item_fr_presence);
+            badge = v.findViewById(R.id.item_fr_badge);
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnChat = v.findViewById(R.id.item_fr_btn_chat);
@@ -1023,12 +1074,14 @@ public class FriendsFragment extends Fragment {
 
     private static final class InboxVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
+        final ImageView badge;
         final TextView kind, name, body, accept, decline;
         final View actions;
 
         InboxVH(@NonNull View v) {
             super(v);
             avatar = v.findViewById(R.id.item_inbox_avatar);
+            badge = v.findViewById(R.id.item_inbox_role_badge);
             kind = v.findViewById(R.id.item_inbox_kind);
             name = v.findViewById(R.id.item_inbox_name);
             body = v.findViewById(R.id.item_inbox_body);

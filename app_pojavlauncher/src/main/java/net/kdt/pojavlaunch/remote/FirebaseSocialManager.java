@@ -49,16 +49,15 @@ import java.util.regex.Pattern;
  * ({@code Name#1234}), so friend codes never appear directly in Firebase keys
  * (the {@code #} character is illegal in a Firebase path).</p>
  *
- * <p>The database URL is the verified project URL. The URL supplied in the task
- * contained an extra dash and returned HTTP 404.</p>
+ * <p>The database URL is the project URL confirmed for this build.</p>
  */
 public final class FirebaseSocialManager {
 
     private static final String TAG = "FirebaseSocial";
 
-    /** Verified live database for the devil-launcher project. */
+    /** Live database for the devil launcher project. */
     public static final String DB_URL =
-            "https://devil-launcher-default-rtdb.asia-southeast1.firebasedatabase.app";
+            "https://devillauncherdefaultrtdb.asia-southeast1.firebasedatabase.app";
 
     private static final String PREFS_NAME = "devil_friends_store";
     private static final String KEY_CODE_SUFFIX = "self_code_suffix";
@@ -144,7 +143,7 @@ public final class FirebaseSocialManager {
                 Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
     }
 
-    private static synchronized FirebaseDatabase db() {
+    public static synchronized FirebaseDatabase db() {
         if (sDatabase == null) {
             sDatabase = FirebaseDatabase.getInstance(DB_URL);
             try {
@@ -181,6 +180,11 @@ public final class FirebaseSocialManager {
         public String note = "";
         public boolean favorite = false;
         public long addedAt = 0L;
+
+        /** Live presence mirrored from {@code status/{uid}}. */
+        public String status = "offline";
+        public String mcVersion = "";
+        public String serverIp = "";
 
         public String displayName() {
             if (!TextUtils.isEmpty(friendCode)) return friendCode;
@@ -552,9 +556,11 @@ public final class FirebaseSocialManager {
         private DatabaseReference friendsRef;
         private DatabaseReference requestsRef;
         private DatabaseReference inboxRef;
+        private DatabaseReference statusRef;
         private ValueEventListener friendsListener;
         private ValueEventListener requestsListener;
         private ValueEventListener inboxListener;
+        private ValueEventListener statusListener;
 
         private final List<FriendEntry> friends = new ArrayList<>();
         private final Map<String, InboxItem> requests = new LinkedHashMap<>();
@@ -563,6 +569,7 @@ public final class FirebaseSocialManager {
         private DataSnapshot friendsSnapshot;
         private DataSnapshot requestsSnapshot;
         private DataSnapshot inboxSnapshot;
+        private DataSnapshot statusSnapshot;
 
         private boolean started = false;
         private boolean errorReported = false;
@@ -585,6 +592,7 @@ public final class FirebaseSocialManager {
             friendsRef = root.child("friends").child(identity.uid);
             requestsRef = root.child("friendRequests").child(identity.uid);
             inboxRef = root.child("inbox").child(identity.uid);
+            statusRef = root.child("status");
 
             friendsListener = new ValueEventListener() {
                 @Override
@@ -622,9 +630,22 @@ public final class FirebaseSocialManager {
                     report(error);
                 }
             };
+            statusListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    statusSnapshot = snapshot;
+                    publishFriends();
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    report(error);
+                }
+            };
             friendsRef.addValueEventListener(friendsListener);
             requestsRef.addValueEventListener(requestsListener);
             inboxRef.addValueEventListener(inboxListener);
+            statusRef.addValueEventListener(statusListener);
         }
 
         public void stop() {
@@ -639,9 +660,13 @@ public final class FirebaseSocialManager {
             if (inboxRef != null && inboxListener != null) {
                 inboxRef.removeEventListener(inboxListener);
             }
+            if (statusRef != null && statusListener != null) {
+                statusRef.removeEventListener(statusListener);
+            }
             friendsListener = null;
             requestsListener = null;
             inboxListener = null;
+            statusListener = null;
         }
 
         private void publishFriends() {
@@ -649,7 +674,10 @@ public final class FirebaseSocialManager {
             if (friendsSnapshot != null) {
                 for (DataSnapshot child : friendsSnapshot.getChildren()) {
                     FriendEntry entry = friendFromSnapshot(child);
-                    if (entry != null) friends.add(entry);
+                    if (entry == null) continue;
+                    applyPresence(entry, statusSnapshot == null
+                            ? null : statusSnapshot.child(entry.uid));
+                    friends.add(entry);
                 }
             }
             Collections.sort(friends, (a, b) -> {
@@ -849,6 +877,20 @@ public final class FirebaseSocialManager {
     }
 
     // ───────────────────────── helpers ─────────────────────────
+
+    /** Copies status/{uid} fields onto a friend row; absent data means offline. */
+    private static void applyPresence(@NonNull FriendEntry entry, @Nullable DataSnapshot status) {
+        if (status == null || !status.exists()) {
+            entry.status = "offline";
+            entry.mcVersion = "";
+            entry.serverIp = "";
+            return;
+        }
+        entry.status = string(status, "status");
+        if (TextUtils.isEmpty(entry.status)) entry.status = "offline";
+        entry.mcVersion = string(status, "mcVersion");
+        entry.serverIp = string(status, "serverIp");
+    }
 
     @Nullable
     private static FriendEntry friendFromSnapshot(@NonNull DataSnapshot snapshot) {

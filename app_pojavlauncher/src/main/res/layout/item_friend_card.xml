@@ -42,6 +42,13 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <View
+                android:id="@+id/item_fr_presence"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_status_offline_dot" />
+
             <TextView
                 android:id="@+id/item_fr_name"
                 android:layout_width="wrap_content"
@@ -66,6 +73,14 @@
                 android:textSize="9sp"
                 android:visibility="gone"
                 tools:ignore="HardcodedText" />
+
+            <ImageView
+                android:id="@+id/item_fr_badge"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_badge_member" />
         </LinearLayout>
 
         <TextView

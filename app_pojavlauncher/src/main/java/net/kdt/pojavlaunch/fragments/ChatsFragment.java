@@ -14,6 +14,7 @@ import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,6 +30,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.remote.FirebaseChatManager;
 import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
+import net.kdt.pojavlaunch.ui.RoleBadgeUi;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -564,6 +566,18 @@ public class ChatsFragment extends Fragment {
             holder.avatar.setText(initialOf(title));
             holder.avatar.setBackgroundResource(chat.isGroup()
                     ? R.drawable.bg_chat_avatar_group : R.drawable.bg_chat_avatar);
+
+            String selfUid = mIdentity == null ? null : mIdentity.uid;
+            String roleUid = TextUtils.isEmpty(chat.lastSenderUid) ? null : chat.lastSenderUid;
+            if (roleUid == null) {
+                for (FirebaseChatManager.Member member : chat.members) {
+                    if (member == null || TextUtils.isEmpty(member.uid)) continue;
+                    if (member.uid.equals(selfUid)) continue;
+                    roleUid = member.uid;
+                    break;
+                }
+            }
+            RoleBadgeUi.bind(holder.roleIcon, roleUid, null);
             holder.itemView.setOnClickListener(v ->
                     openThread(chat.id, chat.titleFor(mIdentity == null ? null : mIdentity.uid)));
         }
@@ -601,6 +615,7 @@ public class ChatsFragment extends Fragment {
                     ? ("YOU" + (stamp.isEmpty() ? "" : " · " + stamp))
                     : (sender + (stamp.isEmpty() ? "" : " · " + stamp)));
             holder.text.setText(message.text);
+            RoleBadgeUi.bind(holder.roleIcon, message.senderUid, null);
         }
 
         @Override
@@ -611,10 +626,12 @@ public class ChatsFragment extends Fragment {
 
     private static final class ChatVH extends RecyclerView.ViewHolder {
         final TextView avatar, title, subtitle, time, badge;
+        final ImageView roleIcon;
 
         ChatVH(@NonNull View itemView) {
             super(itemView);
             avatar = itemView.findViewById(R.id.item_chat_avatar);
+            roleIcon = itemView.findViewById(R.id.item_chat_role_badge);
             title = itemView.findViewById(R.id.item_chat_title);
             subtitle = itemView.findViewById(R.id.item_chat_subtitle);
             time = itemView.findViewById(R.id.item_chat_time);
@@ -625,12 +642,14 @@ public class ChatsFragment extends Fragment {
     private static final class MessageVH extends RecyclerView.ViewHolder {
         final LinearLayout row;
         final LinearLayout bubble;
+        final ImageView roleIcon;
         final TextView meta, text;
 
         MessageVH(@NonNull View itemView) {
             super(itemView);
             row = itemView.findViewById(R.id.item_msg_row);
             bubble = itemView.findViewById(R.id.item_msg_bubble);
+            roleIcon = itemView.findViewById(R.id.item_msg_role_badge);
             meta = itemView.findViewById(R.id.item_msg_meta);
             text = itemView.findViewById(R.id.item_msg_text);
         }

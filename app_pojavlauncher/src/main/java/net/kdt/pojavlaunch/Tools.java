@@ -462,10 +462,8 @@ public final class Tools {
         //  1. servers.dat is re-synced right before the game starts, so hub servers really do
         //     appear in the in-game Multiplayer list (the game dir may not have existed when
         //     the server was added).
-        //  2. the join flag is chosen per game version. --server/--port were REMOVED in 23w14a
-        //     (1.20); modern versions only understand --quickPlayMultiplayer <host:port>.
-        //     Sending the old flags to 1.20+ is silently ignored, which is exactly why
-        //     auto-join "did nothing" on modern versions.
+        //  2. --server/--port are always included for friend joins, and 1.20+ also gets
+        //     --quickPlayMultiplayer <host:port> because the legacy flags are ignored there.
         try {
             String curProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
             ServerListSync.syncToGameDir(activity, curProfile, gamedir);
@@ -475,19 +473,22 @@ public final class Tools {
                 String host = se.getHost().replace("[", "").replace("]", "");
                 int port = se.getPort();
                 List<String> tmp = new ArrayList<>(Arrays.asList(launchArgs));
+                // DEVIL friend joins: always include the legacy --server/--port pair
+                // (requested behaviour) and keep Quick Play for 1.20+ so modern
+                // versions still auto-join reliably.
+                if (!tmp.contains("--server")) {
+                    tmp.add("--server"); tmp.add(host);
+                    tmp.add("--port"); tmp.add(String.valueOf(port));
+                }
                 if (supportsQuickPlay(versionInfo)) {
                     String target = port == 25565 ? host : host + ":" + port;
-                    // Never inject twice if the profile already carries the flag.
                     if (!tmp.contains("--quickPlayMultiplayer")) {
                         tmp.add("--quickPlayMultiplayer");
                         tmp.add(target);
                     }
-                    Log.i("ServerHub", "Auto-join (Quick Play): --quickPlayMultiplayer " + target);
+                    Log.i("ServerHub", "Auto-join: --server " + host + " --port " + port
+                            + " --quickPlayMultiplayer " + target);
                 } else {
-                    if (!tmp.contains("--server")) {
-                        tmp.add("--server"); tmp.add(host);
-                        tmp.add("--port"); tmp.add(String.valueOf(port));
-                    }
                     Log.i("ServerHub", "Auto-join (legacy): --server " + host + " --port " + port);
                 }
                 launchArgs = tmp.toArray(new String[0]);

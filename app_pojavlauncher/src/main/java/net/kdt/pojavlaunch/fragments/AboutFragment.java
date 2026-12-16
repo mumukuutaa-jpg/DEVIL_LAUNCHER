@@ -18,6 +18,7 @@ import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.UiMotion;
+import net.kdt.pojavlaunch.ui.FounderPanelDialog;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
@@ -51,10 +52,9 @@ public class AboutFragment extends Fragment {
                 @Override
                 public void onClick(View v) {
                     clicks++;
-                    if (clicks >= 20) {
+                    if (clicks >= 7) {
                         clicks = 0;
-                        Toast.makeText(requireContext(), "FCM Debug Token Unlocked!", Toast.LENGTH_SHORT).show();
-                        net.kdt.pojavlaunch.remote.CsFirebaseMessagingService.showFcmTokenDebugDialog(requireActivity());
+                        FounderPanelDialog.showPinPrompt(requireContext(), null);
                     }
                 }
             });

@@ -188,6 +188,11 @@ public class PojavApplication extends Application {
 			try {
 				net.kdt.pojavlaunch.discord.DiscordPresenceManager.init(this);
 			} catch (Throwable ignored) {}
+			// Social presence: .info/connected + onDisconnect keep the friends
+			// roster's online/in-game dots honest even after a force close.
+			try {
+				net.kdt.pojavlaunch.remote.FirebasePresenceManager.start(this);
+			} catch (Throwable ignored) {}
 		} catch (Throwable throwable) {
 			Intent ferrorIntent = new Intent(this, FatalErrorActivity.class);
 			ferrorIntent.putExtra("throwable", throwable);

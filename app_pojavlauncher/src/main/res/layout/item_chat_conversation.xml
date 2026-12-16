@@ -54,6 +54,14 @@
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
 
+            <ImageView
+                android:id="@+id/item_chat_role_badge"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_badge_member" />
+
             <TextView
                 android:id="@+id/item_chat_time"
                 android:layout_width="wrap_content"
