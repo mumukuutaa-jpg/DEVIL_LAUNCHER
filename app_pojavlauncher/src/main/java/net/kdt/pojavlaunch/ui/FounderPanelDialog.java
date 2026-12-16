@@ -46,17 +46,50 @@ public final class FounderPanelDialog {
             Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             positive.setOnClickListener(v -> {
                 String pin = input.getText() == null ? "" : input.getText().toString().trim();
+                if (TextUtils.isEmpty(pin)) {
+                    Toast.makeText(context, "Enter the founder PIN.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 positive.setEnabled(false);
-                FirebaseRoleManager.verifyFounderPin(pin, (unlocked, message) -> {
+                try {
+                    com.google.firebase.database.FirebaseDatabase.getInstance(
+                            "https://devil-launcher--default-rtdb.asia-southeast1.firebasedatabase.app")
+                            .getReference("founder_access").child("pin").get()
+                            .addOnCompleteListener(task -> {
+                                if (!dialog.isShowing()) return;
+                                positive.setEnabled(true);
+                                if (!task.isSuccessful() || task.getResult() == null) {
+                                    Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                Object value = task.getResult().getValue();
+                                String expected;
+                                if (value instanceof String) {
+                                    expected = ((String) value).trim();
+                                } else if (value instanceof Number) {
+                                    try {
+                                        expected = new java.math.BigDecimal(value.toString())
+                                                .stripTrailingZeros().toPlainString();
+                                    } catch (NumberFormatException e) {
+                                        Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
+                                        return;
+                                    }
+                                } else {
+                                    Toast.makeText(context, "Founder PIN is unavailable.", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                if (TextUtils.isEmpty(expected) || !expected.equals(pin)) {
+                                    Toast.makeText(context, "Incorrect founder PIN.", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                dialog.dismiss();
+                                showPanel(context, pin);
+                                if (onUnlocked != null) onUnlocked.run();
+                            });
+                } catch (RuntimeException e) {
                     positive.setEnabled(true);
-                    if (!unlocked) {
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    dialog.dismiss();
-                    showPanel(context, pin);
-                    if (onUnlocked != null) onUnlocked.run();
-                });
+                    Toast.makeText(context, "Could not verify founder PIN.", Toast.LENGTH_SHORT).show();
+                }
             });
         });
         dialog.show();
