@@ -47,10 +47,10 @@ public class GameService extends Service {
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, "channel_id")
                 .setContentTitle(getString(R.string.cs_notif_game_title))
-                .setContentText(getString(R.string.cs_notif_game_text))
+                .setContentText("DEVIL LAUNCHER — Minecraft is running. Tap to return.")
                 .setStyle(new NotificationCompat.BigTextStyle()
                         .setBigContentTitle(getString(R.string.cs_notif_game_title))
-                        .bigText(getString(R.string.cs_notif_game_big)))
+                        .bigText("DEVIL LAUNCHER — Minecraft is running. Tap to return."))
                 .setSubText(getString(R.string.lazy_service_default_title))
                 .setContentIntent(contentIntent)
                 .addAction(android.R.drawable.ic_menu_view, getString(R.string.cs_notif_open_launcher), contentIntent)
