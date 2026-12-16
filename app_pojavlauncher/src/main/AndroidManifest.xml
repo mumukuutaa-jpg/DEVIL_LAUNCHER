@@ -178,7 +178,7 @@
             android:name=".MainActivity"
             android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:process=":game"
             android:screenOrientation="sensorLandscape" />
 
@@ -208,7 +208,7 @@
             android:foregroundServiceType="dataSync"/>
         <service android:name=".services.GameService" android:process=":game"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|dataSync">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software."/>
         </service>
