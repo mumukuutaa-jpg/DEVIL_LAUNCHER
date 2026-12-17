@@ -1255,4 +1255,28 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="hub_save">Save</string>
     <string name="hub_cancel">Cancel</string>
     <string name="cs_section_servers">Servers</string>
+    <!-- Smart Crash Doctor (Gemini) -->
+    <string name="smart_doctor_kicker">GEMINI · SMART CRASH DOCTOR</string>
+    <string name="smart_doctor_title">AI crash diagnosis</string>
+    <string name="smart_doctor_button_idle">RUN AI ANALYSIS</string>
+    <string name="smart_doctor_button_busy">ANALYSING…</string>
+    <string name="smart_doctor_status_ready">Ready · reads the last 150 log lines locally first</string>
+    <string name="smart_doctor_status_no_key">No Gemini key configured · local diagnosis only</string>
+    <string name="smart_doctor_status_no_log">No crash log available for AI analysis</string>
+    <string name="smart_doctor_status_thinking">Gemini is reading the sanitized crash snippet…</string>
+    <string name="smart_doctor_status_error">Gemini unavailable · local diagnosis below</string>
+    <string name="smart_doctor_status_done">Diagnosis ready</string>
+    <string name="smart_doctor_root_cause">ROOT CAUSE</string>
+    <string name="smart_doctor_quick_fix">QUICK FIX</string>
+    <string name="smart_doctor_view_raw_log">VIEW RAW LOG</string>
+    <string name="smart_doctor_raw_log_shown">Raw log highlighted on the right</string>
+    <string name="smart_doctor_close">CLOSE</string>
+    <string name="smart_doctor_no_key_toast">Add GEMINI_API_KEY to local.properties to enable Smart Crash Doctor.</string>
+    <string name="smart_doctor_offline_toast">Offline — Smart Crash Doctor needs a connection.</string>
+    <string name="smart_doctor_error_toast">Smart Crash Doctor failed: %1$s</string>
+
+    <!-- Auto runtime / renderer status toasts -->
+    <string name="auto_runtime_toast">Auto runtime: Java %1$d for Minecraft %2$s</string>
+    <string name="auto_renderer_toast">Auto renderer: %1$s (GPU-tuned)</string>
+    <string name="manual_renderer_warning">Manual renderer kept: %1$s (may not be compatible here)</string>
 </resources>

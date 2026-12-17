@@ -64,6 +64,7 @@ import android.content.SharedPreferences;
 import android.widget.TextView;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
 import net.kdt.pojavlaunch.services.GameService;
+import net.kdt.pojavlaunch.utils.AutoRuntimePicker;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.utils.TouchControllerUtils;
@@ -107,6 +108,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     MinecraftProfile minecraftProfile;
     private String mLaunchAccountName;
+    /** True when this profile pinned a renderer; Auto must never overwrite it. */
+    private boolean mProfileRendererLocked;
 
     private ArrayAdapter<String> gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
@@ -272,6 +275,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             touchCharInput.setCharacterSender(new LwjglCharSender());
 
             if(minecraftProfile.pojavRendererName != null && !minecraftProfile.pojavRendererName.isEmpty()) {
+                mProfileRendererLocked = true;
                 Log.i("RdrDebug","__P_renderer="+minecraftProfile.pojavRendererName);
                 Tools.LOCAL_RENDERER = minecraftProfile.pojavRendererName;
                 if (minecraftProfile.pojavRendererName.equals("vulkan_zink")
@@ -287,6 +291,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     String backup = getSharedPreferences("pojav_renderer_backup", MODE_PRIVATE)
                         .getString("renderer_" + minecraftProfile.name, null);
                     if (backup != null && !backup.isEmpty()) {
+                        mProfileRendererLocked = true;
                         Tools.LOCAL_RENDERER = backup;
                         minecraftProfile.pojavRendererName = backup;
                     }
@@ -918,45 +923,41 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             assetVersion = "legacy";
        } // If this fails.. oh well.
 
-        // FIXME: Automatic detection should be based on provided hint GLFW_CONTEXT_VERSION_MAJOR and GLFW_CONTEXT_VERSION_MINOR
-        // Autoselect renderer
+        // Auto renderer: only fires when this profile has no explicit renderer lock.
+        // The picker reads the compatible-library list and the real GPU capability.
+        boolean moddedNeedsGl33 = false;
+        try { moddedNeedsGl33 = hasMods("angelica"); } catch (Throwable ignored) {}
         if (Tools.LOCAL_RENDERER == null) {
-            // Preferably we could detect when it is modded and swap to zink however that would also
-            // cover optifine and vanilla+ configurations which are relatively common, degrading their
-            // experience for no reason. We will compromise with just having users do it themselves.
-            Tools.LOCAL_RENDERER = "opengles2";
-            // MobileGlues becomes available post 1.17. It has superior compatibility with mods
-            // while having fairly similar performance compared to GL4ES-based forks.
-            if(assetVersion.matches("\\d+") || // Should match all digits, which is the modern assetVersioning
-               "1.17".equals(assetVersion) ||
-               "1.18".equals(assetVersion) ||
-               "1.19".equals(assetVersion) ||
-               assetVersion.startsWith("26") || // 26.x (e.g. 26.4) is modern
-                // Angelica gives us GL3.3core on 1.7.10, it's a unique case.
-                hasMods("angelica")) Tools.LOCAL_RENDERER = "opengles_mobileglues";
+            Tools.LOCAL_RENDERER = AutoRuntimePicker.recommendRenderer(
+                    this, versionId, assetVersion, moddedNeedsGl33);
+            final String pickedLabel = AutoRuntimePicker.displayName(Tools.LOCAL_RENDERER);
+            Tools.runOnUiThread(() -> Toast.makeText(this,
+                    getString(R.string.auto_renderer_toast, pickedLabel), Toast.LENGTH_SHORT).show());
         }
         if(!Tools.checkRendererCompatible(this, Tools.LOCAL_RENDERER)) {
             Tools.RenderersList renderersList = Tools.getCompatibleRenderers(this);
             if (renderersList.rendererIds.isEmpty()) {
                 throw new IllegalStateException("No compatible renderer libraries are installed");
             }
-            boolean modernVersion = assetVersion.matches("\\d+")
-                    || "1.17".equals(assetVersion) || "1.18".equals(assetVersion)
-                    || "1.19".equals(assetVersion) || "1.20".equals(assetVersion)
-                    || "1.21".equals(assetVersion) || assetVersion.startsWith("26");
-            String safeRenderer = null;
-            if (modernVersion && renderersList.rendererIds.contains("opengles_mobileglues"))
-                safeRenderer = "opengles_mobileglues";
-            else if (renderersList.rendererIds.contains("opengles3_ltw"))
-                safeRenderer = "opengles3_ltw";
-            else if (renderersList.rendererIds.contains("opengles3_KW"))
-                safeRenderer = "opengles3_KW";
-            else if (renderersList.rendererIds.contains("opengles2"))
-                safeRenderer = "opengles2";
-            else safeRenderer = renderersList.rendererIds.get(0);
-            Log.w("runCraft","Incompatible renderer "+Tools.LOCAL_RENDERER+ " will be replaced with "+safeRenderer);
-            Tools.LOCAL_RENDERER = safeRenderer;
-            runOnUiThread(() -> Toast.makeText(this, R.string.autorendererselectfailed, Toast.LENGTH_LONG).show());
+            if (mProfileRendererLocked) {
+                // The player pinned this renderer. Warn, but never silently swap it.
+                Log.w("runCraft", "Keeping manually locked renderer " + Tools.LOCAL_RENDERER
+                        + " even though it is not listed as compatible on this device");
+                final String locked = Tools.LOCAL_RENDERER;
+                Tools.runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.manual_renderer_warning, locked), Toast.LENGTH_LONG).show());
+            } else {
+                String safeRenderer = AutoRuntimePicker.recommendRenderer(
+                        this, versionId, assetVersion, moddedNeedsGl33);
+                if (!renderersList.rendererIds.contains(safeRenderer)) {
+                    safeRenderer = renderersList.rendererIds.get(0);
+                }
+                Log.w("runCraft","Incompatible renderer "+Tools.LOCAL_RENDERER+ " will be replaced with "+safeRenderer);
+                Tools.LOCAL_RENDERER = safeRenderer;
+                final String pickedLabel = AutoRuntimePicker.displayName(safeRenderer);
+                Tools.runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.auto_renderer_toast, pickedLabel), Toast.LENGTH_SHORT).show());
+            }
             Tools.releaseRenderersCache();
         }
 
@@ -993,8 +994,24 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, mLaunchAccountName);
         JREUtils.redirectAndPrintJRELog();
         LauncherProfiles.load();
-        int requiredJavaVersion = 8;
-        if(version.javaVersion != null) requiredJavaVersion = version.javaVersion.majorVersion;
+        // Auto Java: apply the Day 1 version rule unless the player disabled it.
+        // Mojang metadata is still honored when it asks for a newer JVM.
+        int metadataJavaVersion = 0;
+        if (version.javaVersion != null) metadataJavaVersion = version.javaVersion.majorVersion;
+        boolean autoJavaAllowed = !LauncherPreferences.DEFAULT_PREF.getBoolean("disable_autojre_select", false);
+        int mappedJavaVersion = AutoRuntimePicker.javaVersionForMinecraft(versionId, assetVersion);
+        int requiredJavaVersion = autoJavaAllowed
+                ? Math.max(mappedJavaVersion, metadataJavaVersion)
+                : (metadataJavaVersion > 0 ? metadataJavaVersion : mappedJavaVersion);
+        if (requiredJavaVersion <= 0) requiredJavaVersion = 8;
+        boolean autoRuntime = Tools.getRuntimeName(minecraftProfile.javaDir) == null;
+        if (autoJavaAllowed && autoRuntime) {
+            final int pickedJava = requiredJavaVersion;
+            final String pickedVersion = versionId;
+            Tools.runOnUiThread(() -> Toast.makeText(this,
+                    getString(R.string.auto_runtime_toast, pickedJava, pickedVersion),
+                    Toast.LENGTH_SHORT).show());
+        }
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
         //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
         Tools.runOnUiThread(()-> mServiceBinder.isActive = false);

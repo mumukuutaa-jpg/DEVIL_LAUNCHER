@@ -13,6 +13,30 @@ static def getDate() { return new Date().format('yyyyMMdd') }
 // Keep the installed version stable regardless of which Git tag CI checked out.
 def launcherVersion = "1.0.3"
 
+// Smart Crash Doctor key: local/env only. Never commit the value itself.
+// Precedence: GEMINI_API_KEY env → -PgeminiApiKey → root local.properties → "".
+def getGeminiApiKey = {
+    String envKey = System.getenv("GEMINI_API_KEY")
+    if (envKey != null && !envKey.trim().isEmpty()) return envKey.trim()
+
+    def propKey = project.findProperty("geminiApiKey")
+    if (propKey != null && !propKey.toString().trim().isEmpty()) return propKey.toString().trim()
+
+    File localProps = rootProject.file("local.properties")
+    if (localProps.canRead() && localProps.isFile()) {
+        Properties props = new Properties()
+        localProps.withInputStream { props.load(it) }
+        String localKey = props.getProperty("GEMINI_API_KEY")
+        if (localKey == null || localKey.trim().isEmpty()) localKey = props.getProperty("gemini.api.key")
+        if (localKey != null && !localKey.trim().isEmpty()) return localKey.trim()
+    }
+    return ""
+}
+
+def escapeBuildConfigString = { String value ->
+    return value.replace("\\", "\\\\").replace("\"", "\\\"")
+}
+
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");
     if(key != null) return key;
@@ -76,6 +100,8 @@ android {
         // portal app, not a token); keeping it here means Java never has to guess.
         // A missing value falls back to "0", which the manager treats as disabled.
         buildConfigField "String", "DISCORD_APP_ID", "\"${project.findProperty('discordAppId') ?: "0"}\""
+        // Blank by design when unconfigured — Smart Crash Doctor then stays offline-safe.
+        buildConfigField "String", "GEMINI_API_KEY", "\"${escapeBuildConfigString(getGeminiApiKey())}\""
         externalNativeBuild {
             ndkBuild {
                 // Fix for Windows command line length limit

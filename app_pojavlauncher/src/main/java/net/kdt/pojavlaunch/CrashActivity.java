@@ -1,16 +1,23 @@
 package net.kdt.pojavlaunch;
 
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import net.kdt.pojavlaunch.utils.CrashAnalyzer;
+import net.kdt.pojavlaunch.utils.GeminiCrashDoctor;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -41,10 +49,14 @@ public class CrashActivity extends AppCompatActivity {
     private TextView mLogView, mResultUrl;
     private ProgressBar mLoading;
     private View mCulpritCard, mUploadResultCard;
-    private Button mUploadBtn;
+    private Button mUploadBtn, mDoctorBtn;
+    private TextView mDoctorStatus;
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean mDoctorRunning;
     private String mFullLog = "";
     private int mExitCode = -1;
     private CrashAnalyzer.Result mAnalysis;
+    private GeminiCrashDoctor.Result mDoctorResult;
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,9 +73,12 @@ public class CrashActivity extends AppCompatActivity {
         mCulpritCard = findViewById(R.id.crash_culprit_card);
         mUploadResultCard = findViewById(R.id.upload_result_card);
         mUploadBtn = findViewById(R.id.btn_upload_log);
+        mDoctorStatus = findViewById(R.id.smart_doctor_status);
+        mDoctorBtn = findViewById(R.id.btn_smart_doctor);
         mExitCode = getIntent().getIntExtra(EXTRA_EXIT_CODE, -1);
 
         loadLog(getIntent().getStringExtra(EXTRA_LOG_PATH));
+        configureSmartDoctor();
         findViewById(R.id.crash_back_button).setOnClickListener(v -> goHome());
         findViewById(R.id.btn_home).setOnClickListener(v -> goHome());
         mUploadBtn.setOnClickListener(v -> analyseUploadAndShare());
@@ -128,6 +143,140 @@ public class CrashActivity extends AppCompatActivity {
             if (i + 1 < mAnalysis.suggestions.size()) fixes.append("\n\n");
         }
         mSolutions.setText(fixes.length() == 0 ? "Open Full Log for technical details." : fixes.toString());
+    }
+
+    // ── Smart Crash Doctor (Gemini) ──────────────────────────────────────
+
+    private void configureSmartDoctor() {
+        mDoctorBtn.setOnClickListener(v -> runSmartDoctor());
+        if (TextUtils.isEmpty(BuildConfig.GEMINI_API_KEY)) {
+            mDoctorStatus.setText(R.string.smart_doctor_status_no_key);
+            return;
+        }
+        if (TextUtils.isEmpty(mFullLog)) {
+            mDoctorStatus.setText(R.string.smart_doctor_status_no_log);
+            return;
+        }
+        mDoctorStatus.setText(R.string.smart_doctor_status_ready);
+        // Auto-run once on entry; the button remains available for a manual retry.
+        runSmartDoctor();
+    }
+
+    private void runSmartDoctor() {
+        if (mDoctorRunning) return;
+        if (TextUtils.isEmpty(mFullLog)) {
+            mDoctorStatus.setText(R.string.smart_doctor_status_no_log);
+            Toast.makeText(this, R.string.smart_doctor_status_no_log, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (TextUtils.isEmpty(BuildConfig.GEMINI_API_KEY)) {
+            mDoctorStatus.setText(R.string.smart_doctor_status_no_key);
+            Toast.makeText(this, R.string.smart_doctor_no_key_toast, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        final String logPath = getIntent().getStringExtra(EXTRA_LOG_PATH);
+        final int exitCode = mExitCode;
+        mDoctorRunning = true;
+        mDoctorBtn.setEnabled(false);
+        mDoctorBtn.setText(R.string.smart_doctor_button_busy);
+        mDoctorStatus.setText(R.string.smart_doctor_status_thinking);
+
+        new Thread(() -> {
+            try {
+                final GeminiCrashDoctor.Result result = GeminiCrashDoctor.diagnose(
+                        getApplicationContext(), logPath, exitCode, BuildConfig.GEMINI_API_KEY);
+                mMainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    mDoctorResult = result;
+                    resetDoctorUi();
+                    mDoctorStatus.setText(R.string.smart_doctor_status_done);
+                    showDoctorDialog(result);
+                });
+            } catch (GeminiCrashDoctor.DoctorException e) {
+                mMainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    resetDoctorUi();
+                    handleDoctorError(e);
+                });
+            } catch (Throwable t) {
+                mMainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    resetDoctorUi();
+                    String message = t.getMessage();
+                    if (TextUtils.isEmpty(message)) message = t.getClass().getSimpleName();
+                    mDoctorStatus.setText(R.string.smart_doctor_status_error);
+                    Toast.makeText(this, getString(R.string.smart_doctor_error_toast, message),
+                            Toast.LENGTH_LONG).show();
+                });
+            }
+        }, "SmartCrashDoctor").start();
+    }
+
+    private void resetDoctorUi() {
+        mDoctorRunning = false;
+        mDoctorBtn.setEnabled(true);
+        mDoctorBtn.setText(R.string.smart_doctor_button_idle);
+    }
+
+    private void handleDoctorError(GeminiCrashDoctor.DoctorException e) {
+        switch (e.reason) {
+            case GeminiCrashDoctor.ERROR_OFFLINE:
+                mDoctorStatus.setText(R.string.smart_doctor_status_error);
+                Toast.makeText(this, R.string.smart_doctor_offline_toast, Toast.LENGTH_LONG).show();
+                break;
+            case GeminiCrashDoctor.ERROR_NO_KEY:
+                mDoctorStatus.setText(R.string.smart_doctor_status_no_key);
+                Toast.makeText(this, R.string.smart_doctor_no_key_toast, Toast.LENGTH_LONG).show();
+                break;
+            case GeminiCrashDoctor.ERROR_NO_LOG:
+                mDoctorStatus.setText(R.string.smart_doctor_status_no_log);
+                break;
+            default:
+                mDoctorStatus.setText(R.string.smart_doctor_status_error);
+                String message = e.getMessage();
+                if (TextUtils.isEmpty(message)) message = e.getClass().getSimpleName();
+                Toast.makeText(this, getString(R.string.smart_doctor_error_toast, message),
+                        Toast.LENGTH_LONG).show();
+                break;
+        }
+    }
+
+    private void showDoctorDialog(GeminiCrashDoctor.Result result) {
+        if (result == null || isFinishing() || isDestroyed()) return;
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_smart_crash_doctor);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setDimAmount(0.68f);
+            window.setGravity(Gravity.CENTER);
+        }
+        ((TextView) dialog.findViewById(R.id.doctor_status))
+                .setText(R.string.smart_doctor_status_done);
+        ((TextView) dialog.findViewById(R.id.doctor_root_cause)).setText(result.rootCause);
+        ((TextView) dialog.findViewById(R.id.doctor_quick_fix)).setText(result.quickFix);
+        dialog.findViewById(R.id.doctor_view_raw).setOnClickListener(v -> {
+            dialog.dismiss();
+            showRawLog();
+        });
+        dialog.findViewById(R.id.doctor_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+        if (window != null) {
+            float density = getResources().getDisplayMetrics().density;
+            int maxWidth = (int) (getResources().getDisplayMetrics().widthPixels - 32f * density);
+            window.setLayout(Math.min((int) (410f * density), maxWidth),
+                    WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    private void showRawLog() {
+        if (mLogView == null) return;
+        View parent = (View) mLogView.getParent();
+        if (parent instanceof ScrollView) ((ScrollView) parent).fullScroll(View.FOCUS_DOWN);
+        mLogView.requestFocus();
+        Toast.makeText(this, R.string.smart_doctor_raw_log_shown, Toast.LENGTH_SHORT).show();
     }
 
     private void analyseUploadAndShare() {
