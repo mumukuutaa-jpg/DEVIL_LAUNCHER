@@ -163,8 +163,8 @@ public class MarketplaceFragment extends Fragment {
         mPreviewName.setText(mDisplayName);
         applyPreviewColor(mActiveColor);
 
-        int tab = requireArguments() == null ? TAB_CONTROLS
-                : requireArguments().getInt(ARG_TAB, TAB_CONTROLS);
+        Bundle args = getArguments();
+int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
         selectTab(tab);
         bindLiveData();
     }
