@@ -366,7 +366,7 @@ public final class FirebaseMarketplaceRepository {
         try {
             userRef(uid).runTransaction(new Transaction.Handler() {
                 @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData data) {
-                    DataSnapshot profile = data.child(NODE_PROFILE);
+                    MutableData profile = data.child(NODE_PROFILE);
                     long balance = number(profile.child(KEY_COINS).getValue());
                     if (Boolean.TRUE.equals(profile.child(KEY_OWNED_COLORS).child(color.key).getValue(Boolean.class))) {
                         reason.set("You already own this color.");
@@ -487,7 +487,7 @@ public final class FirebaseMarketplaceRepository {
                 final int[] awarded = {0, 0}; // streak, reward
 
                 @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData data) {
-                    DataSnapshot daily = data.child(NODE_DAILY_REWARDS);
+                    MutableData daily = data.child(NODE_DAILY_REWARDS);
                     long last = number(daily.child(KEY_LAST_CLAIM).getValue());
                     long elapsed = last <= 0L ? Long.MAX_VALUE : now - last;
                     if (elapsed < CLAIM_INTERVAL_MS) {

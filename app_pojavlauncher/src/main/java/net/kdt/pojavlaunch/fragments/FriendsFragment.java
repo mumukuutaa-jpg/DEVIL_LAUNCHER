@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -494,7 +495,7 @@ public class FriendsFragment extends Fragment {
 
     private String resolveCurrentVersionName() {
         try {
-            net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile p = net.kdt.pojavlaunch.profiles.ProfileAdapter.getCurrentProfile();
+            net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile p = net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.getCurrentProfile();
             if (p != null && !TextUtils.isEmpty(p.lastVersionId)) return p.lastVersionId;
         } catch (Throwable ignored) {}
         return "";
