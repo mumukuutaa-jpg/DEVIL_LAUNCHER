@@ -20,15 +20,18 @@ import java.util.Map;
  * DEVIL LAUNCHER PRO — role badges and hidden founder access.
  *
  * <p>Roles live at {@code user_badges/{uid}/role} and default to {@code MEMBER}
- * when missing or null. The founder PIN is never stored in this source: it is
- * read from {@code founder_access/pin} in Firebase and compared locally. Role
- * assignment writes {@code {role, secret}} to {@code user_badges/{uid}}.
+ * when missing or null. The founder PIN is never readable from the database:
+ * it lives at {@code founder_access/pin} with read denied, and verification
+ * probes {@code founder_verify/{pushId}} whose rules only accept the exact PIN.
+ * Role assignment writes {@code {role, secret}} to {@code user_badges/{uid}},
+ * and the rules require {@code secret} to equal the founder PIN.</p>
  */
 public final class FirebaseRoleManager {
 
     public static final String NODE_USER_BADGES = "user_badges";
     public static final String PIN_NODE = "founder_access";
     public static final String PIN_KEY = "pin";
+    public static final String VERIFY_NODE = "founder_verify";
 
     public static final String ROLE_FOUNDER = "FOUNDER";
     public static final String ROLE_CO_FOUNDER = "CO_FOUNDER";
@@ -91,33 +94,81 @@ public final class FirebaseRoleManager {
                 });
     }
 
-    /** Compares the entered PIN with the Firebase-hosted founder PIN. */
+    /**
+     * Verifies the entered PIN server-side without exposing its value: a write
+     * to {@code founder_verify/{pushId}} succeeds only when it matches
+     * {@code founder_access/pin}, and the probe node is removed afterwards.
+     */
     public static void verifyFounderPin(@Nullable final String pin, @NonNull final PinCallback callback) {
         if (TextUtils.isEmpty(pin)) {
             callback.onResult(false, "Enter the founder PIN.");
             return;
         }
-        FirebaseSocialManager.db().getReference(PIN_NODE).child(PIN_KEY)
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        Object value = snapshot.getValue();
-                        String expected = value == null ? "" : String.valueOf(value).trim();
-                        if (!TextUtils.isEmpty(expected) && expected.equals(pin.trim())) {
-                            callback.onResult(true, "Founder access granted.");
-                        } else {
-                            callback.onResult(false, "Incorrect founder PIN.");
+        final String trimmed = pin.trim();
+        if (TextUtils.isEmpty(trimmed)) {
+            callback.onResult(false, "Enter the founder PIN.");
+            return;
+        }
+        try {
+            // Under production rules founder_access is not readable, so this
+            // read is denied and we verify via the write-validated probe below.
+            // Under legacy open rules the read succeeds and we compare locally.
+            FirebaseSocialManager.db().getReference(PIN_NODE).child(PIN_KEY)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            Object value = snapshot.getValue();
+                            String expected = value == null ? "" : String.valueOf(value).trim();
+                            if (TextUtils.isEmpty(expected) || !expected.equals(trimmed)) {
+                                callback.onResult(false, "Incorrect founder PIN.");
+                            } else {
+                                callback.onResult(true, "Founder access granted.");
+                            }
                         }
-                    }
 
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onResult(false, "Could not verify PIN: " + error.getMessage());
-                    }
-                });
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            String msg = error.getMessage();
+                            String lower = msg == null ? "" : msg.toLowerCase(Locale.ROOT);
+                            if (lower.contains("permission") || lower.contains("denied")) {
+                                verifyViaProbe(trimmed, callback);
+                            } else {
+                                callback.onResult(false, "Could not verify PIN: "
+                                        + (TextUtils.isEmpty(msg) ? "check connection and try again" : msg));
+                            }
+                        }
+                    });
+        } catch (Throwable t) {
+            callback.onResult(false, "Could not verify PIN: " + t.getMessage());
+        }
     }
 
-    /** Writes the selected role plus the entered PIN as the badge secret. */
+    private static void verifyViaProbe(@NonNull String trimmedPin, @NonNull final PinCallback callback) {
+        try {
+            final DatabaseReference probe = FirebaseSocialManager.db()
+                    .getReference(VERIFY_NODE).push();
+            probe.setValue(trimmedPin).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    probe.removeValue();
+                    callback.onResult(true, "Founder access granted.");
+                    return;
+                }
+                Exception ex = task.getException();
+                String message = ex == null ? null : ex.getMessage();
+                String lower = message == null ? "" : message.toLowerCase(Locale.ROOT);
+                if (lower.contains("permission") || lower.contains("denied")) {
+                    callback.onResult(false, "Incorrect founder PIN.");
+                } else {
+                    callback.onResult(false, "Could not verify PIN: "
+                            + (TextUtils.isEmpty(message) ? "check connection and try again" : message));
+                }
+            });
+        } catch (Throwable t) {
+            callback.onResult(false, "Could not verify PIN: " + t.getMessage());
+        }
+    }
+
+    /** Writes the selected role plus the entered PIN as the badge secret (server rules check it). */
     public static void assignRole(@Nullable String uid, @Nullable String role,
                                   @Nullable String secret, @NonNull final ActionCallback callback) {
         if (TextUtils.isEmpty(uid)) {

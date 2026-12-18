@@ -17,7 +17,6 @@ import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.remote.FirebaseRoleManager;
-import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
 
 import java.util.ArrayList;
 
@@ -58,49 +57,17 @@ public final class FounderPanelDialog {
                     return;
                 }
                 positive.setEnabled(false);
-                try {
-                    FirebaseSocialManager.db()
-                            .getReference("founder_access").child("pin").get()
-                            .addOnCompleteListener(task -> {
-                                if (!dialog.isShowing()) return;
-                                positive.setEnabled(true);
-                                if (!task.isSuccessful()) {
-                                    Exception ex = task.getException();
-                                    String msg = ex != null && ex.getMessage() != null
-                                            ? "Could not verify founder PIN: " + ex.getMessage()
-                                            : "Could not verify founder PIN. Check connection and try again.";
-                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                if (task.getResult() == null || !task.getResult().exists()) {
-                                    Toast.makeText(context, "Founder PIN is unavailable.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                Object value = task.getResult().getValue();
-                                if (value == null) {
-                                    Toast.makeText(context, "Founder PIN is unavailable.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                String expected = String.valueOf(value).trim();
-                                if (TextUtils.isEmpty(expected)) {
-                                    Toast.makeText(context, "Founder PIN is unavailable.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                if (!expected.equals(pin)) {
-                                    Toast.makeText(context, "Incorrect founder PIN.", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                dialog.dismiss();
-                                showPanel(context, pin);
-                                if (onUnlocked != null) onUnlocked.run();
-                            });
-                } catch (RuntimeException e) {
+                FirebaseRoleManager.verifyFounderPin(pin, (unlocked, message) -> {
+                    if (!dialog.isShowing()) return;
                     positive.setEnabled(true);
-                    String msg = e.getMessage() != null
-                            ? "Could not verify founder PIN: " + e.getMessage()
-                            : "Could not verify founder PIN.";
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
-                }
+                    if (!unlocked) {
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    dialog.dismiss();
+                    showPanel(context, pin);
+                    if (onUnlocked != null) onUnlocked.run();
+                });
             });
         });
         dialog.show();

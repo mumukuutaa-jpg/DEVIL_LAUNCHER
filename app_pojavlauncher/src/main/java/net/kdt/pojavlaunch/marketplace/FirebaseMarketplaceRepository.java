@@ -133,6 +133,7 @@ public final class FirebaseMarketplaceRepository {
         public long coins = 0L;
         public boolean canClaim = false;
         public long hoursUntilClaim = 0L;
+        public long millisUntilClaim = 0L;
         public int nextStreak = 1;
         public int nextReward = STREAK_REWARDS[0];
         public boolean streakResets = false;
@@ -436,12 +437,21 @@ public final class FirebaseMarketplaceRepository {
 
     // ───────────────────────────── daily rewards ─────────────────────────────
 
+    /**
+     * Live view of the wallet ({@code users/{uid}/profile/coins}) plus the
+     * {@code users/{uid}/daily_rewards} timestamps. One listener on the user
+     * node keeps both values consistent with MarketplaceFragment.
+     */
     @NonNull
     public static ValueEventListener observeDaily(@NonNull String uid,
                                                   @NonNull DailyListener listener) {
         ValueEventListener v = new ValueEventListener() {
             @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
-                DailyState state = dailyState(snapshot, System.currentTimeMillis());
+                DataSnapshot daily = snapshot.hasChild(NODE_DAILY_REWARDS)
+                        ? snapshot.child(NODE_DAILY_REWARDS) : null;
+                DailyState state = dailyState(daily, System.currentTimeMillis());
+                // Canonical wallet: same path MarketplaceFragment observes.
+                state.coins = number(snapshot.child(NODE_PROFILE).child(KEY_COINS).getValue());
                 listener.onState(state);
             }
 
@@ -450,7 +460,7 @@ public final class FirebaseMarketplaceRepository {
             }
         };
         try {
-            userRef(uid).child(NODE_DAILY_REWARDS).addValueEventListener(v);
+            userRef(uid).addValueEventListener(v);
         } catch (Throwable t) {
             listener.onError(readable(t));
         }
@@ -458,27 +468,47 @@ public final class FirebaseMarketplaceRepository {
     }
 
     public static void removeDailyListener(@NonNull String uid, @NonNull ValueEventListener v) {
-        try { userRef(uid).child(NODE_DAILY_REWARDS).removeEventListener(v); } catch (Throwable ignored) { }
+        try { userRef(uid).removeEventListener(v); } catch (Throwable ignored) { }
     }
 
     @NonNull
     public static DailyState dailyState(@Nullable DataSnapshot snapshot, long now) {
         DailyState s = new DailyState();
-        if (snapshot == null || !snapshot.exists()) return s;
+        if (snapshot == null || !snapshot.exists()) {
+            // A brand-new player has never claimed: first reward is immediately available.
+            s.canClaim = true;
+            s.millisUntilClaim = 0L;
+            s.hoursUntilClaim = 0L;
+            s.nextStreak = 1;
+            s.nextReward = STREAK_REWARDS[0];
+            return s;
+        }
         s.lastClaimTimestamp = number(snapshot.child(KEY_LAST_CLAIM).getValue());
         s.streakCount = (int) number(snapshot.child(KEY_STREAK).getValue());
         s.coins = number(snapshot.child(KEY_COINS).getValue());
         long elapsed = s.lastClaimTimestamp <= 0L ? Long.MAX_VALUE : now - s.lastClaimTimestamp;
         s.canClaim = elapsed >= CLAIM_INTERVAL_MS;
-        s.hoursUntilClaim = elapsed >= CLAIM_INTERVAL_MS ? 0L
-                : (CLAIM_INTERVAL_MS - elapsed) / (60L * 60L * 1000L) + 1L;
+        if (s.canClaim) {
+            s.millisUntilClaim = 0L;
+            s.hoursUntilClaim = 0L;
+        } else {
+            long remaining = CLAIM_INTERVAL_MS - elapsed;
+            if (remaining <= 0L) {
+                s.canClaim = true;
+                s.millisUntilClaim = 0L;
+                s.hoursUntilClaim = 0L;
+            } else {
+                s.millisUntilClaim = remaining;
+                s.hoursUntilClaim = (remaining + 3599999L) / 3600000L;
+            }
+        }
         s.streakResets = s.lastClaimTimestamp > 0L && elapsed > STREAK_RESET_MS;
         s.nextStreak = s.streakResets ? 1 : (s.streakCount % STREAK_REWARDS.length) + 1;
         s.nextReward = STREAK_REWARDS[s.nextStreak - 1];
         return s;
     }
 
-    /** Claims once per 24h; >48h resets to Day 1. Awards into wallet + mirror. */
+    /** Claims once per 24h; >48h resets to Day 1. Awards into wallet + mirror atomically. */
     public static void claimDaily(@NonNull String uid, @NonNull ClaimCallback callback) {
         final AtomicReference<String> reason = new AtomicReference<>("Come back tomorrow.");
         final long now = System.currentTimeMillis();
@@ -499,12 +529,14 @@ public final class FirebaseMarketplaceRepository {
                             ? 1 : (streak % STREAK_REWARDS.length) + 1;
                     int reward = STREAK_REWARDS[nextStreak - 1];
                     long wallet = number(data.child(NODE_PROFILE).child(KEY_COINS).getValue());
+                    long newBalance = wallet + reward;
 
-                    data.child(NODE_DAILY_REWARDS).child(KEY_LAST_CLAIM).setValue(now);
+                    // Same transaction: coins + streak first, lastClaim last.
+                    // Aborting on any write/validation failure leaves all four untouched.
+                    data.child(NODE_PROFILE).child(KEY_COINS).setValue(newBalance);
+                    data.child(NODE_DAILY_REWARDS).child(KEY_COINS).setValue(newBalance);
                     data.child(NODE_DAILY_REWARDS).child(KEY_STREAK).setValue(nextStreak);
-                    data.child(NODE_DAILY_REWARDS).child(KEY_COINS)
-                            .setValue(wallet + reward);
-                    data.child(NODE_PROFILE).child(KEY_COINS).setValue(wallet + reward);
+                    data.child(NODE_DAILY_REWARDS).child(KEY_LAST_CLAIM).setValue(now);
                     awarded[0] = nextStreak;
                     awarded[1] = reward;
                     return Transaction.success(data);

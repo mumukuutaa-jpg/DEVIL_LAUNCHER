@@ -22,7 +22,8 @@ import java.util.Locale;
 /**
  * DEVIL LAUNCHER PRO — v1.0.4 Daily Rewards dialog.
  *
- * <p>Live view of {@code users/{uid}/daily_rewards}. 7-day repeating curve,
+ * <p>Live view of {@code users/{uid}/daily_rewards} and the canonical
+ * {@code users/{uid}/profile/coins} wallet. 7-day repeating curve,
  * once per 24 hours, streak resets to Day 1 after 48 hours. Both the streak
  * coins and the Coin Shop wallet are written in one transaction by the
  * repository, so the balance shown here is the real spendable balance.</p>
@@ -72,7 +73,7 @@ public final class DailyRewardsDialog {
                             status.setText("Ready to claim");
                             claim.setText("CLAIM +" + state.nextReward);
                         } else {
-                            status.setText("Come back in ~" + state.hoursUntilClaim + "h");
+                            status.setText(cooldownLabel(state));
                             claim.setText("CLAIMED TODAY");
                         }
                     }
@@ -109,5 +110,19 @@ public final class DailyRewardsDialog {
             }
         });
         dialog.show();
+    }
+
+    /** Avoids "~0h": shows "Ready soon" or minutes when under one hour. */
+    @NonNull
+    private static String cooldownLabel(@NonNull FirebaseMarketplaceRepository.DailyState state) {
+        long ms = state.millisUntilClaim > 0L
+                ? state.millisUntilClaim
+                : Math.max(0L, state.hoursUntilClaim) * 60L * 60L * 1000L;
+        if (ms <= 0L) return "Ready soon";
+        if (ms < 60L * 1000L) return "Ready soon";
+        if (ms < 60L * 60L * 1000L) {
+            return "Come back in ~" + ((ms + 59999L) / 60000L) + "m";
+        }
+        return "Come back in ~" + ((ms + 3599999L) / 3600000L) + "h";
     }
 }

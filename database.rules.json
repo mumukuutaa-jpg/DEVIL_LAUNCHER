@@ -1,0 +1,223 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "global_chat": {
+      "messages": {
+        ".read": true,
+        "$msgId": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['senderUid','senderName','text','timestamp']) && newData.child('senderUid').isString() && newData.child('senderUid').val().length > 0 && newData.child('senderUid').val().length <= 64 && newData.child('senderName').isString() && newData.child('senderName').val().length > 0 && newData.child('senderName').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 250 && newData.child('timestamp').isNumber() && newData.child('timestamp').val() > 0",
+          "senderUid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+          "senderName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 250" },
+          "timestamp": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "timestampLocal": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "nameColor": { ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/))" },
+          "uid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "users": {
+      ".read": true,
+      ".indexOn": ["friendCode", "displayName", "username"],
+      "$uid": {
+        ".write": "newData.exists() && (!newData.child('uid').exists() || (newData.child('uid').isString() && newData.child('uid').val() === $uid))",
+        ".validate": "!newData.hasChild('uid') || (newData.child('uid').isString() && newData.child('uid').val() === $uid)",
+        "uid": { ".validate": "newData.isString() && newData.val() === $uid" },
+        "username": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{4,20}$/)" },
+        "tag": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9]{4,6}$/)" },
+        "friendCode": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{4,20}#[0-9]{4,6}$/)" },
+        "displayName": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32" },
+        "createdAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "lastSeenAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "profile": {
+          "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" },
+          "owned_colors": {
+            "$colorKey": { ".validate": "newData.isBoolean()" }
+          },
+          "active_name_color": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32" }
+        },
+        "daily_rewards": {
+          "last_claim_timestamp": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "streak_count": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+          "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" }
+        },
+        "world_status": {
+          "allowFriendsJoin": { ".validate": "newData.isBoolean()" },
+          "serverIp": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "connectionInfo": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "mcVersion": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "worldName": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "updatedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "updatedAtLocal": { ".validate": "newData.isNumber() && newData.val() > 0" }
+        }
+      }
+    },
+
+    "user_badges": {
+      "$uid": {
+        ".write": "root.child('founder_access/pin').exists() && newData.exists() && newData.child('secret').isString() && ('' + newData.child('secret').val()) === ('' + root.child('founder_access/pin').val()) && newData.child('role').isString() && (newData.child('role').val() === 'FOUNDER' || newData.child('role').val() === 'CO_FOUNDER' || newData.child('role').val() === 'DEVELOPER' || newData.child('role').val() === 'PARTNER' || newData.child('role').val() === 'VIP' || newData.child('role').val() === 'TESTER' || newData.child('role').val() === 'MEMBER')",
+        "role": {
+          ".read": true,
+          ".validate": "newData.isString() && (newData.val() === 'FOUNDER' || newData.val() === 'CO_FOUNDER' || newData.val() === 'DEVELOPER' || newData.val() === 'PARTNER' || newData.val() === 'VIP' || newData.val() === 'TESTER' || newData.val() === 'MEMBER')"
+        },
+        "secret": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "founder_access": {
+      ".read": false,
+      ".write": false,
+      "pin": {
+        ".read": false,
+        ".write": false,
+        ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 64"
+      }
+    },
+
+    "founder_verify": {
+      "$token": {
+        ".read": false,
+        ".write": "!newData.exists() || (root.child('founder_access/pin').exists() && (newData.isString() || newData.isNumber()) && ('' + newData.val()) === ('' + root.child('founder_access/pin').val()))",
+        ".validate": "newData.isString() || newData.isNumber()"
+      }
+    },
+
+    "market_layouts": {
+      ".read": true,
+      "$layoutId": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['id','title','authorUid','authorName','tag','layoutJson','shareCode','downloadCount','createdAt']) && newData.child('id').isString() && newData.child('id').val() === $layoutId && newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 48 && newData.child('authorUid').isString() && newData.child('authorUid').val().length > 0 && newData.child('authorName').isString() && newData.child('authorName').val().length > 0 && newData.child('authorName').val().length <= 64 && newData.child('tag').isString() && newData.child('tag').val().length <= 32 && newData.child('layoutJson').isString() && newData.child('layoutJson').val().length > 0 && newData.child('layoutJson').val().length <= 524288 && newData.child('shareCode').isString() && newData.child('shareCode').val().matches(/^DV-[A-HJ-NP-Z2-9]{4}$/) && newData.child('downloadCount').isNumber() && newData.child('downloadCount').val() >= 0 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0",
+        "downloadCount": {
+          ".write": "newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "shareCode": {
+          ".write": "newData.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^DV-[A-HJ-NP-Z2-9]{4}$/)"
+        }
+      }
+    },
+
+    "share_codes": {
+      ".read": true,
+      "$code": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['layoutId','createdAt']) && newData.child('layoutId').isString() && newData.child('layoutId').val().length > 0 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0 && (!newData.hasChild('title') || (newData.child('title').isString() && newData.child('title').val().length <= 48))"
+      }
+    },
+
+    "layout_installs": {
+      "$layoutId": {
+        "$uid": {
+          ".read": true,
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['uid','layoutId','authorUid','at']) && newData.child('uid').isString() && newData.child('uid').val() === $uid && newData.child('layoutId').isString() && newData.child('layoutId').val() === $layoutId && newData.child('authorUid').isString() && newData.child('at').isNumber() && newData.child('at').val() > 0"
+        }
+      }
+    },
+
+    "world_invites": {
+      "$targetUid": {
+        ".read": true,
+        "$inviteId": {
+          ".write": "newData.exists()",
+          ".validate": "newData.hasChildren(['id','hostUid','hostName','targetUid','targetName','worldName','connectionInfo','status','timestamp']) && newData.child('id').isString() && newData.child('id').val() === $inviteId && newData.child('hostUid').isString() && newData.child('hostUid').val().length > 0 && newData.child('hostName').isString() && newData.child('hostName').val().length <= 64 && newData.child('targetUid').isString() && newData.child('targetUid').val() === $targetUid && newData.child('targetName').isString() && newData.child('targetName').val().length <= 64 && newData.child('worldName').isString() && newData.child('worldName').val().length <= 128 && newData.child('connectionInfo').isString() && newData.child('connectionInfo').val().length > 0 && newData.child('connectionInfo').val().length <= 128 && newData.child('status').isString() && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'declined') && newData.child('timestamp').isNumber() && newData.child('timestamp').val() > 0",
+          "respondedAt": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "timestampLocal": { ".validate": "newData.isNumber() && newData.val() > 0" }
+        }
+      }
+    },
+
+    "status": {
+      ".read": true,
+      "$uid": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['status','lastSeen','mcVersion','serverIp']) && newData.child('status').isString() && (newData.child('status').val() === 'online' || newData.child('status').val() === 'in_game' || newData.child('status').val() === 'offline') && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() > 0 && newData.child('mcVersion').isString() && newData.child('mcVersion').val().length <= 64 && newData.child('serverIp').isString() && newData.child('serverIp').val().length <= 128"
+      }
+    },
+
+    "friends": {
+      "$uid": {
+        ".read": true,
+        "$friendUid": {
+          ".write": "!newData.exists() || (newData.child('uid').isString() && newData.child('uid').val() === $friendUid && newData.child('username').isString() && newData.child('tag').isString() && newData.child('friendCode').isString() && newData.child('displayName').isString() && newData.child('server').isString() && newData.child('note').isString() && newData.child('favorite').isBoolean() && newData.child('addedAt').isNumber())"
+        }
+      }
+    },
+
+    "friendRequests": {
+      "$receiverUid": {
+        ".read": true,
+        "$senderUid": {
+          ".write": "!newData.exists() || (newData.child('fromUid').isString() && newData.child('fromUid').val() === $senderUid && newData.child('toUid').isString() && newData.child('toUid').val() === $receiverUid && newData.child('fromUsername').isString() && newData.child('fromTag').isString() && newData.child('fromCode').isString() && newData.child('fromDisplayName').isString() && newData.child('toUsername').isString() && newData.child('toTag').isString() && newData.child('toCode').isString() && newData.child('toDisplayName').isString() && newData.child('status').isString() && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'declined') && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0)"
+        }
+      }
+    },
+
+    "outgoingRequests": {
+      "$senderUid": {
+        ".read": true,
+        "$receiverUid": {
+          ".write": "!newData.exists() || (newData.child('fromUid').isString() && newData.child('fromUid').val() === $senderUid && newData.child('toUid').isString() && newData.child('toUid').val() === $receiverUid && newData.child('fromUsername').isString() && newData.child('fromTag').isString() && newData.child('fromCode').isString() && newData.child('fromDisplayName').isString() && newData.child('toUsername').isString() && newData.child('toTag').isString() && newData.child('toCode').isString() && newData.child('toDisplayName').isString() && newData.child('status').isString() && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'declined') && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0)"
+        }
+      }
+    },
+
+    "inbox": {
+      "$uid": {
+        ".read": true,
+        "$itemId": {
+          ".write": "!newData.exists() || (newData.hasChildren(['type','title','body','read','createdAt']) && newData.child('type').isString() && newData.child('type').val().length <= 32 && newData.child('title').isString() && newData.child('title').val().length <= 128 && newData.child('body').isString() && newData.child('body').val().length <= 1000 && newData.child('read').isBoolean() && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0)"
+        }
+      }
+    },
+
+    "userChats": {
+      "$uid": {
+        ".read": true,
+        "$chatId": {
+          ".write": "!newData.exists() || newData.isBoolean()",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+
+    "chats": {
+      "$chatId": {
+        ".read": true,
+        "meta": {
+          ".write": "newData.exists()",
+          ".validate": "newData.hasChildren(['id','type','title','createdBy','createdAt','members']) && newData.child('id').isString() && newData.child('id').val() === $chatId && newData.child('type').isString() && (newData.child('type').val() === 'direct' || newData.child('type').val() === 'group') && newData.child('title').isString() && newData.child('title').val().length <= 60 && newData.child('createdBy').isString() && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0 && newData.child('members').hasChildren()",
+          "lastMessage": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+          "lastSenderName": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "lastSenderUid": { ".validate": "newData.isString()" },
+          "lastAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "members": {
+            "$memberUid": {
+              ".validate": "newData.hasChildren(['uid','username','tag','displayName']) && newData.child('uid').isString() && newData.child('uid').val() === $memberUid"
+            }
+          }
+        },
+        "messages": {
+          "$msgId": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['senderUid','senderName','text','createdAt']) && newData.child('senderUid').isString() && newData.child('senderUid').val().length > 0 && newData.child('senderName').isString() && newData.child('senderName').val().length > 0 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0"
+          }
+        }
+      }
+    },
+
+    "announcements": { ".read": true, ".write": false },
+    "notifications": { ".read": true, ".write": false },
+    "settings": { ".read": true, ".write": false },
+    "update": { ".read": true, ".write": false }
+  }
+}

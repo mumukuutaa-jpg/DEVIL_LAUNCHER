@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.remote;
 
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,8 +27,11 @@ import java.util.Map;
  * <p>Schema:</p>
  * <pre>
  * global_chat/messages/{pushId}
- *   uid, senderName, text, timestamp, timestampLocal, nameColor
+ *   senderUid, senderName, text, timestamp, timestampLocal, nameColor
  * </pre>
+ *
+ * <p>Reads also accept the legacy {@code uid} key for messages written before
+ * v1.0.4; new writes always use {@code senderUid}.</p>
  *
  * <p>Name color is sourced from {@code users/{uid}/profile/active_name_color}
  * so Coin Shop purchases are reflected in chat.</p>
@@ -37,6 +41,7 @@ public final class FirebaseGlobalChatManager {
     private static final String NODE_GLOBAL_CHAT = "global_chat";
     private static final String NODE_MESSAGES = "messages";
     private static final String NODE_USERS = "users";
+    private static final String TAG = "DevilGlobalChat";
     public static final int MAX_MESSAGE_LENGTH = 250;
     public static final long SEND_COOLDOWN_MS = 2000L;
     private static final int MAX_LIVE_MESSAGES = 80;
@@ -90,6 +95,7 @@ public final class FirebaseGlobalChatManager {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
+                        Log.w(TAG, "resolveNameColor failed: " + error.getMessage(), error);
                         callback.onColor(DEFAULT_NAME_COLOR);
                     }
                 });
@@ -117,7 +123,7 @@ public final class FirebaseGlobalChatManager {
             }
 
             Map<String, Object> message = new HashMap<>();
-            message.put("uid", self.uid);
+            message.put("senderUid", self.uid);
             message.put("senderName", self.displayName());
             message.put("text", text);
             message.put("timestamp", ServerValue.TIMESTAMP);
@@ -125,8 +131,12 @@ public final class FirebaseGlobalChatManager {
             message.put("nameColor", sanitizeColor(colorHex));
 
             ref.child(key).setValue(message, (error, ignored) -> {
-                if (error == null) callback.onSuccess();
-                else callback.onError(readable(error));
+                if (error == null) {
+                    callback.onSuccess();
+                } else {
+                    Log.e(TAG, "sendMessage failed: " + error.getMessage(), error);
+                    callback.onError(readable(error));
+                }
             });
         });
     }
@@ -164,6 +174,7 @@ public final class FirebaseGlobalChatManager {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e(TAG, "global chat read failed: " + error.getMessage(), error);
                     listener.onError(readable(error));
                 }
             };
@@ -188,7 +199,8 @@ public final class FirebaseGlobalChatManager {
         if (TextUtils.isEmpty(text)) return null;
         GlobalMessage msg = new GlobalMessage();
         msg.id = snapshot.getKey() == null ? "" : snapshot.getKey();
-        msg.uid = str(snapshot, "uid");
+        msg.uid = str(snapshot, "senderUid");
+        if (TextUtils.isEmpty(msg.uid)) msg.uid = str(snapshot, "uid"); // legacy v1.0.4 messages
         msg.senderName = str(snapshot, "senderName");
         msg.text = text;
         msg.nameColor = sanitizeColor(str(snapshot, "nameColor"));
