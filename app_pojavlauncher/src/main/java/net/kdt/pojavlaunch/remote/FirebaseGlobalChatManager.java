@@ -95,7 +95,7 @@ public final class FirebaseGlobalChatManager {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-                        Log.w(TAG, "resolveNameColor failed: " + error.getMessage(), error);
+                        Log.w(TAG, "resolveNameColor failed: " + error.getMessage());
                         callback.onColor(DEFAULT_NAME_COLOR);
                     }
                 });
@@ -134,7 +134,7 @@ public final class FirebaseGlobalChatManager {
                 if (error == null) {
                     callback.onSuccess();
                 } else {
-                    Log.e(TAG, "sendMessage failed: " + error.getMessage(), error);
+                    Log.e(TAG, "sendMessage failed: " + error.getMessage());
                     callback.onError(readable(error));
                 }
             });
@@ -174,7 +174,7 @@ public final class FirebaseGlobalChatManager {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
-                    Log.e(TAG, "global chat read failed: " + error.getMessage(), error);
+                    Log.e(TAG, "global chat read failed: " + error.getMessage());
                     listener.onError(readable(error));
                 }
             };
