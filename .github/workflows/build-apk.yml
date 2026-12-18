@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.3 APK
+name: Build DEVIL-LAUNCHER-1.0.4 APK
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -199,7 +199,7 @@ jobs:
                   )
           PY
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.3.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.4.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -227,7 +227,7 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
@@ -244,13 +244,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010003' versionName='v1.0.3'"; then
-            echo "::error::Expected version v1.0.3 (10010003), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010004' versionName='1.0.4'"; then
+            echo "::error::Expected version 1.0.4 (10010004), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -296,41 +296,11 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.3.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.4.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.3
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.3.apk
+          name: DEVIL-LAUNCHER-1.0.4
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Extract built APK artifact for release
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/download-artifact@v4
-        with:
-          name: DEVIL-LAUNCHER-1.0.3
-          path: release-artifact
-
-      - name: Replace APK asset on existing GitHub Release v1.0.3
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          APK_PATH="release-artifact/DEVIL-LAUNCHER-1.0.3.apk"
-          test -s "$APK_PATH"
-          RELEASE_ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.0.3" --jq .id)
-          if [ -z "$RELEASE_ID" ] || [ "$RELEASE_ID" = "null" ]; then
-            echo "::error::Existing release v1.0.3 not found"
-            exit 1
-          fi
-          # Remove existing APK asset(s) with the same name so the new build replaces it.
-          ASSET_IDS=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --jq '.[] | select(.name=="DEVIL-LAUNCHER-1.0.3.apk") | .id')
-          for AID in $ASSET_IDS; do
-            echo "Deleting existing asset $AID"
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$AID"
-          done
-          gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=DEVIL-LAUNCHER-1.0.3.apk" \
-            -H 'Content-Type: application/vnd.android.package-archive' --input "$APK_PATH" --jq '{name,size,browser_download_url}'
-          # Keep existing release notes/body unchanged; just ensure release is published.
-          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --method PATCH -F draft=false --jq '{html_url,tag_name,draft,name}'
