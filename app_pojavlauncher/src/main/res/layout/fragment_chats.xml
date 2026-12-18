@@ -90,6 +90,23 @@
             android:textSize="9sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/chats_tab_global"
+            android:layout_width="wrap_content"
+            android:layout_height="29dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_devil_chip_subtle"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:paddingHorizontal="12dp"
+            android:text="GLOBAL"
+            android:textColor="#FF9C9C"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
     </LinearLayout>
 
     <FrameLayout

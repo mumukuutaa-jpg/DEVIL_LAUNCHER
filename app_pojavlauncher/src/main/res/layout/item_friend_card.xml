@@ -145,6 +145,23 @@
         tools:ignore="HardcodedText" />
 
     <TextView
+        android:id="@+id/item_fr_btn_invite"
+        android:layout_width="wrap_content"
+        android:layout_height="29dp"
+        android:layout_marginStart="5dp"
+        android:background="@drawable/bg_devil_chip_subtle"
+        android:clickable="true"
+        android:contentDescription="Invite to world"
+        android:focusable="true"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:text="INV"
+        android:textColor="#FFBA75"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        tools:ignore="HardcodedText" />
+
+    <TextView
         android:id="@+id/item_fr_btn_remove"
         android:layout_width="28dp"
         android:layout_height="29dp"

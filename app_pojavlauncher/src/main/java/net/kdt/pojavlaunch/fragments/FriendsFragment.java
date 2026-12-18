@@ -44,6 +44,7 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.remote.FirebaseChatManager;
 import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
+import net.kdt.pojavlaunch.remote.FirebaseWorldInviteManager;
 import net.kdt.pojavlaunch.servers.ServerEntry;
 import net.kdt.pojavlaunch.servers.ServerHubActivity;
 import net.kdt.pojavlaunch.servers.ServerListSync;
@@ -109,6 +110,16 @@ public class FriendsFragment extends Fragment {
 
     private FirebaseSocialManager.Identity mIdentity;
     private FirebaseSocialManager.Session mSocialSession;
+    private FirebaseWorldInviteManager.IncomingInvitesSession mInvitesSession;
+    private FirebaseWorldInviteManager.WorldStatusSession mMyWorldStatusSession;
+    private FirebaseWorldInviteManager.FriendStatusMapSession mFriendWorldStatusSession;
+    private final List<FirebaseWorldInviteManager.WorldInvite> mWorldInvites = new ArrayList<>();
+    private final java.util.Map<String, FirebaseWorldInviteManager.WorldStatus> mFriendWorldStatuses = new java.util.concurrent.ConcurrentHashMap<>();
+    private LinearLayout mWorldInvitesContainer;
+    private View mWorldInvitesEmpty;
+    private TextView mWorldShareToggle, mWorldShareStatus, mWorldShareSave;
+    private EditText mWorldNameInput, mWorldConnInput;
+    private boolean mAllowFriendsJoin = false;
 
     private View mPaneFriends, mPaneMultiplayer, mPaneVoice, mPaneInbox;
     private TextView mTabFriends, mTabMultiplayer, mTabVoice;
@@ -143,6 +154,7 @@ public class FriendsFragment extends Fragment {
                     mAllFriends.addAll(friends);
                     sortFriends();
                     applyFilter();
+                    syncFriendWorldStatusWatchers();
                 }
 
                 @Override
@@ -271,6 +283,7 @@ public class FriendsFragment extends Fragment {
 
         // Tab 2: Multiplayer & Servers
         wireMultiplayerTab(view);
+        wireWorldInvitesUi(view);
 
         // Tab 3: Voice & Community
         wireVoiceTab(view);
@@ -282,6 +295,7 @@ public class FriendsFragment extends Fragment {
 
         mSocialSession = new FirebaseSocialManager.Session(requireContext(), mSocialListener);
         mSocialSession.start();
+        startWorldInviteSessions();
     }
 
     private void loadSelfIdentity(@NonNull View root) {
@@ -365,6 +379,243 @@ public class FriendsFragment extends Fragment {
         if (mInboxRecycler != null) {
             mInboxRecycler.setVisibility(empty ? View.GONE : View.VISIBLE);
         }
+    }
+
+    private void wireWorldInvitesUi(@NonNull View root) {
+        mWorldInvitesContainer = root.findViewById(R.id.fr_world_invites_container);
+        mWorldInvitesEmpty = root.findViewById(R.id.fr_world_invites_empty);
+        mWorldShareToggle = root.findViewById(R.id.fr_world_share_toggle);
+        mWorldShareStatus = root.findViewById(R.id.fr_world_share_status);
+        mWorldShareSave = root.findViewById(R.id.fr_world_share_save);
+        mWorldNameInput = root.findViewById(R.id.fr_world_name_input);
+        mWorldConnInput = root.findViewById(R.id.fr_world_conn_input);
+        if (mWorldShareToggle != null) {
+            UiMotion.pressFeedback(mWorldShareToggle, mWorldShareSave);
+            mWorldShareToggle.setOnClickListener(v -> {
+                mAllowFriendsJoin = !mAllowFriendsJoin;
+                renderWorldShareState();
+            });
+        }
+        if (mWorldShareSave != null) {
+            mWorldShareSave.setOnClickListener(v -> saveWorldStatus());
+        }
+        renderWorldShareState();
+        renderWorldInvites();
+    }
+
+    private void startWorldInviteSessions() {
+        if (mIdentity == null || !isAdded()) return;
+        mInvitesSession = new FirebaseWorldInviteManager.IncomingInvitesSession(mIdentity.uid,
+                new FirebaseWorldInviteManager.InvitesListener() {
+                    @Override public void onInvites(@NonNull List<FirebaseWorldInviteManager.WorldInvite> invites) {
+                        mWorldInvites.clear();
+                        mWorldInvites.addAll(invites);
+                        renderWorldInvites();
+                    }
+                    @Override public void onError(@NonNull String message) {
+                        if (isAdded()) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                    }
+                });
+        mInvitesSession.start();
+
+        mMyWorldStatusSession = new FirebaseWorldInviteManager.WorldStatusSession(mIdentity.uid,
+                new FirebaseWorldInviteManager.StatusListener() {
+                    @Override public void onStatus(@NonNull FirebaseWorldInviteManager.WorldStatus status) {
+                        mAllowFriendsJoin = status.allowFriendsJoin;
+                        if (mWorldNameInput != null && TextUtils.isEmpty(mWorldNameInput.getText()) && !TextUtils.isEmpty(status.worldName)) {
+                            mWorldNameInput.setText(status.worldName);
+                        }
+                        if (mWorldConnInput != null && TextUtils.isEmpty(mWorldConnInput.getText()) && !TextUtils.isEmpty(status.serverIp)) {
+                            mWorldConnInput.setText(status.serverIp);
+                        }
+                        renderWorldShareState();
+                    }
+                    @Override public void onError(@NonNull String message) { }
+                });
+        mMyWorldStatusSession.start();
+
+        mFriendWorldStatusSession = new FirebaseWorldInviteManager.FriendStatusMapSession(statuses -> {
+            mFriendWorldStatuses.clear();
+            mFriendWorldStatuses.putAll(statuses);
+            if (mAdapter != null) mAdapter.notifyDataSetChanged();
+        });
+        mFriendWorldStatusSession.start();
+        syncFriendWorldStatusWatchers();
+    }
+
+    private void syncFriendWorldStatusWatchers() {
+        if (mFriendWorldStatusSession == null) return;
+        List<String> ids = new ArrayList<>();
+        for (FirebaseSocialManager.FriendEntry f : mAllFriends) {
+            if (f != null && !TextUtils.isEmpty(f.uid)) ids.add(f.uid);
+        }
+        mFriendWorldStatusSession.syncFriends(ids);
+    }
+
+    private void renderWorldShareState() {
+        if (mWorldShareToggle != null) {
+            mWorldShareToggle.setText(mAllowFriendsJoin ? "ON" : "OFF");
+            mWorldShareToggle.setTextColor(mAllowFriendsJoin ? 0xFF86EFAC : 0xFFFF9C9C);
+        }
+        if (mWorldShareStatus != null) {
+            mWorldShareStatus.setText(mAllowFriendsJoin
+                    ? "ON · friends can see your join address"
+                    : "OFF · friends cannot see a Join button");
+            mWorldShareStatus.setTextColor(mAllowFriendsJoin ? 0xFF86EFAC : 0xFFA88F96);
+        }
+    }
+
+    private void saveWorldStatus() {
+        if (mIdentity == null || !isAdded()) return;
+        String worldName = mWorldNameInput == null ? "" : mWorldNameInput.getText().toString().trim();
+        String conn = mWorldConnInput == null ? "" : mWorldConnInput.getText().toString().trim();
+        // also mirror to quick-connect field for convenience
+        if (!TextUtils.isEmpty(conn)) {
+            EditText addrInput = getView() == null ? null : getView().findViewById(R.id.fr_mp_address_input);
+            if (addrInput != null && TextUtils.isEmpty(addrInput.getText().toString().trim())) {
+                addrInput.setText(conn);
+            }
+        }
+        if (mWorldShareSave != null) { mWorldShareSave.setEnabled(false); mWorldShareSave.setAlpha(0.6f); }
+        FirebaseWorldInviteManager.publishMyWorldStatus(mIdentity, mAllowFriendsJoin, conn,
+                resolveCurrentVersionName(), worldName, new FirebaseWorldInviteManager.SimpleCallback() {
+                    @Override public void onSuccess() {
+                        if (!isAdded()) return;
+                        if (mWorldShareSave != null) { mWorldShareSave.setEnabled(true); mWorldShareSave.setAlpha(1f); }
+                        Toast.makeText(requireContext(), mAllowFriendsJoin ? "World status shared with friends." : "World sharing turned off.", Toast.LENGTH_SHORT).show();
+                    }
+                    @Override public void onError(@NonNull String message) {
+                        if (!isAdded()) return;
+                        if (mWorldShareSave != null) { mWorldShareSave.setEnabled(true); mWorldShareSave.setAlpha(1f); }
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private String resolveCurrentVersionName() {
+        try {
+            net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile p = net.kdt.pojavlaunch.profiles.ProfileAdapter.getCurrentProfile();
+            if (p != null && !TextUtils.isEmpty(p.lastVersionId)) return p.lastVersionId;
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
+    private void renderWorldInvites() {
+        if (mWorldInvitesContainer == null || !isAdded()) return;
+        mWorldInvitesContainer.removeAllViews();
+        List<FirebaseWorldInviteManager.WorldInvite> pendingFirst = new ArrayList<>(mWorldInvites);
+        boolean hasAny = !pendingFirst.isEmpty();
+        if (mWorldInvitesEmpty != null) mWorldInvitesEmpty.setVisibility(hasAny ? View.GONE : View.VISIBLE);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        int shown = 0;
+        for (final FirebaseWorldInviteManager.WorldInvite invite : pendingFirst) {
+            if (invite == null) continue;
+            // show pending + latest few resolved; keep list compact
+            if (!invite.isPending() && shown >= 8) continue;
+            View row = inflater.inflate(R.layout.item_world_invite, mWorldInvitesContainer, false);
+            TextView title = row.findViewById(R.id.item_world_invite_title);
+            TextView meta = row.findViewById(R.id.item_world_invite_meta);
+            TextView status = row.findViewById(R.id.item_world_invite_status);
+            View actions = row.findViewById(R.id.item_world_invite_actions);
+            View accept = row.findViewById(R.id.item_world_invite_accept);
+            View decline = row.findViewById(R.id.item_world_invite_decline);
+            String host = TextUtils.isEmpty(invite.hostName) ? "A friend" : invite.hostName;
+            String world = TextUtils.isEmpty(invite.worldName) ? "Minecraft World" : invite.worldName;
+            title.setText(host + " invited you");
+            meta.setText(world + " · " + (TextUtils.isEmpty(invite.connectionInfo) ? "No address" : invite.connectionInfo));
+            String st = invite.status == null ? "pending" : invite.status.toUpperCase(Locale.ROOT);
+            status.setText(st);
+            if (invite.isPending()) {
+                status.setTextColor(0xFFFFBA75);
+                actions.setVisibility(View.VISIBLE);
+                accept.setOnClickListener(v -> respondToWorldInvite(invite, true));
+                decline.setOnClickListener(v -> respondToWorldInvite(invite, false));
+            } else {
+                actions.setVisibility(View.GONE);
+                status.setTextColor(FirebaseWorldInviteManager.STATUS_ACCEPTED.equalsIgnoreCase(invite.status) ? 0xFF86EFAC : 0xFFFF9C9C);
+            }
+            mWorldInvitesContainer.addView(row);
+            shown++;
+            if (shown >= 10) break;
+        }
+    }
+
+    private void respondToWorldInvite(@NonNull FirebaseWorldInviteManager.WorldInvite invite, boolean accept) {
+        if (mIdentity == null || !isAdded()) return;
+        FirebaseWorldInviteManager.respondToInvite(mIdentity.uid, invite.id, accept,
+                new FirebaseWorldInviteManager.SimpleCallback() {
+                    @Override public void onSuccess() {
+                        if (!isAdded()) return;
+                        if (accept) {
+                            Toast.makeText(requireContext(), "Invite accepted. Launching Minecraft...", Toast.LENGTH_SHORT).show();
+                            // Clarified flow: accept => launch game and join by provided LAN/tunnel address.
+                            joinServerAddress(invite.connectionInfo, null);
+                        } else {
+                            Toast.makeText(requireContext(), "Invite declined.", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                    @Override public void onError(@NonNull String message) {
+                        if (isAdded()) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private void showSendWorldInviteDialog(@NonNull FirebaseSocialManager.FriendEntry friend) {
+        if (!isAdded() || mIdentity == null) return;
+        final Dialog dialog = new Dialog(requireContext());
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_send_world_invite);
+        dialog.setCanceledOnTouchOutside(true);
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = Math.min(Math.round(420 * getResources().getDisplayMetrics().density), Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f));
+            w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        TextView title = dialog.findViewById(R.id.dlg_world_invite_title);
+        TextView subtitle = dialog.findViewById(R.id.dlg_world_invite_subtitle);
+        final EditText worldNameEt = dialog.findViewById(R.id.dlg_world_invite_world_name);
+        final EditText connEt = dialog.findViewById(R.id.dlg_world_invite_connection);
+        final TextView err = dialog.findViewById(R.id.dlg_world_invite_error);
+        View cancel = dialog.findViewById(R.id.dlg_world_invite_cancel);
+        final TextView send = dialog.findViewById(R.id.dlg_world_invite_send);
+
+        title.setText("INVITE " + friend.username.toUpperCase(Locale.ROOT));
+        subtitle.setText("Send a singleplayer invite to " + friend.displayName() + ". When they accept, the game launches and joins your LAN/tunnel address.");
+        // Prefill from current world status inputs
+        if (mWorldNameInput != null && !TextUtils.isEmpty(mWorldNameInput.getText())) worldNameEt.setText(mWorldNameInput.getText());
+        if (mWorldConnInput != null && !TextUtils.isEmpty(mWorldConnInput.getText())) connEt.setText(mWorldConnInput.getText());
+        else {
+            EditText addrInput = getView() == null ? null : getView().findViewById(R.id.fr_mp_address_input);
+            if (addrInput != null && !TextUtils.isEmpty(addrInput.getText())) connEt.setText(addrInput.getText());
+        }
+
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        send.setOnClickListener(v -> {
+            String worldName = worldNameEt.getText().toString().trim();
+            String conn = connEt.getText().toString().trim();
+            if (TextUtils.isEmpty(conn)) {
+                err.setText("Enter the LAN/tunnel address from Minecraft (Open to LAN).");
+                err.setVisibility(View.VISIBLE);
+                return;
+            }
+            err.setVisibility(View.GONE);
+            send.setEnabled(false); send.setAlpha(0.6f); send.setText("SENDING...");
+            FirebaseWorldInviteManager.sendInvite(mIdentity, friend.uid, friend.displayName(), worldName, conn,
+                    new FirebaseWorldInviteManager.SimpleCallback() {
+                        @Override public void onSuccess() {
+                            if (!isAdded()) return;
+                            dialog.dismiss();
+                            Toast.makeText(requireContext(), "World invite sent to " + friend.displayName(), Toast.LENGTH_SHORT).show();
+                        }
+                        @Override public void onError(@NonNull String message) {
+                            if (!isAdded()) return;
+                            send.setEnabled(true); send.setAlpha(1f); send.setText("SEND INVITE");
+                            err.setText(message); err.setVisibility(View.VISIBLE);
+                        }
+                    });
+        });
+        dialog.show();
     }
 
     private void wireMultiplayerTab(@NonNull View root) {
@@ -916,6 +1167,9 @@ public class FriendsFragment extends Fragment {
             mSocialSession.stop();
             mSocialSession = null;
         }
+        if (mInvitesSession != null) { mInvitesSession.stop(); mInvitesSession = null; }
+        if (mMyWorldStatusSession != null) { mMyWorldStatusSession.stop(); mMyWorldStatusSession = null; }
+        if (mFriendWorldStatusSession != null) { mFriendWorldStatusSession.stop(); mFriendWorldStatusSession = null; }
         super.onDestroyView();
         mMain.removeCallbacksAndMessages(null);
     }
@@ -958,17 +1212,34 @@ public class FriendsFragment extends Fragment {
                         f.favorite, null);
             });
 
-            final String joinAddress = TextUtils.isEmpty(f.serverIp) ? f.server : f.serverIp;
-            h.btnJoin.setText(TextUtils.isEmpty(joinAddress) ? "SET IP" : "JOIN");
+            FirebaseWorldInviteManager.WorldStatus ws = mFriendWorldStatuses.get(f.uid);
+            final boolean canJoinWorld = ws != null && ws.isJoinable();
+            final String worldJoinAddress = canJoinWorld ? ws.serverIp : "";
+            final String worldJoinVersion = (ws != null && !TextUtils.isEmpty(ws.mcVersion)) ? ws.mcVersion : f.mcVersion;
+            final String fallbackAddress = TextUtils.isEmpty(f.serverIp) ? f.server : f.serverIp;
+            final String joinAddress = !TextUtils.isEmpty(worldJoinAddress) ? worldJoinAddress : fallbackAddress;
+            final boolean showJoin = !TextUtils.isEmpty(joinAddress) && (canJoinWorld || !TextUtils.isEmpty(fallbackAddress));
+            // World-status sharing controls direct friend-join visibility: if friend published status but disallowed, hide join.
+            final boolean blockedByWorldStatus = ws != null && !ws.allowFriendsJoin;
+            if (blockedByWorldStatus) {
+                h.btnJoin.setVisibility(View.GONE);
+            } else {
+                h.btnJoin.setVisibility(View.VISIBLE);
+                h.btnJoin.setText(TextUtils.isEmpty(joinAddress) ? "SET IP" : "JOIN");
+            }
+            if (canJoinWorld && !TextUtils.isEmpty(ws.worldName)) {
+                h.meta.setText("WORLD · " + ws.worldName + " · " + ws.serverIp + (ws.allowFriendsJoin ? "  ·  JOIN OPEN" : ""));
+            }
             h.btnJoin.setOnClickListener(v -> {
                 if (TextUtils.isEmpty(joinAddress)) {
                     showFriendDialog(f);
                 } else {
-                    joinServerAddress(joinAddress, f.mcVersion);
+                    joinServerAddress(joinAddress, worldJoinVersion);
                 }
             });
 
             h.btnChat.setOnClickListener(v -> openDirectChat(f));
+            if (h.btnInvite != null) h.btnInvite.setOnClickListener(v -> showSendWorldInviteDialog(f));
             h.btnRemove.setOnClickListener(v -> confirmRemove(f));
             h.itemView.setOnClickListener(v -> showFriendDialog(f));
         }
@@ -1057,7 +1328,7 @@ public class FriendsFragment extends Fragment {
         final TextView name, tag, meta;
         final View presence;
         final ImageView badge;
-        final TextView btnFav, btnJoin, btnChat, btnRemove;
+        final TextView btnFav, btnJoin, btnChat, btnInvite, btnRemove;
 
         FriendVH(@NonNull View v) {
             super(v);
@@ -1070,6 +1341,7 @@ public class FriendsFragment extends Fragment {
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnChat = v.findViewById(R.id.item_fr_btn_chat);
+            btnInvite = v.findViewById(R.id.item_fr_btn_invite);
             btnRemove = v.findViewById(R.id.item_fr_btn_remove);
         }
     }

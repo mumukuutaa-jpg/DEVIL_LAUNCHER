@@ -132,6 +132,7 @@ public class ChatsFragment extends Fragment {
         mThreadPane = view.findViewById(R.id.chats_thread_pane);
         mTabDirect = view.findViewById(R.id.chats_tab_direct);
         mTabGroups = view.findViewById(R.id.chats_tab_groups);
+        View globalTab = view.findViewById(R.id.chats_tab_global);
         mChatsSummary = view.findViewById(R.id.chats_summary);
         mEmptyState = view.findViewById(R.id.chats_empty);
         mEmptyTitle = view.findViewById(R.id.chats_empty_title);
@@ -145,10 +146,11 @@ public class ChatsFragment extends Fragment {
         View newDirect = view.findViewById(R.id.chats_new_direct);
         View newGroup = view.findViewById(R.id.chats_new_group);
         View threadBack = view.findViewById(R.id.chats_thread_back);
-        UiMotion.pressFeedback(mTabDirect, mTabGroups, newDirect, newGroup, threadBack,
+        UiMotion.pressFeedback(mTabDirect, mTabGroups, globalTab, newDirect, newGroup, threadBack,
                 mSendButton);
         mTabDirect.setOnClickListener(v -> selectTab(TAB_DIRECT));
         mTabGroups.setOnClickListener(v -> selectTab(TAB_GROUPS));
+        if (globalTab != null) globalTab.setOnClickListener(v -> openGlobalChat());
         newDirect.setOnClickListener(v -> showPickerDialog(false));
         newGroup.setOnClickListener(v -> showPickerDialog(true));
         threadBack.setOnClickListener(v -> closeThread());
@@ -201,6 +203,11 @@ public class ChatsFragment extends Fragment {
         mTabDirect.setTextColor(tab == TAB_DIRECT ? Color.WHITE : 0xFFD9C3C9);
         mTabGroups.setTextColor(tab == TAB_GROUPS ? Color.WHITE : 0xFFD9C3C9);
         applyFilter();
+    }
+
+    private void openGlobalChat() {
+        if (!isAdded()) return;
+        Tools.swapFragment(requireActivity(), GlobalChatFragment.class, GlobalChatFragment.TAG, null);
     }
 
     private void navigateBack() {

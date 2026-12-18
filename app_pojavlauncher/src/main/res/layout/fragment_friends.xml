@@ -831,9 +831,159 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Section 02: Full Server Hub -->
+                    <!-- Section 02: World Invites / Multiplayer Permission -->
                     <LinearLayout style="@style/AbSectionHead">
                         <TextView style="@style/AbIndex" android:text="02" />
+                        <TextView style="@style/AbSectionTitle" android:text="World Invites / Multiplayer" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="LAN INVITE" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_devil_founder_card"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="Allow Friends to Join My Server"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    tools:ignore="HardcodedText" />
+
+                                <TextView
+                                    android:id="@+id/fr_world_share_status"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="monospace"
+                                    android:text="OFF · friends cannot see a Join button"
+                                    android:textColor="#A88F96"
+                                    android:textSize="8sp"
+                                    tools:ignore="HardcodedText,SmallSp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/fr_world_share_toggle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:background="@drawable/bg_devil_chip_subtle"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:paddingHorizontal="14dp"
+                                android:text="OFF"
+                                android:textColor="#FF9C9C"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                tools:ignore="HardcodedText" />
+                        </LinearLayout>
+
+                        <EditText
+                            android:id="@+id/fr_world_name_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_devil_input"
+                            android:hint="World / server name (optional)"
+                            android:inputType="textCapWords"
+                            android:maxLines="1"
+                            android:paddingHorizontal="12dp"
+                            android:textColor="#FFFFFF"
+                            android:textColorHint="#856A72"
+                            android:textSize="11.5sp"
+                            tools:ignore="Autofill,HardcodedText" />
+
+                        <EditText
+                            android:id="@+id/fr_world_conn_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_devil_input"
+                            android:fontFamily="monospace"
+                            android:hint="LAN/tunnel address (e.g. 192.168.1.5:45678)"
+                            android:inputType="textUri"
+                            android:maxLines="1"
+                            android:paddingHorizontal="12dp"
+                            android:textColor="#FFFFFF"
+                            android:textColorHint="#856A72"
+                            android:textSize="11.5sp"
+                            tools:ignore="Autofill,HardcodedText" />
+
+                        <TextView
+                            android:id="@+id/fr_world_share_save"
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="9dp"
+                            android:background="@drawable/bg_devil_button_primary"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:letterSpacing="0.06"
+                            android:text="SAVE WORLD STATUS"
+                            android:textColor="#FFFFFF"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="monospace"
+                            android:lineSpacingMultiplier="1.25"
+                            android:text="Singleplayer is invite-only. For internet play, the host must share a LAN/tunnel address (Minecraft: Open to LAN gives the port)."
+                            android:textColor="#A88F96"
+                            android:textSize="8sp"
+                            tools:ignore="HardcodedText,SmallSp" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/AbSectionHead">
+                        <TextView style="@style/AbIndex" android:text="03" />
+                        <TextView style="@style/AbSectionTitle" android:text="Incoming World Invites" tools:ignore="HardcodedText" />
+                        <View style="@style/AbRule" />
+                        <TextView style="@style/AbSectionMeta" android:text="ACCEPT / DECLINE" tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/fr_world_invites_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/fr_world_invites_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/ab_tile"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:padding="14dp"
+                        android:text="No world invites yet. When a friend invites you, it will appear here."
+                        android:textColor="#A88F96"
+                        android:textSize="9sp"
+                        tools:ignore="HardcodedText" />
+
+                    <!-- Section 04: Full Server Hub -->
+                    <LinearLayout style="@style/AbSectionHead">
+                        <TextView style="@style/AbIndex" android:text="04" />
                         <TextView style="@style/AbSectionTitle" android:text="Server Hub" tools:ignore="HardcodedText" />
                         <View style="@style/AbRule" />
                         <TextView style="@style/AbSectionMeta" android:text="BUILT-IN" tools:ignore="HardcodedText" />

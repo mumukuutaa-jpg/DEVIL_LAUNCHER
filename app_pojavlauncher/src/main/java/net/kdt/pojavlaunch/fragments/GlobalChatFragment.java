@@ -1,0 +1,298 @@
+package net.kdt.pojavlaunch.fragments;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.UiMotion;
+import net.kdt.pojavlaunch.remote.FirebaseGlobalChatManager;
+import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
+import net.kdt.pojavlaunch.ui.RoleBadgeUi;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * DEVIL LAUNCHER PRO — Global realtime chat (Firebase RTDB).
+ * Shows Coin Shop name colors and role badges. Includes anti-spam cooldown.
+ */
+public class GlobalChatFragment extends Fragment {
+
+    public static final String TAG = "GlobalChatFragment";
+
+    private final List<FirebaseGlobalChatManager.GlobalMessage> mMessages = new ArrayList<>();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+
+    private FirebaseSocialManager.Identity mIdentity;
+    private FirebaseGlobalChatManager.Session mSession;
+    private MessageAdapter mAdapter;
+    private RecyclerView mRecycler;
+    private View mEmptyState;
+    private TextView mStatus;
+    private EditText mComposer;
+    private TextView mSendButton;
+    private TextView mCooldownText;
+
+    private boolean mSending = false;
+    private long mLastSendAtMs = 0L;
+    private int mLastCount = 0;
+
+    private final Runnable mCooldownTicker = new Runnable() {
+        @Override
+        public void run() {
+            updateCooldownUi();
+            long remaining = remainingCooldownMs();
+            if (remaining > 0 && isAdded()) {
+                mHandler.postDelayed(this, 200);
+            }
+        }
+    };
+
+    public GlobalChatFragment() {
+        super(R.layout.fragment_global_chat);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
+        FirebaseSocialManager.registerSelf(requireContext(), mIdentity, null);
+
+        View back = view.findViewById(R.id.global_chat_back);
+        mStatus = view.findViewById(R.id.global_chat_status);
+        mRecycler = view.findViewById(R.id.global_chat_messages);
+        mEmptyState = view.findViewById(R.id.global_chat_empty);
+        mComposer = view.findViewById(R.id.global_chat_composer);
+        mSendButton = view.findViewById(R.id.global_chat_send);
+        mCooldownText = view.findViewById(R.id.global_chat_cooldown);
+
+        UiMotion.pressFeedback(back, mSendButton);
+        back.setOnClickListener(v -> navigateBack());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() { navigateBack(); }
+                });
+
+        LinearLayoutManager lm = new LinearLayoutManager(requireContext());
+        lm.setStackFromEnd(true);
+        mRecycler.setLayoutManager(lm);
+        mAdapter = new MessageAdapter();
+        mRecycler.setAdapter(mAdapter);
+
+        mSendButton.setOnClickListener(v -> sendCurrentMessage());
+        mComposer.setOnEditorActionListener((v, actionId, event) -> {
+            sendCurrentMessage();
+            return true;
+        });
+
+        setStatus("Connecting to global chat…");
+        updateCooldownUi();
+
+        mSession = new FirebaseGlobalChatManager.Session(new FirebaseGlobalChatManager.MessageListListener() {
+            @Override
+            public void onMessages(@NonNull List<FirebaseGlobalChatManager.GlobalMessage> messages) {
+                if (!isAdded()) return;
+                int prev = mLastCount;
+                mMessages.clear();
+                mMessages.addAll(messages);
+                mLastCount = mMessages.size();
+                mAdapter.notifyDataSetChanged();
+                mEmptyState.setVisibility(mMessages.isEmpty() ? View.VISIBLE : View.GONE);
+                mRecycler.setVisibility(mMessages.isEmpty() ? View.GONE : View.VISIBLE);
+                setStatus("LIVE · " + mMessages.size() + " recent message" + (mMessages.size() == 1 ? "" : "s"));
+                if (mLastCount > prev && mLastCount > 0) {
+                    mRecycler.scrollToPosition(mLastCount - 1);
+                }
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (!isAdded()) return;
+                setStatus("Connection issue");
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            }
+        });
+        mSession.start();
+    }
+
+    private void sendCurrentMessage() {
+        if (!isAdded() || mIdentity == null || mSending) return;
+        String text = mComposer.getText().toString().trim();
+        if (TextUtils.isEmpty(text)) {
+            Toast.makeText(requireContext(), "Type a message first.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (text.length() > FirebaseGlobalChatManager.MAX_MESSAGE_LENGTH) {
+            text = text.substring(0, FirebaseGlobalChatManager.MAX_MESSAGE_LENGTH);
+            mComposer.setText(text);
+            mComposer.setSelection(text.length());
+            Toast.makeText(requireContext(), "Max " + FirebaseGlobalChatManager.MAX_MESSAGE_LENGTH + " characters.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long remaining = remainingCooldownMs();
+        if (remaining > 0) {
+            Toast.makeText(requireContext(), "Wait " + ((remaining + 999) / 1000) + "s before sending again.", Toast.LENGTH_SHORT).show();
+            updateCooldownUi();
+            return;
+        }
+
+        mSending = true;
+        mSendButton.setEnabled(false);
+        mSendButton.setAlpha(0.55f);
+        final String toSend = text;
+        FirebaseGlobalChatManager.sendMessage(mIdentity, toSend, new FirebaseGlobalChatManager.SimpleCallback() {
+            @Override
+            public void onSuccess() {
+                mSending = false;
+                if (!isAdded()) return;
+                mLastSendAtMs = System.currentTimeMillis();
+                mSendButton.setEnabled(true);
+                mSendButton.setAlpha(1f);
+                if (toSend.equals(mComposer.getText().toString().trim())) {
+                    mComposer.setText("");
+                }
+                updateCooldownUi();
+                mHandler.removeCallbacks(mCooldownTicker);
+                mHandler.post(mCooldownTicker);
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                mSending = false;
+                if (!isAdded()) return;
+                mSendButton.setEnabled(true);
+                mSendButton.setAlpha(1f);
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private long remainingCooldownMs() {
+        long elapsed = System.currentTimeMillis() - mLastSendAtMs;
+        return Math.max(0L, FirebaseGlobalChatManager.SEND_COOLDOWN_MS - elapsed);
+    }
+
+    private void updateCooldownUi() {
+        if (mCooldownText == null) return;
+        long remaining = remainingCooldownMs();
+        if (remaining > 0) {
+            mCooldownText.setVisibility(View.VISIBLE);
+            mCooldownText.setText("Cooldown " + ((remaining + 999) / 1000) + "s");
+        } else {
+            mCooldownText.setVisibility(View.GONE);
+        }
+    }
+
+    private void setStatus(@NonNull String text) {
+        if (mStatus != null) mStatus.setText(text);
+    }
+
+    private void navigateBack() {
+        if (!isAdded()) return;
+        Fragment parent = getParentFragment();
+        if (parent != null) {
+            parent.getChildFragmentManager().popBackStackImmediate();
+        } else {
+            Tools.removeCurrentFragment(requireActivity());
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        mHandler.removeCallbacksAndMessages(null);
+        if (mSession != null) {
+            mSession.stop();
+            mSession = null;
+        }
+        super.onDestroyView();
+    }
+
+    private final class MessageAdapter extends RecyclerView.Adapter<MessageVH> {
+        @NonNull
+        @Override
+        public MessageVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_global_chat_message, parent, false);
+            return new MessageVH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull MessageVH h, int position) {
+            FirebaseGlobalChatManager.GlobalMessage msg = mMessages.get(position);
+            boolean mine = mIdentity != null && msg.isMine(mIdentity.uid);
+
+            h.row.setGravity(mine ? Gravity.END : Gravity.START);
+            h.row.setPadding(dp(mine ? 36 : 4), 0, dp(mine ? 4 : 36), 0);
+            h.bubble.setBackgroundResource(mine ? R.drawable.bg_chat_bubble_me : R.drawable.bg_chat_bubble_other);
+
+            String sender = TextUtils.isEmpty(msg.senderName) ? "Player" : msg.senderName;
+            String time = formatTime(msg.timestamp);
+            h.meta.setText((mine ? "YOU" : sender) + (time.isEmpty() ? "" : " · " + time));
+            h.meta.setTextColor(parseColorSafe(msg.nameColor, Color.parseColor("#E8A0A9")));
+            h.text.setText(msg.text);
+            RoleBadgeUi.bind(h.roleIcon, msg.uid, null);
+        }
+
+        @Override
+        public int getItemCount() { return mMessages.size(); }
+    }
+
+    private static final class MessageVH extends RecyclerView.ViewHolder {
+        final LinearLayout row, bubble;
+        final ImageView roleIcon;
+        final TextView meta, text;
+        MessageVH(@NonNull View itemView) {
+            super(itemView);
+            row = itemView.findViewById(R.id.item_gmsg_row);
+            bubble = itemView.findViewById(R.id.item_gmsg_bubble);
+            roleIcon = itemView.findViewById(R.id.item_gmsg_role_badge);
+            meta = itemView.findViewById(R.id.item_gmsg_meta);
+            text = itemView.findViewById(R.id.item_gmsg_text);
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static int parseColorSafe(@Nullable String color, int fallback) {
+        if (color == null) return fallback;
+        try { return Color.parseColor(color.trim()); } catch (Throwable ignored) { return fallback; }
+    }
+
+    @NonNull
+    private static String formatTime(long timestamp) {
+        if (timestamp <= 0L) return "";
+        Calendar now = Calendar.getInstance();
+        Calendar then = Calendar.getInstance();
+        then.setTimeInMillis(timestamp);
+        boolean today = now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
+                && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR);
+        String pattern = today ? "HH:mm" : "d MMM HH:mm";
+        return new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date(timestamp));
+    }
+}
