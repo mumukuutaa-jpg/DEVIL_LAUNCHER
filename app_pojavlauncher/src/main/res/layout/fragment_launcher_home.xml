@@ -240,6 +240,31 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- ═══ MARKETPLACE QUICK BUTTON (top-right, left of chats) ═══ -->
+        <FrameLayout
+            android:id="@+id/lh_btn_marketplace"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="7dp"
+            android:background="@drawable/bg_lh_glass"
+            android:clickable="true"
+            android:contentDescription="Open Marketplace"
+            android:focusable="true"
+            app:layout_constraintEnd_toStartOf="@id/lh_btn_chats"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:text="◈"
+                android:textColor="#FF6B76"
+                android:textSize="16sp"
+                tools:ignore="HardcodedText" />
+        </FrameLayout>
+
         <!-- ═══ CHATS QUICK BUTTON (top-right, left of friends) ═══ -->
         <FrameLayout
             android:id="@+id/lh_btn_chats"

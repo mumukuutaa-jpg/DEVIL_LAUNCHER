@@ -212,6 +212,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         View dc = view.findViewById(R.id.lh_btn_discord);
         View friendsBtn = view.findViewById(R.id.lh_btn_friends);
         View chatsBtn = view.findViewById(R.id.lh_btn_chats);
+        View marketBtn = view.findViewById(R.id.lh_btn_marketplace);
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -236,12 +237,24 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 Tools.swapFragment(requireActivity(), ChatsFragment.class, ChatsFragment.TAG, null);
             }
         });
+        if (marketBtn != null) marketBtn.setOnClickListener(v -> {
+            net.kdt.pojavlaunch.Anime.pop(v);
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (isAdded()) {
+                Tools.swapFragment(requireActivity(),
+                        net.kdt.pojavlaunch.fragments.MarketplaceFragment.class,
+                        net.kdt.pojavlaunch.fragments.MarketplaceFragment.TAG, null);
+            }
+        });
         if (brand != null) {
             net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
             net.kdt.pojavlaunch.Anime.in(yt, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(dc, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             if (friendsBtn != null) {
                 net.kdt.pojavlaunch.Anime.in(friendsBtn, net.kdt.pojavlaunch.Anime.Fx.POP, 460, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
+            }
+            if (marketBtn != null) {
+                net.kdt.pojavlaunch.Anime.in(marketBtn, net.kdt.pojavlaunch.Anime.Fx.POP, 520, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             }
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
