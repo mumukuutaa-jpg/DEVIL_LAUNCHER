@@ -1,0 +1,50 @@
+name: Publish v1.0.4 Release
+
+on:
+  push:
+    branches:
+      - arena/ae3288ae-devil-launcher
+    paths:
+      - .github/workflows/publish-release-1.0.4.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-asset
+          gh run download 50256784996 --repo "$GITHUB_REPOSITORY" -n DEVIL-LAUNCHER-1.0.4 -D release-asset
+          test -f release-asset/DEVIL-LAUNCHER-1.0.4.apk
+          ls -lh release-asset/DEVIL-LAUNCHER-1.0.4.apk
+          sha256sum release-asset/DEVIL-LAUNCHER-1.0.4.apk
+
+      - name: Publish public GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v1.0.4 already exists"
+            exit 0
+          fi
+          cat > release-notes.md <<'EOF'
+          DEVIL LAUNCHER PRO v1.0.4
+
+          - Fixed Daily Rewards wallet/coin accounting, claim cooldowns, and cooldown labels.
+          - Improved Global Chat message schema (`senderUid` with legacy `uid` fallback) and error handling.
+          - Hardened Founder access with secure PIN verification and added locked-down Realtime Database rules (`database.rules.json`).
+          - Added the `Partner` role badge across the Founder Panel, Global Chat, Friends, Chats, and Inbox.
+
+          **Important:** The app does not use Firebase Authentication. The included database rules validate data shapes and block direct reads of the Founder PIN, but identity/ownership cannot be cryptographically proven. Publish `database.rules.json` to Firebase Realtime Database → Rules before relying on the new protections. Friends and chat remain experimental—do not use them for private or sensitive information.
+          EOF
+          gh release create v1.0.4 release-asset/DEVIL-LAUNCHER-1.0.4.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target a693ef761f4e6589ae242b42662a947db034d240 \
+            --title "DEVIL LAUNCHER PRO v1.0.4" \
+            --notes-file release-notes.md
