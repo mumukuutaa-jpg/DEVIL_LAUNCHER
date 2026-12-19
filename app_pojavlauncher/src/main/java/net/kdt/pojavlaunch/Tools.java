@@ -130,6 +130,10 @@ public final class Tools {
     public static int DEVICE_ARCHITECTURE;
     public static final String LAUNCHERPROFILES_RTPREFIX = "amethyst://";
 
+    /** Profile handed to the game process through Intent extras. */
+    private static volatile MinecraftProfile sActiveProfile;
+    private static volatile String sActiveProfileKey;
+
     // New since 3.3.1
     public static String DIR_ACCOUNT_NEW;
     public static String DIR_GAME_HOME = Environment.getExternalStorageDirectory().getAbsolutePath() + "/games/Amethyst";
@@ -272,12 +276,32 @@ public final class Tools {
     }
 
 
+    /** Pins the exact profile carried across the launcher → game boundary. */
+    public static void setActiveProfile(@Nullable MinecraftProfile profile, @Nullable String profileKey) {
+        sActiveProfile = profile;
+        sActiveProfileKey = profileKey;
+    }
+
+    @NonNull
+    private static MinecraftProfile getActiveProfile() {
+        MinecraftProfile profile = sActiveProfile;
+        return profile != null ? profile : LauncherProfiles.getCurrentProfile();
+    }
+
+    @Nullable
+    private static String getActiveProfileKey() {
+        String key = sActiveProfileKey;
+        if (key != null && !key.isEmpty()) return key;
+        return LauncherPreferences.DEFAULT_PREF.getString(
+                LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+    }
+
     /**
      * @return The selected "Custom path" of the current profile
      */
     @NonNull
     private static File getGameDir() {
-        return getGameDirPath(LauncherProfiles.getCurrentProfile());
+        return getGameDirPath(getActiveProfile());
     }
 
     /**
@@ -465,7 +489,7 @@ public final class Tools {
         //  2. --server/--port are always included for friend joins, and 1.20+ also gets
         //     --quickPlayMultiplayer <host:port> because the legacy flags are ignored there.
         try {
-            String curProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            String curProfile = getActiveProfileKey();
             ServerListSync.syncToGameDir(activity, curProfile, gamedir);
             String pending = ServerStore.getPending(activity, curProfile);
             if (pending != null && !pending.isEmpty()) {
@@ -2157,8 +2181,13 @@ public final class Tools {
     }
 
     public static String getSelectedVanillaMcVer(){
-        String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
-        MinecraftProfile selected = LauncherProfiles.mainProfileJson.profiles.get(selectedProfile);
+        MinecraftProfile selected = sActiveProfile;
+        if (selected == null) {
+            String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            if (LauncherProfiles.mainProfileJson == null) LauncherProfiles.load();
+            selected = LauncherProfiles.mainProfileJson != null && LauncherProfiles.mainProfileJson.profiles != null
+                    ? LauncherProfiles.mainProfileJson.profiles.get(selectedProfile) : null;
+        }
         if (selected == null) { // This should NEVER happen.
             throw new RuntimeException("No profile selected, how did you reach this? Go ask in the Discord server");
         }

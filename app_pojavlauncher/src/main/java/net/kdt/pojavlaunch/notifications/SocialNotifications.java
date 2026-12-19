@@ -66,17 +66,11 @@ public final class SocialNotifications {
     private SocialNotifications() { }
 
     public static void startProcess(Context context) {
+        // Social alerts/listeners belong to the launcher process only. The game
+        // process must not open a second Firebase listener alongside the session.
+        if (!net.kdt.pojavlaunch.PojavApplication.isLauncherProcess(context)) return;
         createChannel(context);
-        String name = null;
-        if (Build.VERSION.SDK_INT >= 28) name = android.app.Application.getProcessName();
-        else {
-            android.app.ActivityManager manager = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-            if (manager != null && manager.getRunningAppProcesses() != null)
-                for (android.app.ActivityManager.RunningAppProcessInfo p : manager.getRunningAppProcesses())
-                    if (p.pid == android.os.Process.myPid()) { name = p.processName; break; }
-        }
-        if ((context.getPackageName() + ":launcher").equals(name)
-                || (context.getPackageName() + ":game").equals(name)) refresh(context);
+        refresh(context);
     }
 
     public static void createChannel(Context context) {

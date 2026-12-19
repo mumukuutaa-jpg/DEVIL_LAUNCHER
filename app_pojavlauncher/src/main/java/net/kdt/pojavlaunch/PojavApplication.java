@@ -30,6 +30,66 @@ public class PojavApplication extends Application {
 	/** Process-wide application instance, safe to use for SharedPreferences. */
 	public static PojavApplication getInstance() { return sInstance; }
 
+	private static volatile String sProcessName;
+
+	/** Current Android process name, cached once per process. */
+	public static String getProcessName(Context context) {
+		String cached = sProcessName;
+		if (cached != null && !cached.isEmpty()) return cached;
+		String name = null;
+		try {
+			if (Build.VERSION.SDK_INT >= 28) name = Application.getProcessName();
+		} catch (Throwable ignored) {}
+		if (name == null || name.isEmpty()) {
+			try {
+				ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+				if (am != null) {
+					List<ActivityManager.RunningAppProcessInfo> processes = am.getRunningAppProcesses();
+					if (processes != null) {
+						int pid = android.os.Process.myPid();
+						for (ActivityManager.RunningAppProcessInfo p : processes) {
+							if (p != null && p.pid == pid) { name = p.processName; break; }
+						}
+					}
+				}
+			} catch (Throwable ignored) {}
+		}
+		if (name == null || name.isEmpty()) {
+			BufferedReader reader = null;
+			try {
+				reader = new BufferedReader(new FileReader("/proc/self/cmdline"));
+				String line = reader.readLine();
+				if (line != null) {
+					int nul = line.indexOf('\0');
+					if (nul >= 0) line = line.substring(0, nul);
+					name = line.trim();
+				}
+			} catch (Throwable ignored) {
+			} finally {
+				if (reader != null) {
+					try { reader.close(); } catch (Throwable ignored) {}
+				}
+			}
+		}
+		if (name == null || name.isEmpty()) {
+			name = (context != null ? context.getPackageName() : "") + ":launcher";
+		}
+		sProcessName = name;
+		return name;
+	}
+
+	public static boolean isLauncherProcess(Context context) {
+		if (context == null) return false;
+		String name = getProcessName(context);
+		String pkg = context.getPackageName();
+		return (pkg + ":launcher").equals(name) || pkg.equals(name);
+	}
+
+	public static boolean isGameProcess(Context context) {
+		if (context == null) return false;
+		return (context.getPackageName() + ":game").equals(getProcessName(context));
+	}
+
 	public static final String CRASH_REPORT_TAG = "PojavCrashReport";
 
 	/**
@@ -54,12 +114,15 @@ public class PojavApplication extends Application {
 	public void onCreate() {
 		sInstance = this;
 		ContextExecutor.setApplication(this);
+		final boolean isLauncherProcess = isLauncherProcess(this);
+		final boolean isGameProcess = isGameProcess(this);
 
 		// Post-mortem for NATIVE crashes: the GL renderer persists its phase to
 		// gl_breadcrumb.txt; "ok" means a healthy session. Anything else means the
 		// previous session died inside the GL pipeline without a Java exception
 		// (SIGSEGV in the vendor driver) — record it where the crash report lives.
-		try {
+		// Only the launcher process consumes the breadcrumb and queues the boot card.
+		if (isLauncherProcess) try {
 			File glBc = new File(getFilesDir(), "gl_breadcrumb.txt");
 			if (glBc.isFile()) {
 				java.io.BufferedReader br = new java.io.BufferedReader(
@@ -171,33 +234,44 @@ public class PojavApplication extends Application {
 			// for exactly this and was registered nowhere — grep showed zero
 			// construction sites — so ProgressService.startService() was never
 			// called and the shade stayed empty however good the notification code
-			// inside the service was. Registering it application-wide (not on an
-			// Activity) is also what keeps bytes moving and the percentage live
-			// after the launcher leaves the foreground.
-			net.kdt.pojavlaunch.progresskeeper.ProgressKeeper.addTaskCountListener(
-					new net.kdt.pojavlaunch.services.ProgressServiceKeeper(this), false);
+			// inside the service was. Register it in the launcher process only; the
+			// game process does not own download notifications.
+			if (isLauncherProcess) {
+				net.kdt.pojavlaunch.progresskeeper.ProgressKeeper.addTaskCountListener(
+						new net.kdt.pojavlaunch.services.ProgressServiceKeeper(this), false);
+			}
 			// If FCM recreates :launcher during gameplay, keep Application startup
 			// lightweight and defer runtime/update work until the game session ends.
 			// One synchronous read at process start — the only place the cache may not
 			// be trusted yet; every later reader uses the cached value.
-			net.kdt.pojavlaunch.performance.GameSessionState.refreshNow(this);
-			if (!net.kdt.pojavlaunch.performance.GameSessionState.isGameActiveCached())
+			if (isLauncherProcess || isGameProcess) {
+				net.kdt.pojavlaunch.performance.GameSessionState.refreshNow(this);
+			}
+			// Runtime unpacking is a launcher-startup concern; :game gets the
+			// prepared runtime through the normal launch path.
+			if (isLauncherProcess && !net.kdt.pojavlaunch.performance.GameSessionState.isGameActiveCached()) {
 				AsyncAssetManager.unpackRuntime(getAssets());
-			// Discord Rich Presence: binds nothing until the first presence push,
-			// and every failure (no Discord app, missing SDK) is swallowed there.
-			try {
-				net.kdt.pojavlaunch.discord.DiscordPresenceManager.init(this);
-			} catch (Throwable ignored) {}
-			// Social presence: .info/connected + onDisconnect keep the friends
-			// roster's online/in-game dots honest even after a force close.
-			try {
-				net.kdt.pojavlaunch.remote.FirebasePresenceManager.start(this);
-			} catch (Throwable ignored) {}
-            try {
-                net.kdt.pojavlaunch.notifications.SocialNotifications.startProcess(this);
-            } catch (Throwable t) {
-                android.util.Log.w("SocialNotifications", "Startup skipped", t);
-            }
+			}
+			if (isLauncherProcess || isGameProcess) {
+				// Discord Rich Presence: binds nothing until the first presence push,
+				// and every failure (no Discord app, missing SDK) is swallowed there.
+				try {
+					net.kdt.pojavlaunch.discord.DiscordPresenceManager.init(this);
+				} catch (Throwable ignored) {}
+				// Social presence: .info/connected + onDisconnect keep the friends
+				// roster's online/in-game dots honest even after a force close.
+				// The game process calls setInGame()/setOnline(), so it needs this too.
+				try {
+					net.kdt.pojavlaunch.remote.FirebasePresenceManager.start(this);
+				} catch (Throwable ignored) {}
+			}
+			if (isLauncherProcess) {
+				try {
+					net.kdt.pojavlaunch.notifications.SocialNotifications.startProcess(this);
+				} catch (Throwable t) {
+					android.util.Log.w("SocialNotifications", "Startup skipped", t);
+				}
+			}
 		} catch (Throwable throwable) {
 			Intent ferrorIntent = new Intent(this, FatalErrorActivity.class);
 			ferrorIntent.putExtra("throwable", throwable);

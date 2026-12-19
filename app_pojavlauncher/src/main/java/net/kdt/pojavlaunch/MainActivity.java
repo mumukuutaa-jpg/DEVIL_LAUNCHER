@@ -108,6 +108,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     MinecraftProfile minecraftProfile;
     private String mLaunchAccountName;
+    private String mLaunchProfileKey;
     /** True when this profile pinned a renderer; Auto must never overwrite it. */
     private boolean mProfileRendererLocked;
 
@@ -161,17 +162,35 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
         }
 
-        minecraftProfile = LauncherProfiles.getCurrentProfile();
         mLaunchAccountName = getIntent().getStringExtra(EXTRA_ACCOUNT_NAME);
         if (mLaunchAccountName == null || mLaunchAccountName.isEmpty()) {
             mLaunchAccountName = PojavProfile.getCurrentProfileName(this);
         }
+        // Resolve the exact profile handed over by the launcher process through the
+        // Intent instead of trusting this process's possibly stale SharedPreferences copy.
         String launchProfileKey = getIntent().getStringExtra(EXTRA_PROFILE_KEY);
         if (launchProfileKey == null || launchProfileKey.isEmpty()) {
             launchProfileKey = LauncherPreferences.DEFAULT_PREF.getString(
-                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "default");
+                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
         }
-        net.kdt.pojavlaunch.profiles.ProfileLogStore.setActiveProfileKey(launchProfileKey);
+        minecraftProfile = LauncherProfiles.getProfile(launchProfileKey);
+        if (minecraftProfile == null) {
+            String fallbackKey = LauncherPreferences.DEFAULT_PREF.getString(
+                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            if (!fallbackKey.isEmpty() && !fallbackKey.equals(launchProfileKey)) {
+                launchProfileKey = fallbackKey;
+                minecraftProfile = LauncherProfiles.getProfile(fallbackKey);
+            }
+        }
+        if (minecraftProfile == null) {
+            // Preserve the existing explicit failure when no valid profile exists.
+            minecraftProfile = LauncherProfiles.getCurrentProfile();
+            launchProfileKey = LauncherPreferences.DEFAULT_PREF.getString(
+                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, launchProfileKey);
+        }
+        mLaunchProfileKey = launchProfileKey;
+        Tools.setActiveProfile(minecraftProfile, mLaunchProfileKey);
+        net.kdt.pojavlaunch.profiles.ProfileLogStore.setActiveProfileKey(mLaunchProfileKey);
 
         String gameDirPath = Tools.getGameDirPath(minecraftProfile).getAbsolutePath();
         MCOptionUtils.load(gameDirPath);
@@ -436,6 +455,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // A bare resume Intent (from the launcher bringing the running game back
+        // to front) must not erase the original launch handoff extras.
+        if (intent != null
+                && !intent.hasExtra(INTENT_MINECRAFT_VERSION)
+                && !intent.hasExtra(EXTRA_PROFILE_KEY)
+                && !intent.hasExtra(EXTRA_ACCOUNT_NAME)
+                && !intent.hasExtra(EXTRA_AUTO_SHOW_LOGS)) {
+            return;
+        }
         // Friend joins reuse the running launcher task; make the new version/server
         // extras visible to onResume and the launch path.
         setIntent(intent);
@@ -893,8 +921,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     private void runCraft(String versionId, JMinecraftVersionList.Version version) throws Throwable {
         try {
-            String profileKey = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.getString(
-                    net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            String profileKey = mLaunchProfileKey;
+            if (profileKey == null || profileKey.isEmpty()) {
+                profileKey = net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.getString(
+                        net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+            }
             String pendingServer = net.kdt.pojavlaunch.servers.ServerStore.getPending(this, profileKey);
             net.kdt.pojavlaunch.remote.FirebasePresenceManager.setInGame(versionId, pendingServer);
         } catch (Throwable ignored) {}

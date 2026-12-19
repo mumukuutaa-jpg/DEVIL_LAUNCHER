@@ -370,6 +370,17 @@ public class LauncherProfiles {
         return changed;
     }
 
+    /**
+     * Look up an explicit profile key (for example one carried across the
+     * launcher → game process boundary via Intent extras).
+     */
+    public static synchronized @androidx.annotation.Nullable MinecraftProfile getProfile(String profileKey) {
+        if (profileKey == null || profileKey.isEmpty()) return null;
+        if (mainProfileJson == null || mainProfileJson.profiles == null) LauncherProfiles.load();
+        if (mainProfileJson == null || mainProfileJson.profiles == null) return null;
+        return mainProfileJson.profiles.get(profileKey);
+    }
+
     public static @NonNull MinecraftProfile getCurrentProfile() {
         if(mainProfileJson == null) LauncherProfiles.load();
         String defaultProfileName = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
