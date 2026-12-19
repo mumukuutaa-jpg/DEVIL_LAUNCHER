@@ -98,6 +98,16 @@ public final class FirebaseRoleManager {
         void onResult(boolean success, boolean newlyClaimed, @NonNull String message);
     }
 
+    public interface EconomyCallback {
+        void onResult(boolean success, @NonNull String message);
+    }
+
+    public static final long MIN_COINS = 0L;
+    public static final long MAX_COINS = 1_000_000_000L;
+    public static final int MIN_STREAK = 0;
+    public static final int MAX_STREAK = 7;
+
+
     /**
      * Multi-badge collection stored under {@code user_badges/{uid}} without
      * touching the legacy {@code role}/{@code secret} keys.
@@ -349,6 +359,90 @@ public final class FirebaseRoleManager {
         queryField(users, new String[]{"friendCode", "displayName", "username"}, query, 0, callback);
     }
 
+
+    /**
+     * Founder-only economy editor (gated by FounderPanelDialog PIN flow).
+     * Sets exact coins and streak for a user. Coins are written to both the
+     * canonical wallet (users/{uid}/profile/coins) and the daily_rewards mirror
+     * so existing UI/claim logic stays consistent.
+     */
+    public static void setUserEconomy(@Nullable String uid,
+                                      @Nullable String coinsRaw,
+                                      @Nullable String streakRaw,
+                                      @NonNull final EconomyCallback callback) {
+        if (TextUtils.isEmpty(uid)) {
+            callback.onResult(false, "Select a user first.");
+            return;
+        }
+        final String safeUid = uid.trim();
+        if (TextUtils.isEmpty(safeUid)) {
+            callback.onResult(false, "Select a user first.");
+            return;
+        }
+
+        final String coinsText = coinsRaw == null ? "" : coinsRaw.trim();
+        final String streakText = streakRaw == null ? "" : streakRaw.trim();
+        if (TextUtils.isEmpty(coinsText)) {
+            callback.onResult(false, "Enter a coins value.");
+            return;
+        }
+        if (TextUtils.isEmpty(streakText)) {
+            callback.onResult(false, "Enter a streak value.");
+            return;
+        }
+
+        final long coins;
+        try {
+            if (!coinsText.matches("-?\\d+")) {
+                callback.onResult(false, "Coins must be a whole number.");
+                return;
+            }
+            coins = Long.parseLong(coinsText);
+        } catch (Throwable t) {
+            callback.onResult(false, "Coins value is too large or invalid.");
+            return;
+        }
+        if (coins < MIN_COINS || coins > MAX_COINS) {
+            callback.onResult(false, "Coins must be between 0 and 1,000,000,000.");
+            return;
+        }
+
+        final int streak;
+        try {
+            if (!streakText.matches("-?\\d+")) {
+                callback.onResult(false, "Streak must be a whole number.");
+                return;
+            }
+            long streakLong = Long.parseLong(streakText);
+            if (streakLong < MIN_STREAK || streakLong > MAX_STREAK) {
+                callback.onResult(false, "Streak must be between 0 and 7.");
+                return;
+            }
+            streak = (int) streakLong;
+        } catch (Throwable t) {
+            callback.onResult(false, "Streak value is invalid.");
+            return;
+        }
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("users/" + safeUid + "/profile/coins", coins);
+        updates.put("users/" + safeUid + "/daily_rewards/coins", coins);
+        updates.put("users/" + safeUid + "/daily_rewards/streak_count", streak);
+
+        try {
+            FirebaseSocialManager.db().getReference().updateChildren(updates, (error, ref) -> {
+                if (error == null) {
+                    callback.onResult(true, "Updated coins to " + coins + " and streak to " + streak + ".");
+                } else {
+                    String msg = error.getMessage();
+                    callback.onResult(false, "Could not update economy: "
+                            + (TextUtils.isEmpty(msg) ? "unknown error" : msg));
+                }
+            });
+        } catch (Throwable t) {
+            callback.onResult(false, "Could not update economy: " + t.getMessage());
+        }
+    }
     @NonNull
     private static String codeOf(@NonNull DataSnapshot snapshot, @NonNull String fallback) {
         Object code = snapshot.child("friendCode").getValue();
