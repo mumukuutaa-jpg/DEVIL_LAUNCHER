@@ -275,7 +275,9 @@ public class ChatsFragment extends Fragment {
         mOpenChatTitle = fallbackTitle == null ? "" : fallbackTitle;
         mListPane.setVisibility(View.GONE);
         mThreadPane.setVisibility(View.VISIBLE);
-        mThreadTitle.setText(TextUtils.isEmpty(mOpenChatTitle) ? "Chat" : mOpenChatTitle);
+        String initialTitle = TextUtils.isEmpty(mOpenChatTitle) ? "Chat" : FirebaseSocialManager.displayNameWithoutTag(mOpenChatTitle);
+        if (TextUtils.isEmpty(initialTitle)) initialTitle = "Chat";
+        mThreadTitle.setText(initialTitle);
         mThreadSubtitle.setText("Connecting to Firebase…");
         mMessages.clear();
         mLastMessageCount = 0;
@@ -291,7 +293,9 @@ public class ChatsFragment extends Fragment {
                         String title = chat.titleFor(mIdentity.uid);
                         if (!TextUtils.isEmpty(title)) {
                             mOpenChatTitle = title;
-                            mThreadTitle.setText(title);
+                            String displayTitle = chat.isGroup() ? title : FirebaseSocialManager.displayNameWithoutTag(title);
+                            if (TextUtils.isEmpty(displayTitle)) displayTitle = chat.isGroup() ? "Group chat" : "Chat";
+                            mThreadTitle.setText(displayTitle);
                         }
                         if (chat.isGroup()) {
                             mThreadSubtitle.setText(chat.members.size() + " members · live via Firebase");
@@ -495,7 +499,7 @@ public class ChatsFragment extends Fragment {
                         }
                         for (FirebaseSocialManager.FriendEntry friend : friends) {
                             CheckBox box = new CheckBox(requireContext());
-                            box.setText(friend.displayName());
+                            box.setText(FirebaseSocialManager.displayNameWithoutTag(friend.displayName()));
                             box.setTextColor(0xFFF0DCE0);
                             box.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
                             box.setPadding(0, dp(6), 0, dp(6));
@@ -713,9 +717,27 @@ public class ChatsFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull ChatVH holder, int position) {
             final FirebaseChatManager.ChatSummary chat = mSnapshots.get(position);
-            String title = chat.titleFor(mIdentity == null ? null : mIdentity.uid);
+            String rawTitle = chat.titleFor(mIdentity == null ? null : mIdentity.uid);
+            String title = chat.isGroup() ? rawTitle : FirebaseSocialManager.displayNameWithoutTag(rawTitle);
+            if (TextUtils.isEmpty(title)) title = chat.isGroup() ? "Group chat" : "Direct chat";
             holder.title.setText(title);
-            holder.subtitle.setText(chat.subtitleFor(mIdentity == null ? null : mIdentity.uid));
+
+            String subtitle = chat.subtitleFor(mIdentity == null ? null : mIdentity.uid);
+            if (!chat.isGroup()) {
+                // DM subtitle may be "You: ..." or the last message; no #tag expected, but keep safe.
+                subtitle = FirebaseSocialManager.displayNameWithoutTag(subtitle);
+                if (TextUtils.isEmpty(subtitle)) subtitle = chat.subtitleFor(mIdentity == null ? null : mIdentity.uid);
+            } else {
+                // Group subtitle is "Sender: message" — mask only the sender prefix.
+                int colon = subtitle.indexOf(": ");
+                if (colon > 0) {
+                    String senderPart = FirebaseSocialManager.displayNameWithoutTag(subtitle.substring(0, colon));
+                    if (!TextUtils.isEmpty(senderPart)) {
+                        subtitle = senderPart + subtitle.substring(colon);
+                    }
+                }
+            }
+            holder.subtitle.setText(subtitle);
             holder.time.setText(formatTime(chat.sortKey()));
             holder.badge.setText(chat.isGroup() ? "GROUP" : "DM");
             holder.avatar.setText(initialOf(title));
@@ -799,7 +821,9 @@ public class ChatsFragment extends Fragment {
             holder.bubble.setBackgroundResource(mine
                     ? R.drawable.bg_chat_bubble_me : R.drawable.bg_chat_bubble_other);
 
-            String sender = TextUtils.isEmpty(message.senderName) ? "Player" : message.senderName;
+            String senderRaw = TextUtils.isEmpty(message.senderName) ? "Player" : message.senderName;
+            String sender = FirebaseSocialManager.displayNameWithoutTag(senderRaw);
+            if (TextUtils.isEmpty(sender)) sender = "Player";
             String stamp = formatTime(message.createdAt);
             holder.meta.setText(mine
                     ? ("YOU" + (stamp.isEmpty() ? "" : " · " + stamp))
