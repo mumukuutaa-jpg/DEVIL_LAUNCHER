@@ -307,7 +307,9 @@ public class GlobalChatFragment extends Fragment {
             h.row.setPadding(dp(mine ? 36 : 4), 0, dp(mine ? 4 : 36), 0);
             h.bubble.setBackgroundResource(mine ? R.drawable.bg_chat_bubble_me : R.drawable.bg_chat_bubble_other);
 
-            String sender = TextUtils.isEmpty(msg.senderName) ? "Player" : msg.senderName;
+            String senderRaw = TextUtils.isEmpty(msg.senderName) ? "Player" : msg.senderName;
+            String sender = FirebaseSocialManager.displayNameWithoutTag(senderRaw);
+            if (TextUtils.isEmpty(sender)) sender = "Player";
             String time = formatTime(msg.timestamp);
             h.meta.setText((mine ? "YOU" : sender) + (time.isEmpty() ? "" : " · " + time));
             h.meta.setTextColor(parseColorSafe(msg.nameColor, Color.parseColor("#E8A0A9")));
