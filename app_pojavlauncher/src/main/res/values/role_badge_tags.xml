@@ -2,4 +2,5 @@
 <resources>
     <item name="devil_badge_uid" type="id" />
     <item name="devil_badge_role" type="id" />
+    <item name="devil_thumb_key" type="id" />
 </resources>

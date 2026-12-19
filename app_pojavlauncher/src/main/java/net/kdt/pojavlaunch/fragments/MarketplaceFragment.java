@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,6 +24,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -34,6 +36,7 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.marketplace.FirebaseMarketplaceRepository;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.remote.FirebaseSocialManager;
+import net.kdt.pojavlaunch.ui.AvatarThumbLoader;
 import net.kdt.pojavlaunch.ui.DailyRewardsDialog;
 
 import java.io.ByteArrayOutputStream;
@@ -153,10 +156,16 @@ public class MarketplaceFragment extends Fragment {
         if (export != null) export.setOnClickListener(v -> exportJson());
 
         mLayoutsRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mLayoutsRecycler.setHasFixedSize(true);
+        mLayoutsRecycler.setItemViewCacheSize(10);
+        mLayoutsRecycler.setItemAnimator(null);
         mLayoutAdapter = new LayoutAdapter();
         mLayoutsRecycler.setAdapter(mLayoutAdapter);
 
         mColorsRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mColorsRecycler.setHasFixedSize(true);
+        mColorsRecycler.setItemViewCacheSize(10);
+        mColorsRecycler.setItemAnimator(null);
         mColorAdapter = new ColorAdapter();
         mColorsRecycler.setAdapter(mColorAdapter);
 
@@ -226,7 +235,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
                         if (mPreviewKey == null) applyPreviewColor(active);
                         if (mColorAdapter != null) {
                             mColorAdapter.setEquipped(active);
-                            mColorAdapter.notifyDataSetChanged();
+                            mColorAdapter.refresh();
                         }
                     }
 
@@ -244,7 +253,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
                         if (mLayoutsEmpty != null) {
                             mLayoutsEmpty.setVisibility(mLayouts.isEmpty() ? View.VISIBLE : View.GONE);
                         }
-                        if (mLayoutAdapter != null) mLayoutAdapter.notifyDataSetChanged();
+                        if (mLayoutAdapter != null) mLayoutAdapter.submit(mLayouts);
                     }
 
                     @Override public void onError(@NonNull String message) {
@@ -478,7 +487,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
                         if (!isAdded()) return;
                         toast(message);
                         applyPreviewColor(color.key);
-                        mColorAdapter.notifyDataSetChanged();
+                        if (mColorAdapter != null) mColorAdapter.refresh();
                     }
 
                     @Override public void onError(@NonNull String message) {
@@ -494,7 +503,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
                         if (!isAdded()) return;
                         toast(message);
                         applyPreviewColor(key);
-                        mColorAdapter.notifyDataSetChanged();
+                        if (mColorAdapter != null) mColorAdapter.refresh();
                     }
 
                     @Override public void onError(@NonNull String message) {
@@ -509,11 +518,84 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
 
     // ───────────────────────────── adapters ─────────────────────────────
 
+    private static FirebaseMarketplaceRepository.MarketLayout copyLayout(
+            @NonNull FirebaseMarketplaceRepository.MarketLayout src) {
+        FirebaseMarketplaceRepository.MarketLayout copy =
+                new FirebaseMarketplaceRepository.MarketLayout();
+        copy.id = src.id;
+        copy.title = src.title;
+        copy.authorUid = src.authorUid;
+        copy.authorName = src.authorName;
+        copy.tag = src.tag;
+        copy.layoutJson = src.layoutJson;
+        copy.shareCode = src.shareCode;
+        copy.downloadCount = src.downloadCount;
+        copy.createdAt = src.createdAt;
+        return copy;
+    }
+
+    private static boolean sameLayoutContent(
+            @NonNull FirebaseMarketplaceRepository.MarketLayout a,
+            @NonNull FirebaseMarketplaceRepository.MarketLayout b) {
+        return TextUtils.equals(a.title, b.title)
+                && TextUtils.equals(a.authorName, b.authorName)
+                && TextUtils.equals(a.authorUid, b.authorUid)
+                && TextUtils.equals(a.tag, b.tag)
+                && TextUtils.equals(a.layoutJson, b.layoutJson)
+                && TextUtils.equals(a.shareCode, b.shareCode)
+                && a.downloadCount == b.downloadCount
+                && a.createdAt == b.createdAt;
+    }
+
+    @NonNull
+    private static String avatarNameForAuthor(@Nullable String authorName) {
+        if (authorName == null) return "";
+        String clean = authorName.trim();
+        int hash = clean.indexOf('#');
+        if (hash > 0) clean = clean.substring(0, hash).trim();
+        return clean;
+    }
+
     private final class LayoutAdapter extends RecyclerView.Adapter<LayoutAdapter.VH> {
+        private List<FirebaseMarketplaceRepository.MarketLayout> mLayoutSnapshots =
+                new ArrayList<>();
+
+        void submit(@NonNull List<FirebaseMarketplaceRepository.MarketLayout> source) {
+            final List<FirebaseMarketplaceRepository.MarketLayout> oldList = mLayoutSnapshots;
+            final List<FirebaseMarketplaceRepository.MarketLayout> newList =
+                    new ArrayList<>(source.size());
+            for (FirebaseMarketplaceRepository.MarketLayout item : source) {
+                newList.add(copyLayout(item));
+            }
+            mLayoutSnapshots = newList;
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override public int getOldListSize() { return oldList.size(); }
+                @Override public int getNewListSize() { return newList.size(); }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    FirebaseMarketplaceRepository.MarketLayout a = oldList.get(oldPos);
+                    FirebaseMarketplaceRepository.MarketLayout b = newList.get(newPos);
+                    if (!TextUtils.isEmpty(a.id) || !TextUtils.isEmpty(b.id)) {
+                        return TextUtils.equals(a.id, b.id);
+                    }
+                    return TextUtils.equals(a.title, b.title)
+                            && TextUtils.equals(a.authorUid, b.authorUid);
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return sameLayoutContent(oldList.get(oldPos), newList.get(newPos));
+                }
+            }, false).dispatchUpdatesTo(this);
+        }
+
         final class VH extends RecyclerView.ViewHolder {
+            ImageView avatar;
             TextView title, author, meta, install, code;
             VH(@NonNull View v) {
                 super(v);
+                avatar = v.findViewById(R.id.mkl_avatar);
                 title = v.findViewById(R.id.mkl_title);
                 author = v.findViewById(R.id.mkl_author);
                 meta = v.findViewById(R.id.mkl_meta);
@@ -526,27 +608,54 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_market_layout, parent, false);
             UiMotion.pressFeedback(v.findViewById(R.id.mkl_install), v.findViewById(R.id.mkl_code));
-            return new VH(v);
+            VH h = new VH(v);
+            h.install.setOnClickListener(view -> {
+                int pos = h.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= mLayoutSnapshots.size()) return;
+                installLayout(mLayoutSnapshots.get(pos));
+            });
+            h.code.setOnClickListener(view -> {
+                int pos = h.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= mLayoutSnapshots.size()) return;
+                showShareCodeDialog(mLayoutSnapshots.get(pos));
+            });
+            return h;
         }
 
         @Override public void onBindViewHolder(@NonNull VH h, int position) {
-            FirebaseMarketplaceRepository.MarketLayout l = mLayouts.get(position);
+            FirebaseMarketplaceRepository.MarketLayout l = mLayoutSnapshots.get(position);
             h.title.setText(l.title);
             h.author.setText(TextUtils.isEmpty(l.authorName) ? "Unknown author" : "by " + l.authorName);
             String when = l.createdAt > 0L
                     ? TIME_FORMAT.format(new Date(l.createdAt)) : "recently";
             h.meta.setText(l.tag + "  ·  " + l.downloadCount + " installs  ·  " + when);
-            h.install.setOnClickListener(v -> installLayout(l));
-            h.code.setOnClickListener(v -> showShareCodeDialog(l));
+            String avatarName = avatarNameForAuthor(l.authorName);
+            if (TextUtils.isEmpty(avatarName)) {
+                AvatarThumbLoader.clear(h.avatar);
+                h.avatar.setImageResource(R.drawable.ic_profile_player);
+            } else {
+                AvatarThumbLoader.loadMinecraftHead(h.avatar, avatarName, 64,
+                        R.drawable.ic_profile_player);
+            }
         }
 
-        @Override public int getItemCount() { return mLayouts.size(); }
+        @Override
+        public void onViewRecycled(@NonNull VH holder) {
+            super.onViewRecycled(holder);
+            if (holder.avatar != null) AvatarThumbLoader.clear(holder.avatar);
+        }
+
+        @Override public int getItemCount() { return mLayoutSnapshots.size(); }
     }
 
     private final class ColorAdapter extends RecyclerView.Adapter<ColorAdapter.VH> {
         private String mEquipped;
 
         void setEquipped(@Nullable String key) { mEquipped = key; }
+
+        void refresh() {
+            if (getItemCount() > 0) notifyItemRangeChanged(0, getItemCount());
+        }
 
         final class VH extends RecyclerView.ViewHolder {
             View swatch;
@@ -566,7 +675,33 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
             View v = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_shop_color, parent, false);
             UiMotion.pressFeedback(v.findViewById(R.id.msc_buy), v.findViewById(R.id.msc_equip));
-            return new VH(v);
+            VH h = new VH(v);
+            h.buy.setOnClickListener(view -> {
+                int pos = h.getBindingAdapterPosition();
+                List<FirebaseMarketplaceRepository.ShopColor> colors =
+                        FirebaseMarketplaceRepository.shopColors();
+                if (pos == RecyclerView.NO_POSITION || pos >= colors.size()) return;
+                buyColor(colors.get(pos));
+            });
+            h.equip.setOnClickListener(view -> {
+                int pos = h.getBindingAdapterPosition();
+                List<FirebaseMarketplaceRepository.ShopColor> colors =
+                        FirebaseMarketplaceRepository.shopColors();
+                if (pos == RecyclerView.NO_POSITION || pos >= colors.size()) return;
+                FirebaseMarketplaceRepository.ShopColor color = colors.get(pos);
+                boolean active = color.key.equalsIgnoreCase(mEquipped == null ? "" : mEquipped);
+                equipColor(active ? null : color.key);
+            });
+            h.itemView.setOnClickListener(view -> {
+                int pos = h.getBindingAdapterPosition();
+                List<FirebaseMarketplaceRepository.ShopColor> colors =
+                        FirebaseMarketplaceRepository.shopColors();
+                if (pos == RecyclerView.NO_POSITION || pos >= colors.size()) return;
+                FirebaseMarketplaceRepository.ShopColor color = colors.get(pos);
+                mSelectedForPreview = color;
+                applyPreviewColor(color.key);
+            });
+            return h;
         }
 
         @Override public void onBindViewHolder(@NonNull VH h, int position) {
@@ -582,19 +717,12 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
             h.buy.setVisibility(owned ? View.GONE : View.VISIBLE);
             h.buy.setEnabled(mCoins >= c.price);
             h.buy.setAlpha(mCoins >= c.price ? 1f : 0.45f);
-            h.buy.setOnClickListener(v -> buyColor(c));
             if (owned) {
                 h.equip.setVisibility(View.VISIBLE);
                 h.equip.setText(active ? "UNEQUIP" : "EQUIP");
-                h.equip.setOnClickListener(v -> equipColor(active ? null : c.key));
             } else {
                 h.equip.setVisibility(View.GONE);
-                h.equip.setOnClickListener(null);
             }
-            h.itemView.setOnClickListener(v -> {
-                mSelectedForPreview = c;
-                applyPreviewColor(c.key);
-            });
         }
 
         @Override public int getItemCount() {

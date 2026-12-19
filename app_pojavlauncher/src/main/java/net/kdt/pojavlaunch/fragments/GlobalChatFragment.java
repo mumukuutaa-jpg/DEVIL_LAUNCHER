@@ -19,6 +19,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -100,6 +101,9 @@ public class GlobalChatFragment extends Fragment {
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         lm.setStackFromEnd(true);
         mRecycler.setLayoutManager(lm);
+        mRecycler.setHasFixedSize(true);
+        mRecycler.setItemViewCacheSize(14);
+        mRecycler.setItemAnimator(null);
         mAdapter = new MessageAdapter();
         mRecycler.setAdapter(mAdapter);
 
@@ -120,7 +124,7 @@ public class GlobalChatFragment extends Fragment {
                 mMessages.clear();
                 mMessages.addAll(messages);
                 mLastCount = mMessages.size();
-                mAdapter.notifyDataSetChanged();
+                mAdapter.submit(mMessages);
                 mEmptyState.setVisibility(mMessages.isEmpty() ? View.VISIBLE : View.GONE);
                 mRecycler.setVisibility(mMessages.isEmpty() ? View.GONE : View.VISIBLE);
                 setStatus("LIVE · " + mMessages.size() + " recent message" + (mMessages.size() == 1 ? "" : "s"));
@@ -231,7 +235,61 @@ public class GlobalChatFragment extends Fragment {
         super.onDestroyView();
     }
 
+    private static FirebaseGlobalChatManager.GlobalMessage copyMessage(
+            @NonNull FirebaseGlobalChatManager.GlobalMessage src) {
+        FirebaseGlobalChatManager.GlobalMessage copy =
+                new FirebaseGlobalChatManager.GlobalMessage();
+        copy.id = src.id;
+        copy.uid = src.uid;
+        copy.senderName = src.senderName;
+        copy.text = src.text;
+        copy.nameColor = src.nameColor;
+        copy.timestamp = src.timestamp;
+        return copy;
+    }
+
+    private static boolean sameMessageContent(
+            @NonNull FirebaseGlobalChatManager.GlobalMessage a,
+            @NonNull FirebaseGlobalChatManager.GlobalMessage b) {
+        return TextUtils.equals(a.uid, b.uid)
+                && TextUtils.equals(a.senderName, b.senderName)
+                && TextUtils.equals(a.text, b.text)
+                && TextUtils.equals(a.nameColor, b.nameColor)
+                && a.timestamp == b.timestamp;
+    }
+
     private final class MessageAdapter extends RecyclerView.Adapter<MessageVH> {
+        private List<FirebaseGlobalChatManager.GlobalMessage> mSnapshots = new ArrayList<>();
+
+        void submit(@NonNull List<FirebaseGlobalChatManager.GlobalMessage> source) {
+            final List<FirebaseGlobalChatManager.GlobalMessage> oldList = mSnapshots;
+            final List<FirebaseGlobalChatManager.GlobalMessage> newList =
+                    new ArrayList<>(source.size());
+            for (FirebaseGlobalChatManager.GlobalMessage message : source) {
+                newList.add(copyMessage(message));
+            }
+            mSnapshots = newList;
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override public int getOldListSize() { return oldList.size(); }
+                @Override public int getNewListSize() { return newList.size(); }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    FirebaseGlobalChatManager.GlobalMessage a = oldList.get(oldPos);
+                    FirebaseGlobalChatManager.GlobalMessage b = newList.get(newPos);
+                    if (!TextUtils.isEmpty(a.id) || !TextUtils.isEmpty(b.id)) {
+                        return TextUtils.equals(a.id, b.id);
+                    }
+                    return TextUtils.equals(a.uid, b.uid) && a.timestamp == b.timestamp;
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return sameMessageContent(oldList.get(oldPos), newList.get(newPos));
+                }
+            }, false).dispatchUpdatesTo(this);
+        }
+
         @NonNull
         @Override
         public MessageVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -242,7 +300,7 @@ public class GlobalChatFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull MessageVH h, int position) {
-            FirebaseGlobalChatManager.GlobalMessage msg = mMessages.get(position);
+            FirebaseGlobalChatManager.GlobalMessage msg = mSnapshots.get(position);
             boolean mine = mIdentity != null && msg.isMine(mIdentity.uid);
 
             h.row.setGravity(mine ? Gravity.END : Gravity.START);
@@ -258,7 +316,13 @@ public class GlobalChatFragment extends Fragment {
         }
 
         @Override
-        public int getItemCount() { return mMessages.size(); }
+        public void onViewRecycled(@NonNull MessageVH holder) {
+            super.onViewRecycled(holder);
+            RoleBadgeUi.clear(holder.roleIcon);
+        }
+
+        @Override
+        public int getItemCount() { return mSnapshots.size(); }
     }
 
     private static final class MessageVH extends RecyclerView.ViewHolder {

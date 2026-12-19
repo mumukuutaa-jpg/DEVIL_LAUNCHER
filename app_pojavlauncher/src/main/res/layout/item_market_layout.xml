@@ -11,6 +11,17 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="9dp">
 
+    <ImageView
+        android:id="@+id/mkl_avatar"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="9dp"
+        android:background="@drawable/ab_tile"
+        android:contentDescription="@null"
+        android:padding="2dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_profile_player" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"

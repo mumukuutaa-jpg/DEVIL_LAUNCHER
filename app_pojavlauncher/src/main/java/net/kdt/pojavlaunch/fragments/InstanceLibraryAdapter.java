@@ -75,11 +75,36 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     /** Swaps the dataset in place (keeps the attached scroll/snap state). */
     public void updateData(List<String> profileKeys, List<MinecraftProfile> profiles) {
+        if (mProfileKeys.equals(profileKeys) && sameProfiles(mProfiles, profiles)) {
+            return;
+        }
         mProfileKeys.clear();
         mProfileKeys.addAll(profileKeys);
         mProfiles.clear();
         mProfiles.addAll(profiles);
         notifyDataSetChanged();
+    }
+
+    private static boolean sameProfiles(List<MinecraftProfile> a, List<MinecraftProfile> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            MinecraftProfile pa = a.get(i);
+            MinecraftProfile pb = b.get(i);
+            if (pa == pb) continue;
+            if (pa == null || pb == null) return false;
+            if (!equalsSafe(pa.name, pb.name)
+                    || !equalsSafe(pa.lastVersionId, pb.lastVersionId)
+                    || !equalsSafe(pa.icon, pb.icon)
+                    || !equalsSafe(pa.background, pb.background)
+                    || pa.favorite != pb.favorite) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean equalsSafe(@Nullable String a, @Nullable String b) {
+        return a == null ? b == null : a.equals(b);
     }
 
     @Override
@@ -131,23 +156,29 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         holder.primaryRing.setVisibility(position == 0 ? View.VISIBLE : View.GONE);
         holder.fav.setVisibility(profile.favorite ? View.VISIBLE : View.GONE);
 
+        final String boundKey = key;
+        holder.icon.setTag(R.id.devil_thumb_key, boundKey);
+        holder.bg.setTag(R.id.devil_thumb_key, boundKey);
         holder.icon.setImageResource(R.drawable.ic_layers);
         holder.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFE50914));
         PojavApplication.sExecutorService.execute(() -> {
-            Drawable icon = ProfileIconCache.fetchIcon(holder.icon.getResources(), key, profile.icon);
+            Drawable icon = ProfileIconCache.fetchIcon(holder.icon.getResources(), boundKey, profile.icon);
             Tools.runOnUiThread(() -> {
                 if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
+                if (!boundKey.equals(holder.icon.getTag(R.id.devil_thumb_key))) return;
                 if (icon != null) {
                     holder.icon.setImageDrawable(icon);
                     holder.icon.setImageTintList(null);
                 }
             });
         });
+        holder.bg.setImageDrawable(null);
         holder.bg.setVisibility(View.GONE);
         PojavApplication.sExecutorService.execute(() -> {
-            Drawable bg = ProfileIconCache.fetchBackground(holder.bg.getResources(), key, profile.background);
+            Drawable bg = ProfileIconCache.fetchBackground(holder.bg.getResources(), boundKey, profile.background);
             Tools.runOnUiThread(() -> {
                 if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
+                if (!boundKey.equals(holder.bg.getTag(R.id.devil_thumb_key))) return;
                 if (bg != null) {
                     holder.bg.setImageDrawable(bg);
                     holder.bg.setVisibility(View.VISIBLE);
@@ -184,17 +215,8 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             mDragStartListener.onStartDrag(holder);
             return true;
         });
-        // The ⋮ used to be a dead icon: no feedback at all. It now breathes
-        // while idle and springs when tapped, so the menu reads as reachable.
-        if (holder.more instanceof android.view.ViewGroup) {
-            for (int i = 0; i < ((android.view.ViewGroup) holder.more).getChildCount(); i++) {
-                View child = ((android.view.ViewGroup) holder.more).getChildAt(i);
-                if (child instanceof android.widget.ImageView) {
-                    net.kdt.pojavlaunch.UiMotion.breathPulse(
-                            child, 0.45f, 1f, 1500L);
-                }
-            }
-        }
+        // Static icon with tactile press feedback only — the old infinite
+        // per-card breathPulse was removed to keep the 60Hz carousel smooth.
         net.kdt.pojavlaunch.UiMotion.pressFeedback(holder.more);
         holder.more.setOnClickListener(v -> {
             net.kdt.pojavlaunch.UiMotion.springScale(v, 1.12f);

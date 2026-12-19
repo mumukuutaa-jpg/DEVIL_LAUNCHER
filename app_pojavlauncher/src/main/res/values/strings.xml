@@ -1279,4 +1279,35 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="auto_runtime_toast">Auto runtime: Java %1$d for Minecraft %2$s</string>
     <string name="auto_renderer_toast">Auto renderer: %1$s (GPU-tuned)</string>
     <string name="manual_renderer_warning">Manual renderer kept: %1$s (may not be compatible here)</string>
+
+    <!-- Badge collection showcase (roles + limited-time xmas_2026) -->
+    <string name="badge_section_label">BADGES</string>
+    <string name="badge_view_all_short">VIEW ALL</string>
+    <string name="badge_showcase_title">Badge Showcase</string>
+    <string name="badge_showcase_subtitle">Collect role badges and limited-event badges. Owned badges stay permanently in your collection.</string>
+    <string name="badge_showcase_count">%1$d of %2$d badges owned</string>
+    <string name="badge_showcase_close">CLOSE</string>
+    <string name="badge_loading">Loading badges…</string>
+    <string name="badge_load_error">Could not load badges right now. Check your connection and try again.</string>
+    <string name="badge_owned">OWNED</string>
+    <string name="badge_owned_permanent">OWNED · PERMANENT</string>
+    <string name="badge_locked">LOCKED</string>
+    <string name="badge_limited_available">LIMITED · AVAILABLE NOW</string>
+    <string name="badge_limited_until">LIMITED · ENDS DEC 31, 2026</string>
+    <string name="badge_expired">EXPIRED · NO LONGER OBTAINABLE</string>
+    <string name="badge_claim">CLAIM</string>
+    <string name="badge_claiming">CLAIMING…</string>
+    <string name="badge_claimed_ok">Xmas 2026 badge claimed — permanently yours!</string>
+    <string name="badge_already_owned">You already own the Xmas 2026 badge.</string>
+    <string name="badge_claim_ended">The Xmas 2026 event has ended. This badge can no longer be claimed.</string>
+    <string name="badge_claim_failed">Could not claim badge: %1$s</string>
+    <string name="badge_xmas_label">XMAS 2026</string>
+    <string name="badge_xmas_desc">Limited-time Winter 2026 event badge. Claim before Jan 1, 2027 — permanent once owned.</string>
+    <string name="badge_desc_founder">Launcher founder role badge.</string>
+    <string name="badge_desc_co_founder">Co-founder role badge.</string>
+    <string name="badge_desc_developer">Launcher developer role badge.</string>
+    <string name="badge_desc_partner">Official partner role badge.</string>
+    <string name="badge_desc_vip">VIP community role badge.</string>
+    <string name="badge_desc_tester">Launcher tester role badge.</string>
+    <string name="badge_desc_member">Devil Launcher community member badge.</string>
 </resources>

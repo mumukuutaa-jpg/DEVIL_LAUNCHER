@@ -22,6 +22,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -158,6 +159,9 @@ public class ChatsFragment extends Fragment {
 
         mChatRecycler = view.findViewById(R.id.chats_recycler);
         mChatRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mChatRecycler.setHasFixedSize(true);
+        mChatRecycler.setItemViewCacheSize(12);
+        mChatRecycler.setItemAnimator(null);
         mChatAdapter = new ChatAdapter();
         mChatRecycler.setAdapter(mChatAdapter);
 
@@ -165,6 +169,9 @@ public class ChatsFragment extends Fragment {
         messageLayout.setStackFromEnd(true);
         mMessageRecycler = view.findViewById(R.id.chats_messages);
         mMessageRecycler.setLayoutManager(messageLayout);
+        mMessageRecycler.setHasFixedSize(true);
+        mMessageRecycler.setItemViewCacheSize(14);
+        mMessageRecycler.setItemAnimator(null);
         mMessageAdapter = new MessageAdapter();
         mMessageRecycler.setAdapter(mMessageAdapter);
 
@@ -254,7 +261,7 @@ public class ChatsFragment extends Fragment {
         if (mChatRecycler != null) {
             mChatRecycler.setVisibility(empty ? View.GONE : View.VISIBLE);
         }
-        if (mChatAdapter != null) mChatAdapter.notifyDataSetChanged();
+        if (mChatAdapter != null) mChatAdapter.submit(mVisibleChats);
     }
 
     // ───────────────────────── thread ─────────────────────────
@@ -272,7 +279,7 @@ public class ChatsFragment extends Fragment {
         mThreadSubtitle.setText("Connecting to Firebase…");
         mMessages.clear();
         mLastMessageCount = 0;
-        mMessageAdapter.notifyDataSetChanged();
+        mMessageAdapter.submit(mMessages);
         updateThreadEmpty();
 
         if (mThreadSession != null) mThreadSession.stop();
@@ -300,7 +307,7 @@ public class ChatsFragment extends Fragment {
                         mMessages.clear();
                         mMessages.addAll(messages);
                         mLastMessageCount = mMessages.size();
-                        mMessageAdapter.notifyDataSetChanged();
+                        mMessageAdapter.submit(mMessages);
                         updateThreadEmpty();
                         if (mLastMessageCount > previous) scrollToLatest();
                     }
@@ -579,18 +586,133 @@ public class ChatsFragment extends Fragment {
 
     // ───────────────────────── adapters ─────────────────────────
 
+    private static FirebaseChatManager.Member copyMember(@Nullable FirebaseChatManager.Member src) {
+        FirebaseChatManager.Member copy = new FirebaseChatManager.Member();
+        if (src == null) return copy;
+        copy.uid = src.uid;
+        copy.username = src.username;
+        copy.tag = src.tag;
+        copy.displayName = src.displayName;
+        return copy;
+    }
+
+    private static FirebaseChatManager.ChatSummary copyChat(@Nullable FirebaseChatManager.ChatSummary src) {
+        FirebaseChatManager.ChatSummary copy = new FirebaseChatManager.ChatSummary();
+        if (src == null) return copy;
+        copy.id = src.id;
+        copy.type = src.type;
+        copy.title = src.title;
+        copy.createdBy = src.createdBy;
+        copy.lastMessage = src.lastMessage;
+        copy.lastSenderName = src.lastSenderName;
+        copy.lastSenderUid = src.lastSenderUid;
+        copy.createdAt = src.createdAt;
+        copy.lastAt = src.lastAt;
+        copy.members.clear();
+        for (FirebaseChatManager.Member member : src.members) {
+            copy.members.add(copyMember(member));
+        }
+        return copy;
+    }
+
+    private static boolean sameChatContent(@NonNull FirebaseChatManager.ChatSummary a,
+                                           @NonNull FirebaseChatManager.ChatSummary b) {
+        if (!TextUtils.equals(a.type, b.type)
+                || !TextUtils.equals(a.title, b.title)
+                || !TextUtils.equals(a.createdBy, b.createdBy)
+                || !TextUtils.equals(a.lastMessage, b.lastMessage)
+                || !TextUtils.equals(a.lastSenderName, b.lastSenderName)
+                || !TextUtils.equals(a.lastSenderUid, b.lastSenderUid)
+                || a.createdAt != b.createdAt
+                || a.lastAt != b.lastAt
+                || a.members.size() != b.members.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.members.size(); i++) {
+            FirebaseChatManager.Member ma = a.members.get(i);
+            FirebaseChatManager.Member mb = b.members.get(i);
+            if (ma == null || mb == null) {
+                if (ma != mb) return false;
+                continue;
+            }
+            if (!TextUtils.equals(ma.uid, mb.uid)
+                    || !TextUtils.equals(ma.username, mb.username)
+                    || !TextUtils.equals(ma.tag, mb.tag)
+                    || !TextUtils.equals(ma.displayName, mb.displayName)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static FirebaseChatManager.Message copyChatMessage(
+            @NonNull FirebaseChatManager.Message src) {
+        FirebaseChatManager.Message copy = new FirebaseChatManager.Message();
+        copy.id = src.id;
+        copy.senderUid = src.senderUid;
+        copy.senderName = src.senderName;
+        copy.text = src.text;
+        copy.createdAt = src.createdAt;
+        return copy;
+    }
+
+    private static boolean sameChatMessageContent(@NonNull FirebaseChatManager.Message a,
+                                                  @NonNull FirebaseChatManager.Message b) {
+        return TextUtils.equals(a.senderUid, b.senderUid)
+                && TextUtils.equals(a.senderName, b.senderName)
+                && TextUtils.equals(a.text, b.text)
+                && a.createdAt == b.createdAt;
+    }
+
     private final class ChatAdapter extends RecyclerView.Adapter<ChatVH> {
+        private List<FirebaseChatManager.ChatSummary> mSnapshots = new ArrayList<>();
+
+        void submit(@NonNull List<FirebaseChatManager.ChatSummary> source) {
+            final List<FirebaseChatManager.ChatSummary> oldList = mSnapshots;
+            final List<FirebaseChatManager.ChatSummary> newList = new ArrayList<>(source.size());
+            for (FirebaseChatManager.ChatSummary chat : source) {
+                newList.add(copyChat(chat));
+            }
+            mSnapshots = newList;
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override public int getOldListSize() { return oldList.size(); }
+                @Override public int getNewListSize() { return newList.size(); }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    FirebaseChatManager.ChatSummary a = oldList.get(oldPos);
+                    FirebaseChatManager.ChatSummary b = newList.get(newPos);
+                    if (!TextUtils.isEmpty(a.id) || !TextUtils.isEmpty(b.id)) {
+                        return TextUtils.equals(a.id, b.id);
+                    }
+                    return sameChatContent(a, b);
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return sameChatContent(oldList.get(oldPos), newList.get(newPos));
+                }
+            }, false).dispatchUpdatesTo(this);
+        }
+
         @NonNull
         @Override
         public ChatVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View view = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_chat_conversation, parent, false);
-            return new ChatVH(view);
+            ChatVH h = new ChatVH(view);
+            h.itemView.setOnClickListener(v -> {
+                int pos = h.getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= mSnapshots.size()) return;
+                FirebaseChatManager.ChatSummary chat = mSnapshots.get(pos);
+                openThread(chat.id, chat.titleFor(mIdentity == null ? null : mIdentity.uid));
+            });
+            return h;
         }
 
         @Override
         public void onBindViewHolder(@NonNull ChatVH holder, int position) {
-            final FirebaseChatManager.ChatSummary chat = mVisibleChats.get(position);
+            final FirebaseChatManager.ChatSummary chat = mSnapshots.get(position);
             String title = chat.titleFor(mIdentity == null ? null : mIdentity.uid);
             holder.title.setText(title);
             holder.subtitle.setText(chat.subtitleFor(mIdentity == null ? null : mIdentity.uid));
@@ -611,17 +733,52 @@ public class ChatsFragment extends Fragment {
                 }
             }
             RoleBadgeUi.bind(holder.roleIcon, roleUid, null);
-            holder.itemView.setOnClickListener(v ->
-                    openThread(chat.id, chat.titleFor(mIdentity == null ? null : mIdentity.uid)));
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull ChatVH holder) {
+            super.onViewRecycled(holder);
+            RoleBadgeUi.clear(holder.roleIcon);
         }
 
         @Override
         public int getItemCount() {
-            return mVisibleChats.size();
+            return mSnapshots.size();
         }
     }
 
     private final class MessageAdapter extends RecyclerView.Adapter<MessageVH> {
+        private List<FirebaseChatManager.Message> mSnapshots = new ArrayList<>();
+
+        void submit(@NonNull List<FirebaseChatManager.Message> source) {
+            final List<FirebaseChatManager.Message> oldList = mSnapshots;
+            final List<FirebaseChatManager.Message> newList = new ArrayList<>(source.size());
+            for (FirebaseChatManager.Message message : source) {
+                newList.add(copyChatMessage(message));
+            }
+            mSnapshots = newList;
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override public int getOldListSize() { return oldList.size(); }
+                @Override public int getNewListSize() { return newList.size(); }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    FirebaseChatManager.Message a = oldList.get(oldPos);
+                    FirebaseChatManager.Message b = newList.get(newPos);
+                    if (!TextUtils.isEmpty(a.id) || !TextUtils.isEmpty(b.id)) {
+                        return TextUtils.equals(a.id, b.id);
+                    }
+                    return TextUtils.equals(a.senderUid, b.senderUid)
+                            && a.createdAt == b.createdAt;
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return sameChatMessageContent(oldList.get(oldPos), newList.get(newPos));
+                }
+            }, false).dispatchUpdatesTo(this);
+        }
+
         @NonNull
         @Override
         public MessageVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -632,7 +789,7 @@ public class ChatsFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull MessageVH holder, int position) {
-            FirebaseChatManager.Message message = mMessages.get(position);
+            FirebaseChatManager.Message message = mSnapshots.get(position);
             boolean mine = mIdentity != null && message.isMine(mIdentity.uid);
             holder.row.setGravity(mine ? Gravity.END : Gravity.START);
             holder.row.setPadding(dp(4), 0, dp(36), 0);
@@ -652,8 +809,14 @@ public class ChatsFragment extends Fragment {
         }
 
         @Override
+        public void onViewRecycled(@NonNull MessageVH holder) {
+            super.onViewRecycled(holder);
+            RoleBadgeUi.clear(holder.roleIcon);
+        }
+
+        @Override
         public int getItemCount() {
-            return mMessages.size();
+            return mSnapshots.size();
         }
     }
 

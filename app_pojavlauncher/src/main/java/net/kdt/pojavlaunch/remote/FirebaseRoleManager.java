@@ -9,12 +9,20 @@ import androidx.annotation.Nullable;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.MutableData;
 import com.google.firebase.database.Query;
+import com.google.firebase.database.ServerValue;
+import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * DEVIL LAUNCHER PRO — role badges and hidden founder access.
@@ -32,6 +40,19 @@ public final class FirebaseRoleManager {
     public static final String PIN_NODE = "founder_access";
     public static final String PIN_KEY = "pin";
     public static final String VERIFY_NODE = "founder_verify";
+
+    public static final String KEY_UNLOCKED_BADGES = "unlockedBadges";
+    public static final String KEY_FEATURED_BADGES = "featuredBadges";
+    public static final String BADGE_XMAS_2026 = "xmas_2026";
+    /** 2027-01-01T00:00:00Z — xmas_2026 can be claimed until this server-time instant. */
+    public static final long XMAS_2026_AVAILABLE_UNTIL_MS = 1798761600000L;
+
+    private static final String[] LEGACY_BADGE_KEYS = {
+            "badge", "badgeId", "badge_id", "singleBadge", "single_badge",
+            "roleBadge", "role_badge", "featuredBadge", "featured_badge",
+            "activeBadge", "active_badge", "selectedBadge", "selected_badge",
+            "currentBadge", "current_badge", "badges"
+    };
 
     public static final String ROLE_FOUNDER = "FOUNDER";
     public static final String ROLE_CO_FOUNDER = "CO_FOUNDER";
@@ -62,6 +83,59 @@ public final class FirebaseRoleManager {
 
     public interface UserCallback {
         void onResult(@Nullable String uid, @Nullable String friendCode, @Nullable String error);
+    }
+
+    public interface BadgeCollectionCallback {
+        void onResult(@NonNull BadgeCollection collection);
+    }
+
+    public interface ServerTimeCallback {
+        void onTime(long serverNowMs);
+    }
+
+    public interface BadgeClaimCallback {
+        /** @param newlyClaimed true only when this call wrote the badge; false when already owned. */
+        void onResult(boolean success, boolean newlyClaimed, @NonNull String message);
+    }
+
+    /**
+     * Multi-badge collection stored under {@code user_badges/{uid}} without
+     * touching the legacy {@code role}/{@code secret} keys.
+     */
+    public static final class BadgeCollection {
+        public String role = ROLE_MEMBER;
+        public final List<String> unlocked = new ArrayList<>();
+        public final List<String> featured = new ArrayList<>();
+
+        /** True when the role badge matches or the collectible id is unlocked/legacy. */
+        public boolean hasBadge(@Nullable Object rawId) {
+            String id = normalizeBadgeId(rawId);
+            if (TextUtils.isEmpty(id)) return false;
+            if (isRoleId(id)) {
+                return normalizeRole(role).equals(id) || unlocked.contains(id);
+            }
+            return unlocked.contains(id);
+        }
+
+        /** Role first, then collectibles in unlock order. */
+        @NonNull
+        public List<String> effectiveBadgeIds() {
+            Set<String> out = new LinkedHashSet<>();
+            out.add(normalizeRole(role));
+            out.addAll(unlocked);
+            return new ArrayList<>(out);
+        }
+
+        /** Featured badges filtered to owned ones; falls back to the full owned set. */
+        @NonNull
+        public List<String> featuredOrEffective() {
+            Set<String> out = new LinkedHashSet<>();
+            for (String id : featured) {
+                if (hasBadge(id)) out.add(normalizeBadgeId(id));
+            }
+            if (out.isEmpty()) out.addAll(effectiveBadgeIds());
+            return new ArrayList<>(out);
+        }
     }
 
     private FirebaseRoleManager() { }
@@ -179,8 +253,10 @@ public final class FirebaseRoleManager {
         Map<String, Object> values = new HashMap<>();
         values.put("role", normalized);
         values.put("secret", secret == null ? "" : secret);
+        // updateChildren preserves unlockedBadges/featuredBadges instead of
+        // wiping a member's badge collection when a role is assigned later.
         FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(uid.trim())
-                .setValue(values, (error, ref) -> {
+                .updateChildren(values, (error, ref) -> {
                     if (error == null) {
                         ROLE_CACHE.put(uid.trim(), normalized);
                         callback.onResult(true, "Role set to " + label(normalized) + ".");
@@ -279,6 +355,330 @@ public final class FirebaseRoleManager {
         if (code == null) code = snapshot.child("displayName").getValue();
         if (code == null) return fallback;
         return String.valueOf(code);
+    }
+
+    // ───────────────────────── badge collection ─────────────────────────
+
+    /**
+     * One-shot read of {@code user_badges/{uid}} that understands both the new
+     * {@code unlockedBadges}/{@code featuredBadges} maps/lists and legacy
+     * single-badge keys, while preserving the existing {@code role}/{@code secret}
+     * schema. No persistent listener is registered.
+     */
+    public static void loadBadgeCollection(@Nullable final String uid,
+                                           @NonNull final BadgeCollectionCallback callback) {
+        if (TextUtils.isEmpty(uid)) {
+            callback.onResult(new BadgeCollection());
+            return;
+        }
+        final String key = uid.trim();
+        try {
+            FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            callback.onResult(parseBadgeCollection(snapshot));
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            loadBadgeCollectionFallback(key, callback);
+                        }
+                    });
+        } catch (Throwable ignored) {
+            loadBadgeCollectionFallback(key, callback);
+        }
+    }
+
+    private static void loadBadgeCollectionFallback(@NonNull final String key,
+                                                    @NonNull final BadgeCollectionCallback callback) {
+        getRole(key, role -> {
+            final BadgeCollection collection = new BadgeCollection();
+            collection.role = role;
+            try {
+                FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
+                        .child(KEY_UNLOCKED_BADGES)
+                        .addListenerForSingleValueEvent(new ValueEventListener() {
+                            @Override
+                            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                                addParsedSet(snapshot, collection.unlocked);
+                                loadFeaturedFallback(key, collection, callback);
+                            }
+
+                            @Override
+                            public void onCancelled(@NonNull DatabaseError error) {
+                                callback.onResult(collection);
+                            }
+                        });
+            } catch (Throwable ignored) {
+                callback.onResult(collection);
+            }
+        });
+    }
+
+    private static void loadFeaturedFallback(@NonNull String key,
+                                             @NonNull final BadgeCollection collection,
+                                             @NonNull final BadgeCollectionCallback callback) {
+        try {
+            FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
+                    .child(KEY_FEATURED_BADGES)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            addParsedSet(snapshot, collection.featured);
+                            callback.onResult(collection);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            callback.onResult(collection);
+                        }
+                    });
+        } catch (Throwable ignored) {
+            callback.onResult(collection);
+        }
+    }
+
+    @NonNull
+    private static BadgeCollection parseBadgeCollection(@Nullable DataSnapshot snapshot) {
+        BadgeCollection collection = new BadgeCollection();
+        if (snapshot == null || !snapshot.exists()) return collection;
+        collection.role = normalizeRole(snapshot.child("role").getValue());
+        addParsedSet(snapshot.child(KEY_UNLOCKED_BADGES), collection.unlocked);
+        addParsedSet(snapshot.child(KEY_FEATURED_BADGES), collection.featured);
+        for (String legacyKey : LEGACY_BADGE_KEYS) {
+            DataSnapshot legacy = snapshot.child(legacyKey);
+            if (!legacy.exists()) continue;
+            List<String> temp = new ArrayList<>();
+            addParsedSet(legacy, temp);
+            for (String id : temp) {
+                addUnique(collection.unlocked, id);
+                if (legacyKey.toLowerCase(Locale.ROOT).contains("featured")
+                        || legacyKey.toLowerCase(Locale.ROOT).contains("active")) {
+                    addUnique(collection.featured, id);
+                }
+            }
+        }
+        return collection;
+    }
+
+    private static void addParsedSet(@Nullable DataSnapshot node, @NonNull List<String> out) {
+        if (node == null || !node.exists()) return;
+        Object raw = node.getValue();
+        if (raw instanceof String || raw instanceof Number) {
+            addUnique(out, normalizeBadgeId(raw));
+            return;
+        }
+        if (!node.hasChildren()) return;
+        for (DataSnapshot child : node.getChildren()) {
+            String key = child.getKey();
+            Object value = child.getValue();
+            if (key != null && isNumericKey(key)) {
+                // Firebase list form: [{id: "xmas_2026"}, ...] or ["xmas_2026", ...]
+                if (value instanceof String || value instanceof Number) {
+                    addUnique(out, normalizeBadgeId(value));
+                } else {
+                    addSnapshotId(child, out);
+                }
+                continue;
+            }
+            if (value instanceof Boolean && !((Boolean) value)) continue;
+            if (value instanceof String
+                    && "false".equalsIgnoreCase(((String) value).trim())) continue;
+            // Map form: { xmas_2026: true } or { xmas_2026: { ...metadata } }
+            String id = normalizeBadgeId(key);
+            if (!TextUtils.isEmpty(id)) {
+                addUnique(out, id);
+            } else {
+                addSnapshotId(child, out);
+            }
+        }
+    }
+
+    private static void addSnapshotId(@Nullable DataSnapshot snapshot, @NonNull List<String> out) {
+        if (snapshot == null || !snapshot.exists()) return;
+        Object value = snapshot.getValue();
+        if (value instanceof String || value instanceof Number) {
+            addUnique(out, normalizeBadgeId(value));
+            return;
+        }
+        if (value instanceof Boolean) {
+            if ((Boolean) value) addUnique(out, normalizeBadgeId(snapshot.getKey()));
+            return;
+        }
+        String[] keys = {"id", "badgeId", "badge", "role", "name"};
+        for (String key : keys) {
+            DataSnapshot idNode = snapshot.child(key);
+            if (idNode.exists()) {
+                String id = normalizeBadgeId(idNode.getValue());
+                if (!TextUtils.isEmpty(id)) {
+                    addUnique(out, id);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void addUnique(@NonNull List<String> out, @Nullable String id) {
+        if (TextUtils.isEmpty(id)) return;
+        if (!out.contains(id)) out.add(id);
+    }
+
+    private static boolean isNumericKey(@NonNull String key) {
+        for (int i = 0; i < key.length(); i++) {
+            if (!Character.isDigit(key.charAt(i))) return false;
+        }
+        return key.length() > 0;
+    }
+
+    /**
+     * Current server-corrected time using a one-shot {@code .info/serverTimeOffset}
+     * query. Falls back to local time only when Firebase cannot be reached.
+     */
+    public static void getServerTimeNow(@NonNull final ServerTimeCallback callback) {
+        try {
+            FirebaseSocialManager.db().getReference(".info/serverTimeOffset")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            long offset = 0L;
+                            Object value = snapshot.getValue();
+                            if (value instanceof Number) {
+                                offset = ((Number) value).longValue();
+                            }
+                            callback.onTime(System.currentTimeMillis() + offset);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            callback.onTime(System.currentTimeMillis());
+                        }
+                    });
+        } catch (Throwable ignored) {
+            callback.onTime(System.currentTimeMillis());
+        }
+    }
+
+    /**
+     * Claims {@code xmas_2026} once, only before the server-time cutoff. The
+     * transaction writes only {@code unlockedBadges/xmas_2026}, leaving
+     * {@code role}/{@code secret} and every other child untouched. Once written
+     * the badge is permanent: later calls report already-owned and do not fail
+     * just because the event window has closed.
+     */
+    public static void claimXmas2026(@Nullable final String uid,
+                                     @NonNull final BadgeClaimCallback callback) {
+        if (TextUtils.isEmpty(uid)) {
+            callback.onResult(false, false, "Sign in with a profile first.");
+            return;
+        }
+        final String key = uid.trim();
+        // Duplicate guard for already-owned badges even after the cutoff.
+        loadBadgeCollection(key, collection -> {
+            if (collection.hasBadge(BADGE_XMAS_2026)) {
+                callback.onResult(true, false, "You already own the Xmas 2026 badge.");
+                return;
+            }
+            getServerTimeNow(serverNowMs -> {
+                if (serverNowMs >= XMAS_2026_AVAILABLE_UNTIL_MS) {
+                    callback.onResult(false, false,
+                            "The Xmas 2026 event has ended. This badge can no longer be claimed.");
+                    return;
+                }
+                runXmasClaimTransaction(key, callback);
+            });
+        });
+    }
+
+    private static void runXmasClaimTransaction(@NonNull String key,
+                                                @NonNull final BadgeClaimCallback callback) {
+        final AtomicBoolean alreadyOwned = new AtomicBoolean(false);
+        try {
+            DatabaseReference badgeRef = FirebaseSocialManager.db()
+                    .getReference(NODE_USER_BADGES).child(key)
+                    .child(KEY_UNLOCKED_BADGES).child(BADGE_XMAS_2026);
+            badgeRef.runTransaction(new Transaction.Handler() {
+                @NonNull
+                @Override
+                public Transaction.Result doTransaction(@NonNull MutableData data) {
+                    if (data.getValue() != null) {
+                        alreadyOwned.set(true);
+                        return Transaction.abort();
+                    }
+                    Map<String, Object> badge = new HashMap<>();
+                    badge.put("id", BADGE_XMAS_2026);
+                    badge.put("badgeId", BADGE_XMAS_2026);
+                    badge.put("source", "limited_event");
+                    badge.put("permanent", true);
+                    badge.put("unlockedAt", ServerValue.TIMESTAMP);
+                    badge.put("unlockedAtLocal", System.currentTimeMillis());
+                    data.setValue(badge);
+                    return Transaction.success(data);
+                }
+
+                @Override
+                public void onComplete(@Nullable DatabaseError error,
+                                       boolean committed,
+                                       @Nullable DataSnapshot snapshot) {
+                    if (error != null) {
+                        callback.onResult(false, false, "Could not claim badge: "
+                                + error.getMessage());
+                        return;
+                    }
+                    if (!committed) {
+                        if (alreadyOwned.get()
+                                || (snapshot != null && snapshot.exists())) {
+                            callback.onResult(true, false,
+                                    "You already own the Xmas 2026 badge.");
+                        } else {
+                            callback.onResult(false, false,
+                                    "Claim conflict — please try again.");
+                        }
+                        return;
+                    }
+                    // Mirror into featuredBadges/xmas_2026 without touching role/secret.
+                    try {
+                        FirebaseSocialManager.db().getReference(NODE_USER_BADGES)
+                                .child(key).child(KEY_FEATURED_BADGES)
+                                .child(BADGE_XMAS_2026)
+                                .setValue(true, (featureError, ref) ->
+                                        callback.onResult(true, true,
+                                                "Xmas 2026 badge claimed — permanently yours!"));
+                    } catch (Throwable ignored) {
+                        callback.onResult(true, true,
+                                "Xmas 2026 badge claimed — permanently yours!");
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            callback.onResult(false, false, "Could not claim badge: " + t.getMessage());
+        }
+    }
+
+    @NonNull
+    public static String normalizeBadgeId(@Nullable Object value) {
+        if (value == null) return "";
+        String raw = String.valueOf(value).trim();
+        if (TextUtils.isEmpty(raw)) return "";
+        String upper = raw.toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        if ("COFOUNDER".equals(upper)) upper = ROLE_CO_FOUNDER;
+        for (String role : ROLES) {
+            if (role.equals(upper)) return role;
+        }
+        if ("XMAS2026".equals(upper) || "XMAS_2026".equals(upper)
+                || "WINTER_2026".equals(upper) || "WINTER2026".equals(upper)
+                || "CHRISTMAS_2026".equals(upper) || "CHRISTMAS2026".equals(upper)) {
+            return BADGE_XMAS_2026;
+        }
+        return raw.toLowerCase(Locale.ROOT);
+    }
+
+    public static boolean isRoleId(@Nullable String badgeId) {
+        if (TextUtils.isEmpty(badgeId)) return false;
+        for (String role : ROLES) {
+            if (role.equals(badgeId)) return true;
+        }
+        return false;
     }
 
     @NonNull
