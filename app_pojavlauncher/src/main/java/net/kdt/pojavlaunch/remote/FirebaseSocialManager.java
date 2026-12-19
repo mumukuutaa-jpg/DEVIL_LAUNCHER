@@ -95,6 +95,21 @@ public final class FirebaseSocialManager {
         }
     }
 
+    /**
+     * UI-only helper: hides a trailing #1234-#123456 discriminator from displayed names.
+     * Never use for storage, lookups, friend codes, mentions, or unique identity logic.
+     */
+    @NonNull
+    public static String displayNameWithoutTag(@Nullable String raw) {
+        if (raw == null) return "";
+        String t = raw.trim();
+        if (t.isEmpty()) return "";
+        // Only strip a trailing discriminator (e.g. Player#1234). Keeps base names intact.
+        String stripped = t.replaceFirst("\\s*#\\d{4,6}$", "");
+        stripped = stripped.trim();
+        return stripped.isEmpty() ? t : stripped;
+    }
+
     /** Reads the active Minecraft profile and guarantees a {@code Name#1234} code. */
     @NonNull
     public static Identity resolveIdentity(@NonNull Context ctx) {
