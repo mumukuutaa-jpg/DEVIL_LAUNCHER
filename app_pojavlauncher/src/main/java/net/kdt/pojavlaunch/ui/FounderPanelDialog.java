@@ -78,6 +78,10 @@ public final class FounderPanelDialog {
         EditText query = root.findViewById(R.id.founder_panel_query);
         Button search = root.findViewById(R.id.founder_panel_search);
         TextView result = root.findViewById(R.id.founder_panel_result);
+        EditText coinsInput = root.findViewById(R.id.founder_coins_input);
+        EditText streakInput = root.findViewById(R.id.founder_streak_input);
+        Button applyEconomy = root.findViewById(R.id.founder_apply_economy);
+        TextView economyStatus = root.findViewById(R.id.founder_economy_status);
         Spinner roles = root.findViewById(R.id.founder_panel_roles);
         Button assign = root.findViewById(R.id.founder_panel_assign);
 
@@ -97,7 +101,7 @@ public final class FounderPanelDialog {
                 return;
             }
             search.setEnabled(false);
-            result.setText("Searching…");
+            result.setText("Searching...");
             FirebaseRoleManager.findUser(raw, (uid, code, error) -> {
                 search.setEnabled(true);
                 if (!TextUtils.isEmpty(error) || TextUtils.isEmpty(uid)) {
@@ -108,7 +112,29 @@ public final class FounderPanelDialog {
                 }
                 target[0] = uid;
                 target[1] = code;
-                result.setText("Selected: " + (TextUtils.isEmpty(code) ? uid : code));
+                result.setText("Selected: " + (TextUtils.isEmpty(code) ? uid : code)
+                        + "\nUID: " + uid);
+                economyStatus.setText("Ready to update coins/streak for this user.");
+            });
+        });
+
+        applyEconomy.setOnClickListener(v -> {
+            if (TextUtils.isEmpty(target[0])) {
+                result.setText("Search and select a user first.");
+                return;
+            }
+            String coinsRaw = coinsInput.getText() == null ? "" : coinsInput.getText().toString();
+            String streakRaw = streakInput.getText() == null ? "" : streakInput.getText().toString();
+            applyEconomy.setEnabled(false);
+            economyStatus.setText("Updating coins & streak...");
+            FirebaseRoleManager.setUserEconomy(target[0], coinsRaw, streakRaw, (success, message) -> {
+                applyEconomy.setEnabled(true);
+                economyStatus.setText(message);
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+                if (success) {
+                    result.setText("Selected: " + (TextUtils.isEmpty(target[1]) ? target[0] : target[1])
+                            + "\nUID: " + target[0] + "\n" + message);
+                }
             });
         });
 
