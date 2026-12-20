@@ -100,8 +100,8 @@
     <!-- Action pills -->
     <TextView
         android:id="@+id/item_fr_btn_fav"
-        android:layout_width="29dp"
-        android:layout_height="29dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
         android:focusable="true"
@@ -116,7 +116,8 @@
     <TextView
         android:id="@+id/item_fr_btn_join"
         android:layout_width="wrap_content"
-        android:layout_height="29dp"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_button_primary"
         android:clickable="true"
@@ -131,8 +132,9 @@
 
     <TextView
         android:id="@+id/item_fr_btn_chat"
-        android:layout_width="28dp"
-        android:layout_height="29dp"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
@@ -147,7 +149,8 @@
     <TextView
         android:id="@+id/item_fr_btn_invite"
         android:layout_width="wrap_content"
-        android:layout_height="29dp"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
@@ -163,8 +166,8 @@
 
     <TextView
         android:id="@+id/item_fr_btn_remove"
-        android:layout_width="28dp"
-        android:layout_height="29dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
