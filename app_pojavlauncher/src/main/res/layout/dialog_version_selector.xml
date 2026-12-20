@@ -78,8 +78,8 @@
 
         <TextView
             android:id="@+id/vs_close"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/vp_round_btn"
             android:clickable="true"
             android:focusable="true"
