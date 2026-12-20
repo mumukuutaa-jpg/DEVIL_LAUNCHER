@@ -263,7 +263,7 @@
 
                 <TextView
                     android:id="@+id/chats_thread_back"
-                    android:layout_width="30dp"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:background="@drawable/bg_devil_chip_subtle"
                     android:clickable="true"
