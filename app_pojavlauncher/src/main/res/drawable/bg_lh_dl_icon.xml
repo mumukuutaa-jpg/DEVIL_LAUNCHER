@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glowing crimson disc behind the download glyph. -->
+<!-- Crimson disc behind the download glyph. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <solid android:color="#FF3B4A" />
     <stroke android:width="0.75dp" android:color="#66FF9EA5" />
