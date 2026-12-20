@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.4 APK
+name: Build DEVIL-LAUNCHER-1.0.5 APK
 
 on:
   push:
@@ -199,12 +199,21 @@ jobs:
                   )
           PY
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.4.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.5.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee /tmp/gradle_build.log
+          for attempt in 1 2 3; do
+            if ./gradlew :app_pojavlauncher:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee /tmp/gradle_build.log; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests' /tmp/gradle_build.log; then
+              exit 1
+            fi
+            echo "Maven rate limit encountered; retrying in 45 seconds (attempt $attempt/3)."
+            sleep 45
+          done
 
       - name: Emit concise error summary on failure
         if: failure()
@@ -225,15 +234,49 @@ jobs:
               print(f"::error::{msg}")
           PY
 
+      - name: Run Android lint
+        run: |
+          set -o pipefail
+          ./gradlew :app_pojavlauncher:lintRelease --no-daemon --console=plain 2>&1 | tee /tmp/gradle_lint.log
+
+      - name: Summarize compiler and lint warnings
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          for label, path in (("build", "/tmp/gradle_build.log"), ("lint", "/tmp/gradle_lint.log")):
+              if not os.path.isfile(path):
+                  continue
+              lines = open(path, errors="replace").read().splitlines()
+              warnings = [line for line in lines if "warning:" in line.lower() or " warnings" in line.lower() or " errors" in line.lower()]
+              print(f"::notice::{label}: {len(warnings)} warning/summary lines (first 20 follow)")
+              for line in warnings[:20]:
+                  msg = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")[:500]
+                  print(f"::warning::{msg}")
+          PY
+
+      - name: Upload build and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEVIL-LAUNCHER-1.0.5-build-reports
+          path: |
+            /tmp/gradle_build.log
+            /tmp/gradle_lint.log
+            app_pojavlauncher/build/reports/lint-results-release.*
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.5.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
           fi
           ls -lh "$APK_PATH"
           sha256sum "$APK_PATH"
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK_PATH"
           AAPT2="${ANDROID_HOME}/build-tools/34.0.0/aapt2"
           PKG_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^package:')"
           LABEL_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^application-label:')"
@@ -244,13 +287,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010004' versionName='1.0.4'"; then
-            echo "::error::Expected version 1.0.4 (10010004), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010005' versionName='1.0.5'"; then
+            echo "::error::Expected version 1.0.5 (10010005), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.5.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -296,11 +339,11 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.4.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.5.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.4
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.4.apk
+          name: DEVIL-LAUNCHER-1.0.5
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.5.apk
           if-no-files-found: error
           retention-days: 30
 

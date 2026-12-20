@@ -10,7 +10,7 @@
     android:orientation="vertical"
     android:layout_marginHorizontal="2dp"
     android:layout_marginVertical="4dp"
-    android:background="@drawable/bg_neo_row"
+    android:background="@drawable/bg_neo_card"
     android:padding="14dp"
     android:clickable="true"
     android:focusable="true">
@@ -65,7 +65,7 @@
                     android:id="@+id/tv_badge_version"
                     android:layout_width="wrap_content"
                     android:layout_height="20dp"
-                    android:textColor="#00C8E0"
+                    android:textColor="#DC2626"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
@@ -77,11 +77,11 @@
                     android:id="@+id/tv_badge_mc"
                     android:layout_width="wrap_content"
                     android:layout_height="20dp"
-                    android:textColor="#8E9EB5"
+                    android:textColor="#9CA3AF"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:background="@drawable/bg_neo_badge"
+                    android:background="@drawable/bg_neo_icon_well"
                     android:paddingHorizontal="8dp"
                     android:layout_marginEnd="6dp" />
 
@@ -89,11 +89,11 @@
                     android:id="@+id/tv_badge_loader"
                     android:layout_width="wrap_content"
                     android:layout_height="20dp"
-                    android:textColor="#8E9EB5"
+                    android:textColor="#9CA3AF"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:background="@drawable/bg_neo_badge"
+                    android:background="@drawable/bg_neo_icon_well"
                     android:paddingHorizontal="8dp"
                     android:layout_marginEnd="6dp" />
 
@@ -105,7 +105,7 @@
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:background="@drawable/bg_neo_badge"
+                    android:background="@drawable/bg_neo_icon_well"
                     android:paddingHorizontal="8dp"
                     android:layout_marginEnd="6dp" />
 
@@ -113,11 +113,11 @@
                     android:id="@+id/tv_badge_date"
                     android:layout_width="wrap_content"
                     android:layout_height="20dp"
-                    android:textColor="#627289"
+                    android:textColor="#9CA3AF"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:background="@drawable/bg_neo_badge"
+                    android:background="@drawable/bg_neo_icon_well"
                     android:paddingHorizontal="8dp" />
 
             </LinearLayout>
@@ -128,10 +128,10 @@
         <Button
             android:id="@+id/btn_card_install"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="48dp"
             android:minWidth="80dp"
-            android:background="@drawable/bg_neo_btn_primary"
-            android:textColor="#090B10"
+            android:background="@drawable/bg_devil_button_primary"
+            android:textColor="#FFFFFF"
             android:text="INSTALL"
             android:textSize="10sp"
             android:textStyle="bold"

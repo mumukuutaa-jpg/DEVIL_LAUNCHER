@@ -643,7 +643,7 @@ public class FriendsFragment extends Fragment {
         final TextView send = dialog.findViewById(R.id.dlg_world_invite_send);
 
         title.setText("INVITE " + friend.username.toUpperCase(Locale.ROOT));
-        subtitle.setText("Send a singleplayer invite to " + friend.displayName() + ". When they accept, the game launches and joins your LAN/tunnel address.");
+        subtitle.setText("Send a singleplayer invite to " + FirebaseSocialManager.displayNameWithoutTag(friend.displayName()) + ". When they accept, the game launches and joins your LAN/tunnel address.");
         // Prefill from current world status inputs
         if (mWorldNameInput != null && !TextUtils.isEmpty(mWorldNameInput.getText())) worldNameEt.setText(mWorldNameInput.getText());
         if (mWorldConnInput != null && !TextUtils.isEmpty(mWorldConnInput.getText())) connEt.setText(mWorldConnInput.getText());
@@ -668,7 +668,7 @@ public class FriendsFragment extends Fragment {
                         @Override public void onSuccess() {
                             if (!isAdded()) return;
                             dialog.dismiss();
-                            Toast.makeText(requireContext(), "World invite sent to " + friend.displayName(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(requireContext(), "World invite sent to " + FirebaseSocialManager.displayNameWithoutTag(friend.displayName()), Toast.LENGTH_SHORT).show();
                         }
                         @Override public void onError(@NonNull String message) {
                             if (!isAdded()) return;
@@ -1363,13 +1363,11 @@ public class FriendsFragment extends Fragment {
             final FirebaseSocialManager.FriendEntry f = mFiltered.get(position);
             loadMinecraftHead(f.username, h.avatar);
 
-            h.name.setText(f.username);
-            if (!f.tag.isEmpty()) {
-                h.tag.setVisibility(View.VISIBLE);
-                h.tag.setText(f.tag);
-            } else {
-                h.tag.setVisibility(View.GONE);
-            }
+            h.name.setText(FirebaseSocialManager.displayNameWithoutTag(
+                    TextUtils.isEmpty(f.username) ? f.displayName() : f.username));
+            // A friend code is still retained for lookup and sharing, but the
+            // discriminator is not part of the ordinary roster display.
+            h.tag.setVisibility(View.GONE);
 
             RoleBadgeUi.bind(h.badge, f.uid, null);
             bindPresence(h, f);
@@ -1510,8 +1508,17 @@ public class FriendsFragment extends Fragment {
         public void onBindViewHolder(@NonNull InboxVH h, int position) {
             final FirebaseSocialManager.InboxItem item = mInboxItems.get(position);
             h.kind.setText(item.isFriendRequest() ? "FRIEND REQUEST" : "NOTIFICATION");
-            h.name.setText(item.senderName());
-            h.body.setText(!TextUtils.isEmpty(item.body) ? item.body : item.title);
+            String sender = item.senderName();
+            String visibleSender = FirebaseSocialManager.displayNameWithoutTag(sender);
+            h.name.setText(visibleSender);
+            String body = !TextUtils.isEmpty(item.body) ? item.body : item.title;
+            // Only replace the known sender prefix; never rewrite message content
+            // or the stored Firebase identity.
+            if (item.isFriendRequest() && !TextUtils.isEmpty(sender)
+                    && !TextUtils.isEmpty(body) && body.startsWith(sender)) {
+                body = visibleSender + body.substring(sender.length());
+            }
+            h.body.setText(body);
 
             if (!TextUtils.isEmpty(item.fromUsername)) {
                 loadMinecraftHead(item.fromUsername, h.avatar);

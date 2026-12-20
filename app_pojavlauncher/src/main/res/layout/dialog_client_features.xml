@@ -8,7 +8,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardCornerRadius="24dp"
-    app:cardBackgroundColor="#000000000000"
+    app:cardBackgroundColor="@android:color/transparent"
     app:cardElevation="0dp"
     android:layout_margin="12dp">
 
@@ -81,7 +81,7 @@
                 android:background="@drawable/bg_neo_badge_accent"
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
-                android:text="PLUS"
+                android:text="PRO"
                 android:textColor="#DC2626"
                 android:textSize="9sp"
                 android:fontFamily="sans-serif-medium" />

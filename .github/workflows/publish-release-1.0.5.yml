@@ -1,0 +1,82 @@
+name: Publish v1.0.5 Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful v1.0.5 build run ID for this exact branch commit
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate branch and successful build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/arena/ae3288ae-devil-launcher"
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > /tmp/build-run.json
+          python3 - <<'PY'
+          import json, os
+          run = json.load(open('/tmp/build-run.json'))
+          assert run['head_sha'] == os.environ['GITHUB_SHA'], 'Build SHA does not match release commit'
+          assert run['head_branch'] == 'arena/ae3288ae-devil-launcher', 'Unexpected build branch'
+          assert run['status'] == 'completed' and run['conclusion'] == 'success', 'Build did not succeed'
+          assert run['path'] == '.github/workflows/build-apk.yml', 'Unexpected build workflow'
+          PY
+          CURRENT=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/arena/ae3288ae-devil-launcher" --jq .object.sha)
+          test "$CURRENT" = "$GITHUB_SHA" || { echo 'Branch moved since workflow dispatch'; exit 1; }
+          if gh release view v1.0.5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v1.0.5 already exists; refusing to replace it.'
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.5" >/dev/null 2>&1; then
+            echo 'Tag v1.0.5 already exists; refusing to reuse it.'
+            exit 1
+          fi
+
+      - name: Retrieve and verify APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-asset
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n DEVIL-LAUNCHER-1.0.5 -D release-asset
+          APK=release-asset/DEVIL-LAUNCHER-1.0.5.apk
+          test -s "$APK"
+          AAPT2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          "$AAPT2" dump badging "$APK" | grep -F "name='com.devillauncher.pro' versionCode='10010005' versionName='1.0.5'"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
+          ls -l "$APK"
+          sha256sum "$APK"
+          echo "::notice::APK bytes=$(stat -c%s "$APK") SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          DEVIL LAUNCHER PRO v1.0.5
+
+          - Refreshed screens with a flat matte dark/crimson palette: `#0E0E10`, `#16161A`, `#23232A`, and `#DC2626`.
+          - Polished touch targets, including 48dp controls.
+          - Founder Panel controls for coins and the seven-day reward streak.
+          - Friend and chat displays mask numeric `#` tags without changing underlying Firebase identities.
+          - Discord RPC, renderer selection, and JVM behavior were not changed by this release polish.
+
+          This is a signed release build using the repository's configured release key. Smoke-test game launch, Marketplace, social features, Founder Panel, and Discord presence on your device before relying on them.
+          EOF
+          gh release create v1.0.5 release-asset/DEVIL-LAUNCHER-1.0.5.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "DEVIL LAUNCHER PRO v1.0.5" --notes-file release-notes.md
