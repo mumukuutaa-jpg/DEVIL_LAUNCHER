@@ -81,7 +81,7 @@
 
         <TextView
             android:id="@+id/dsc_close"
-            android:layout_width="42dp"
+            android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="7dp"
             android:background="@drawable/bg_devil_chip_subtle"
