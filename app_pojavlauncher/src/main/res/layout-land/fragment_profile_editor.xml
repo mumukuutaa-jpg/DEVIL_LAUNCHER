@@ -25,8 +25,8 @@
 
         <FrameLayout
             android:id="@+id/vprof_back"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/pe4_back_btn"
             android:clickable="true"
             android:focusable="true">
@@ -112,7 +112,8 @@
         <TextView
             android:id="@+id/vprof_editor_delete_button"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
             android:layout_marginStart="8dp"
             android:paddingHorizontal="14dp"
             android:text="@string/global_delete"
