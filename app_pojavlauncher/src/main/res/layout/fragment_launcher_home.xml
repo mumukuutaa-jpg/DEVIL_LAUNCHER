@@ -93,7 +93,7 @@
                 android:layout_marginEnd="10dp"
                 android:orientation="vertical">
 
-                <!-- DEVIL LAUNCHER + glowing crimson PRO micro-badge -->
+                <!-- DEVIL LAUNCHER + crimson PRO micro-badge -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -450,7 +450,7 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <!-- Animated glowing download glyph -->
+                <!-- Animated download glyph -->
                 <FrameLayout
                     android:id="@+id/lh_dl_icon_wrap"
                     android:layout_width="30dp"
@@ -546,7 +546,7 @@
             app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
             android:layout_marginBottom="6dp">
 
-            <!-- Signature crimson launch capsule: wave/glow morph + STOP-cancel. -->
+            <!-- Signature crimson launch capsule: wave morph + STOP-cancel. -->
             <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
                 android:id="@+id/lh_launch_button"
                 android:layout_width="212dp"
@@ -585,7 +585,7 @@
             <!-- Pencil: opens THIS profile's edit page. -->
             <FrameLayout
                 android:id="@+id/lh_edit_btn"
-                android:layout_width="44dp"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="10dp"
                 android:background="@drawable/bg_lh_glass"
