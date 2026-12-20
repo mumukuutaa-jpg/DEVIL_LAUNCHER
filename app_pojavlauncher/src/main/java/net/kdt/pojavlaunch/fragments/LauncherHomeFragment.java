@@ -1467,7 +1467,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView title = new TextView(requireContext());
         title.setText("Delete Instance?");
-        title.setTextColor(0xFFF2F3F5);
+        title.setTextColor(0xFFF4F4F5);
         title.setTextSize(17);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
 
@@ -1600,7 +1600,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(0xFFFF5C69);
+        icon.setColorFilter(0xFFDC2626);
         int size = (int) (18 * dp);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(size, size);
         ilp.rightMargin = (int) (12 * dp);
@@ -1609,7 +1609,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView text = new TextView(ctx);
         text.setText(label);
-        text.setTextColor(0xFFF5F0F2);
+        text.setTextColor(0xFFF4F4F5);
         text.setTextSize(13.5f);
         l.addView(text);
 

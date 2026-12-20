@@ -12,5 +12,5 @@
     android:maxLines="1"
     android:paddingStart="14dp"
     android:paddingEnd="8dp"
-    android:textColor="#8A909C"
+    android:textColor="#6B7280"
     android:textSize="12sp" />

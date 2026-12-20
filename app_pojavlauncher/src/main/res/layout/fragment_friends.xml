@@ -29,7 +29,7 @@
         <TextView
             android:id="@+id/fr_back_button"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="48dp"
             android:background="@drawable/au9_btn_ghost"
             android:clickable="true"
             android:focusable="true"
@@ -38,7 +38,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#F5ECEE"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             tools:ignore="HardcodedText" />
 
@@ -58,7 +58,7 @@
             android:letterSpacing="0.14"
             android:maxLines="1"
             android:text="FRIENDS  ·  MULTIPLAYER"
-            android:textColor="#C9B2B8"
+            android:textColor="#9CA3AF"
             android:textSize="9.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -73,7 +73,7 @@
             <TextView
                 android:id="@+id/fr_tab_btn_friends"
                 android:layout_width="wrap_content"
-                android:layout_height="29dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_devil_tab"
                 android:clickable="true"
                 android:focusable="true"
@@ -81,7 +81,7 @@
                 android:letterSpacing="0.06"
                 android:paddingHorizontal="11dp"
                 android:text="FRIENDS"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -89,7 +89,7 @@
             <TextView
                 android:id="@+id/fr_tab_btn_multiplayer"
                 android:layout_width="wrap_content"
-                android:layout_height="29dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_devil_tab"
                 android:clickable="true"
@@ -98,7 +98,7 @@
                 android:letterSpacing="0.06"
                 android:paddingHorizontal="11dp"
                 android:text="MULTIPLAYER"
-                android:textColor="#D9C3C9"
+                android:textColor="#9CA3AF"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -106,7 +106,7 @@
             <TextView
                 android:id="@+id/fr_tab_btn_voice"
                 android:layout_width="wrap_content"
-                android:layout_height="29dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_devil_tab"
                 android:clickable="true"
@@ -115,7 +115,7 @@
                 android:letterSpacing="0.06"
                 android:paddingHorizontal="11dp"
                 android:text="VOICE"
-                android:textColor="#D9C3C9"
+                android:textColor="#9CA3AF"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -124,7 +124,7 @@
             <FrameLayout
                 android:id="@+id/fr_tab_inbox"
                 android:layout_width="32dp"
-                android:layout_height="29dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_devil_tab"
                 android:clickable="true"
@@ -138,7 +138,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_nav_inbox"
-                    app:tint="#F5ECEE" />
+                    app:tint="#F4F4F5" />
 
                 <View
                     android:id="@+id/fr_inbox_dot"
@@ -214,7 +214,7 @@
                             android:fontFamily="sans-serif-medium"
                             android:maxLines="1"
                             android:text="Player"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="13.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -245,7 +245,7 @@
                                 android:paddingHorizontal="5dp"
                                 android:paddingVertical="1.5dp"
                                 android:text="LOCAL"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="7sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText,SmallSp" />
@@ -259,7 +259,7 @@
                                 android:fontFamily="monospace"
                                 android:maxLines="1"
                                 android:text="default"
-                                android:textColor="#A88F96"
+                                android:textColor="#9CA3AF"
                                 android:textSize="7.5sp"
                                 tools:ignore="HardcodedText,SmallSp" />
                         </LinearLayout>
@@ -282,7 +282,7 @@
                         android:fontFamily="monospace"
                         android:letterSpacing="0.14"
                         android:text="YOUR FRIEND CODE"
-                        android:textColor="#FF6B76"
+                        android:textColor="#DC2626"
                         android:textSize="7.5sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText,SmallSp" />
@@ -295,8 +295,8 @@
                         android:ellipsize="end"
                         android:fontFamily="monospace"
                         android:maxLines="1"
-                        android:text="Player#0000"
-                        android:textColor="#FFFFFF"
+                        android:text="Player#00000000"
+                        android:textColor="#F4F4F5"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -310,7 +310,7 @@
                         <TextView
                             android:id="@+id/fr_btn_copy_code"
                             android:layout_width="0dp"
-                            android:layout_height="26dp"
+                            android:layout_height="48dp"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_devil_chip_subtle"
@@ -318,7 +318,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="COPY"
-                            android:textColor="#F5E5E8"
+                            android:textColor="#F4F4F5"
                             android:textSize="8.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -326,7 +326,7 @@
                         <TextView
                             android:id="@+id/fr_btn_share_code"
                             android:layout_width="0dp"
-                            android:layout_height="26dp"
+                            android:layout_height="48dp"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_devil_chip_subtle"
@@ -334,7 +334,7 @@
                             android:focusable="true"
                             android:gravity="center"
                             android:text="SHARE"
-                            android:textColor="#FF8A93"
+                            android:textColor="#DC2626"
                             android:textSize="8.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -365,7 +365,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -376,7 +376,7 @@
                             android:fontFamily="monospace"
                             android:letterSpacing="0.1"
                             android:text="FRIENDS"
-                            android:textColor="#A88F96"
+                            android:textColor="#9CA3AF"
                             android:textSize="7sp"
                             tools:ignore="HardcodedText,SmallSp" />
                     </LinearLayout>
@@ -397,7 +397,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="#FF6B76"
+                            android:textColor="#DC2626"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -408,7 +408,7 @@
                             android:fontFamily="monospace"
                             android:letterSpacing="0.1"
                             android:text="FAVORITES"
-                            android:textColor="#A88F96"
+                            android:textColor="#9CA3AF"
                             android:textSize="7sp"
                             tools:ignore="HardcodedText,SmallSp" />
                     </LinearLayout>
@@ -443,7 +443,7 @@
                                 android:fontFamily="monospace"
                                 android:letterSpacing="0.12"
                                 android:text="@string/badge_section_label"
-                                android:textColor="#FF6B76"
+                                android:textColor="#DC2626"
                                 android:textSize="7.5sp"
                                 android:textStyle="bold" />
 
@@ -454,7 +454,7 @@
                                 android:layout_marginStart="5dp"
                                 android:fontFamily="monospace"
                                 android:text="0/8"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="8sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -481,7 +481,7 @@
                         android:gravity="center"
                         android:paddingHorizontal="8dp"
                         android:text="@string/badge_view_all_short"
-                        android:textColor="#FF8A93"
+                        android:textColor="#DC2626"
                         android:textSize="8sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -490,7 +490,7 @@
                 <TextView
                     android:id="@+id/fr_btn_add_friend"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="11dp"
                     android:background="@drawable/bg_devil_button_primary"
                     android:clickable="true"
@@ -498,7 +498,7 @@
                     android:gravity="center"
                     android:letterSpacing="0.08"
                     android:text="+  ADD FRIEND"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F4F4F5"
                     android:textSize="10.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -507,15 +507,15 @@
                 <TextView
                     android:id="@+id/fr_btn_open_chats_side"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="7dp"
                     android:background="@drawable/bg_devil_chip_subtle"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:letterSpacing="0.06"
-                    android:text="💬  CHATS  ·  DM &amp; GROUPS"
-                    android:textColor="#FFB3BA"
+                    android:text="CHATS / DM &amp; GROUPS"
+                    android:textColor="#9CA3AF"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -524,7 +524,7 @@
                 <TextView
                     android:id="@+id/fr_btn_open_hub_side"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="7dp"
                     android:background="@drawable/bg_devil_chip_subtle"
                     android:clickable="true"
@@ -532,7 +532,7 @@
                     android:gravity="center"
                     android:letterSpacing="0.06"
                     android:text="SERVER HUB  ↗"
-                    android:textColor="#F0DCE0"
+                    android:textColor="#F4F4F5"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -548,7 +548,7 @@
                     android:layout_marginTop="10dp"
                     android:fontFamily="monospace"
                     android:text="Saved locally on this device"
-                    android:textColor="#7D626A"
+                    android:textColor="#6B7280"
                     android:textSize="7.5sp"
                     tools:ignore="HardcodedText,SmallSp" />
             </LinearLayout>
@@ -586,23 +586,23 @@
                         android:inputType="text"
                         android:maxLines="1"
                         android:paddingHorizontal="12dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#856A72"
+                        android:textColor="#F4F4F5"
+                        android:textColorHint="#6B7280"
                         android:textSize="11.5sp"
                         tools:ignore="Autofill,HardcodedText" />
 
                     <TextView
                         android:id="@+id/fr_btn_filter_fav"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="48dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_devil_tab"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
                         android:paddingHorizontal="11dp"
-                        android:text="★ FAVS"
-                        android:textColor="#E5D2D7"
+                        android:text="FAVS"
+                        android:textColor="#F4F4F5"
                         android:textSize="9sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -627,7 +627,7 @@
                         android:layout_weight="1"
                         android:fontFamily="monospace"
                         android:text="FIREBASE ROSTER · Friend codes are verified live. Requests, inbox items and roster changes sync through Realtime Database."
-                        android:textColor="#B89EA6"
+                        android:textColor="#9CA3AF"
                         android:textSize="8sp"
                         tools:ignore="HardcodedText,SmallSp" />
                 </LinearLayout>
@@ -656,7 +656,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_nav_friends"
-                            app:tint="#FF5C69" />
+                            app:tint="#DC2626" />
                     </FrameLayout>
 
                     <TextView
@@ -666,7 +666,7 @@
                         android:layout_marginTop="12dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Build Your Squad"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F4F4F5"
                         android:textSize="15sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -679,7 +679,7 @@
                         android:gravity="center"
                         android:maxWidth="310dp"
                         android:text="Add a verified friend code. Incoming requests appear in your Inbox."
-                        android:textColor="#BFAAB0"
+                        android:textColor="#9CA3AF"
                         android:textSize="10.5sp"
                         tools:ignore="HardcodedText" />
 
@@ -692,14 +692,14 @@
                         <TextView
                             android:id="@+id/fr_empty_btn_add"
                             android:layout_width="wrap_content"
-                            android:layout_height="34dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_devil_button_primary"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
                             android:paddingHorizontal="16dp"
                             android:text="+  ADD FIRST FRIEND"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="9.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -707,7 +707,7 @@
                         <TextView
                             android:id="@+id/fr_empty_btn_share"
                             android:layout_width="wrap_content"
-                            android:layout_height="34dp"
+                            android:layout_height="48dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/bg_devil_chip_subtle"
                             android:clickable="true"
@@ -715,7 +715,7 @@
                             android:gravity="center"
                             android:paddingHorizontal="14dp"
                             android:text="SHARE CODE"
-                            android:textColor="#F5DCE0"
+                            android:textColor="#F4F4F5"
                             android:textSize="9.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -768,7 +768,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Enter any Minecraft Java server IP, LAN address, or friend's e4mc relay domain to ping it live or launch straight in."
-                            android:textColor="#C9B3BA"
+                            android:textColor="#9CA3AF"
                             android:textSize="10.5sp"
                             tools:ignore="HardcodedText" />
 
@@ -791,15 +791,15 @@
                                 android:inputType="textUri"
                                 android:maxLines="1"
                                 android:paddingHorizontal="12dp"
-                                android:textColor="#FFFFFF"
-                                android:textColorHint="#856A72"
+                                android:textColor="#F4F4F5"
+                                android:textColorHint="#6B7280"
                                 android:textSize="11.5sp"
                                 tools:ignore="Autofill,HardcodedText" />
 
                             <TextView
                                 android:id="@+id/fr_mp_btn_ping"
                                 android:layout_width="wrap_content"
-                                android:layout_height="38dp"
+                                android:layout_height="48dp"
                                 android:layout_marginStart="8dp"
                                 android:background="@drawable/bg_devil_chip_subtle"
                                 android:clickable="true"
@@ -807,7 +807,7 @@
                                 android:gravity="center"
                                 android:paddingHorizontal="14dp"
                                 android:text="PING"
-                                android:textColor="#FF8A93"
+                                android:textColor="#DC2626"
                                 android:textSize="10sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -845,7 +845,7 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
                                     android:text="Online"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="#F4F4F5"
                                     android:textSize="11sp"
                                     android:textStyle="bold"
                                     tools:ignore="HardcodedText" />
@@ -856,7 +856,7 @@
                                     android:layout_height="wrap_content"
                                     android:ellipsize="end"
                                     android:maxLines="2"
-                                    android:textColor="#BFAAB0"
+                                    android:textColor="#9CA3AF"
                                     android:textSize="9.5sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -870,7 +870,7 @@
                             <TextView
                                 android:id="@+id/fr_mp_btn_join"
                                 android:layout_width="0dp"
-                                android:layout_height="36dp"
+                                android:layout_height="48dp"
                                 android:layout_marginEnd="5dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_devil_button_primary"
@@ -879,7 +879,7 @@
                                 android:gravity="center"
                                 android:letterSpacing="0.06"
                                 android:text="▶  JOIN SERVER NOW"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="9.5sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -887,7 +887,7 @@
                             <TextView
                                 android:id="@+id/fr_mp_btn_save"
                                 android:layout_width="0dp"
-                                android:layout_height="36dp"
+                                android:layout_height="48dp"
                                 android:layout_marginStart="5dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_devil_chip_subtle"
@@ -896,7 +896,7 @@
                                 android:gravity="center"
                                 android:letterSpacing="0.06"
                                 android:text="SAVE TO SERVERS.DAT"
-                                android:textColor="#F5DCE0"
+                                android:textColor="#F4F4F5"
                                 android:textSize="9.5sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -935,7 +935,7 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
                                     android:text="Allow Friends to Join My Server"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="#F4F4F5"
                                     android:textSize="12.5sp"
                                     android:textStyle="bold"
                                     tools:ignore="HardcodedText" />
@@ -947,7 +947,7 @@
                                     android:layout_marginTop="2dp"
                                     android:fontFamily="monospace"
                                     android:text="OFF · friends cannot see a Join button"
-                                    android:textColor="#A88F96"
+                                    android:textColor="#9CA3AF"
                                     android:textSize="8sp"
                                     tools:ignore="HardcodedText,SmallSp" />
                             </LinearLayout>
@@ -955,14 +955,14 @@
                             <TextView
                                 android:id="@+id/fr_world_share_toggle"
                                 android:layout_width="wrap_content"
-                                android:layout_height="32dp"
+                                android:layout_height="48dp"
                                 android:background="@drawable/bg_devil_chip_subtle"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center"
                                 android:paddingHorizontal="14dp"
                                 android:text="OFF"
-                                android:textColor="#FF9C9C"
+                                android:textColor="#DC2626"
                                 android:textSize="10sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -978,8 +978,8 @@
                             android:inputType="textCapWords"
                             android:maxLines="1"
                             android:paddingHorizontal="12dp"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="#856A72"
+                            android:textColor="#F4F4F5"
+                            android:textColorHint="#6B7280"
                             android:textSize="11.5sp"
                             tools:ignore="Autofill,HardcodedText" />
 
@@ -994,15 +994,15 @@
                             android:inputType="textUri"
                             android:maxLines="1"
                             android:paddingHorizontal="12dp"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="#856A72"
+                            android:textColor="#F4F4F5"
+                            android:textColorHint="#6B7280"
                             android:textSize="11.5sp"
                             tools:ignore="Autofill,HardcodedText" />
 
                         <TextView
                             android:id="@+id/fr_world_share_save"
                             android:layout_width="match_parent"
-                            android:layout_height="34dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="9dp"
                             android:background="@drawable/bg_devil_button_primary"
                             android:clickable="true"
@@ -1010,7 +1010,7 @@
                             android:gravity="center"
                             android:letterSpacing="0.06"
                             android:text="SAVE WORLD STATUS"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="9.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1022,7 +1022,7 @@
                             android:fontFamily="monospace"
                             android:lineSpacingMultiplier="1.25"
                             android:text="Singleplayer is invite-only. For internet play, the host must share a LAN/tunnel address (Minecraft: Open to LAN gives the port)."
-                            android:textColor="#A88F96"
+                            android:textColor="#9CA3AF"
                             android:textSize="8sp"
                             tools:ignore="HardcodedText,SmallSp" />
                     </LinearLayout>
@@ -1049,7 +1049,7 @@
                         android:gravity="center"
                         android:padding="14dp"
                         android:text="No world invites yet. When a friend invites you, it will appear here."
-                        android:textColor="#A88F96"
+                        android:textColor="#9CA3AF"
                         android:textSize="9sp"
                         tools:ignore="HardcodedText" />
 
@@ -1083,7 +1083,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_nav_multiplayer"
-                                app:tint="#FF5C69" />
+                                app:tint="#DC2626" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -1098,7 +1098,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="sans-serif-medium"
                                 android:text="Open Multiplayer Server Hub"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="13sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -1108,7 +1108,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:text="Browse saved servers, auto-sync servers.dat, see live MOTD &amp; player counts, and join with one tap."
-                                android:textColor="#B8A1A8"
+                                android:textColor="#9CA3AF"
                                 android:textSize="10sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -1118,7 +1118,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="OPEN ↗"
-                            android:textColor="#FF6B76"
+                            android:textColor="#DC2626"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1173,7 +1173,7 @@
                                     android:layout_gravity="center"
                                     android:contentDescription="@null"
                                     android:src="@drawable/ic_nav_voice"
-                                    app:tint="#FF5C69" />
+                                    app:tint="#DC2626" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -1194,7 +1194,7 @@
                                         android:layout_height="wrap_content"
                                         android:fontFamily="sans-serif-medium"
                                         android:text="Simple Voice Chat Ready"
-                                        android:textColor="#FFFFFF"
+                                        android:textColor="#F4F4F5"
                                         android:textSize="13sp"
                                         android:textStyle="bold"
                                         tools:ignore="HardcodedText" />
@@ -1209,7 +1209,7 @@
                                         android:paddingHorizontal="6dp"
                                         android:paddingVertical="2dp"
                                         android:text="CHECK MIC"
-                                        android:textColor="#FFBA75"
+                                        android:textColor="#F59E0B"
                                         android:textSize="7sp"
                                         android:textStyle="bold"
                                         tools:ignore="HardcodedText,SmallSp" />
@@ -1221,7 +1221,7 @@
                                     android:layout_marginTop="3dp"
                                     android:lineSpacingMultiplier="1.25"
                                     android:text="Grant Android microphone access here so in-game Simple Voice Chat (push-to-talk, voice groups &amp; proximity chat) works as soon as you join a server."
-                                    android:textColor="#C4AEB5"
+                                    android:textColor="#9CA3AF"
                                     android:textSize="10sp"
                                     tools:ignore="HardcodedText" />
                             </LinearLayout>
@@ -1230,7 +1230,7 @@
                         <TextView
                             android:id="@+id/fr_btn_mic_perm"
                             android:layout_width="wrap_content"
-                            android:layout_height="34dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="11dp"
                             android:background="@drawable/bg_devil_button_primary"
                             android:clickable="true"
@@ -1238,7 +1238,7 @@
                             android:gravity="center"
                             android:paddingHorizontal="16dp"
                             android:text="ENABLE MICROPHONE ACCESS"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="9.5sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1279,7 +1279,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Devil Launcher Pro Discord"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -1288,7 +1288,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Voice channels, party finder, friend codes &amp; announcements · discord.gg/KgpXCZ4Ex"
-                                android:textColor="#B8A1A8"
+                                android:textColor="#9CA3AF"
                                 android:textSize="9.5sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -1298,7 +1298,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="JOIN ↗"
-                            android:textColor="#FF6B76"
+                            android:textColor="#DC2626"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1333,7 +1333,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="DEVIL LAUNCHER on YouTube"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -1342,7 +1342,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Launcher updates, tutorials &amp; gameplay · youtube.com/@OfficialDevilclient"
-                                android:textColor="#B8A1A8"
+                                android:textColor="#9CA3AF"
                                 android:textSize="9.5sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -1352,7 +1352,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="WATCH ↗"
-                            android:textColor="#FF6B76"
+                            android:textColor="#DC2626"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1387,7 +1387,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Devil Launcher on Instagram"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#F4F4F5"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold"
                                 tools:ignore="HardcodedText" />
@@ -1396,7 +1396,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Behind the scenes, drops &amp; community clips · instagram.com/devillauncher"
-                                android:textColor="#B8A1A8"
+                                android:textColor="#9CA3AF"
                                 android:textSize="9.5sp"
                                 tools:ignore="HardcodedText" />
                         </LinearLayout>
@@ -1406,7 +1406,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="FOLLOW ↗"
-                            android:textColor="#FF6B76"
+                            android:textColor="#DC2626"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1436,7 +1436,7 @@
                         android:layout_height="20dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_nav_inbox"
-                        app:tint="#FF6B76" />
+                        app:tint="#DC2626" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -1450,7 +1450,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:text="Inbox"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F4F4F5"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             tools:ignore="HardcodedText" />
@@ -1460,7 +1460,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="Friend requests and unseen items · synced live from Firebase"
-                            android:textColor="#B89EA6"
+                            android:textColor="#9CA3AF"
                             android:textSize="8.5sp"
                             tools:ignore="HardcodedText" />
                     </LinearLayout>
@@ -1488,7 +1488,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_nav_inbox"
-                            app:tint="#FF5C69" />
+                            app:tint="#DC2626" />
                     </FrameLayout>
 
                     <TextView
@@ -1498,7 +1498,7 @@
                         android:layout_marginTop="12dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Inbox Zero"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F4F4F5"
                         android:textSize="15sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -1511,7 +1511,7 @@
                         android:gravity="center"
                         android:maxWidth="310dp"
                         android:text="Friend requests and launcher notifications land here. The red dot clears as soon as you open this tab."
-                        android:textColor="#BFAAB0"
+                        android:textColor="#9CA3AF"
                         android:textSize="10.5sp"
                         tools:ignore="HardcodedText" />
                 </LinearLayout>

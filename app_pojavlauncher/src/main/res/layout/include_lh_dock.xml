@@ -23,7 +23,7 @@
             android:layout_height="@dimen/lh_dock_icon_inner"
             android:layout_gravity="center"
             android:src="@drawable/ic_menu_home"
-            app:tint="#FFFFFF"
+            android:tint="@color/lh_nav_icon_tint"
             android:contentDescription="Home" />
     </FrameLayout>
 
@@ -36,12 +36,13 @@
         android:clickable="true"
         android:focusable="true">
         <ImageView
-            android:layout_width="@dimen/lh_dock_icon_inner"
-            android:layout_height="@dimen/lh_dock_icon_inner"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_nav_friends"
-            app:tint="#DFD0D5"
-            android:contentDescription="Friends &amp; Multiplayer" />
+                android:layout_width="@dimen/lh_dock_icon_inner"
+                android:layout_height="@dimen/lh_dock_icon_inner"
+                android:layout_gravity="center"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_nav_friends"
+                android:tint="@color/lh_nav_icon_tint"
+                android:contentDescription="Friends &amp; Multiplayer" />
         <View
             android:id="@+id/lh_friends_dock_unread"
             android:layout_width="7dp"
@@ -62,12 +63,13 @@
         android:clickable="true"
         android:focusable="true">
         <ImageView
-            android:layout_width="@dimen/lh_dock_icon_inner"
-            android:layout_height="@dimen/lh_dock_icon_inner"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_mouse_pointer"
-            app:tint="#DFD0D5"
-            android:contentDescription="Cursor" />
+                android:layout_width="@dimen/lh_dock_icon_inner"
+                android:layout_height="@dimen/lh_dock_icon_inner"
+                android:layout_gravity="center"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_mouse_pointer"
+                android:tint="@color/lh_nav_icon_tint"
+                android:contentDescription="Cursor" />
     </FrameLayout>
 
     <FrameLayout
@@ -79,12 +81,13 @@
         android:clickable="true"
         android:focusable="true">
         <ImageView
-            android:layout_width="@dimen/lh_dock_icon_inner"
-            android:layout_height="@dimen/lh_dock_icon_inner"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_menu_custom_controls"
-            app:tint="#DFD0D5"
-            android:contentDescription="Controls" />
+                android:layout_width="@dimen/lh_dock_icon_inner"
+                android:layout_height="@dimen/lh_dock_icon_inner"
+                android:layout_gravity="center"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_menu_custom_controls"
+                android:tint="@color/lh_nav_icon_tint"
+                android:contentDescription="Controls" />
     </FrameLayout>
 
     <FrameLayout
@@ -96,12 +99,13 @@
         android:clickable="true"
         android:focusable="true">
         <ImageView
-            android:layout_width="@dimen/lh_dock_icon_inner"
-            android:layout_height="@dimen/lh_dock_icon_inner"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_info"
-            app:tint="#DFD0D5"
-            android:contentDescription="About" />
+                android:layout_width="@dimen/lh_dock_icon_inner"
+                android:layout_height="@dimen/lh_dock_icon_inner"
+                android:layout_gravity="center"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_info"
+                android:tint="@color/lh_nav_icon_tint"
+                android:contentDescription="About" />
     </FrameLayout>
 
     <FrameLayout
@@ -116,8 +120,9 @@
             android:layout_width="@dimen/lh_dock_icon_inner"
             android:layout_height="@dimen/lh_dock_icon_inner"
             android:layout_gravity="center"
+            android:duplicateParentState="true"
             android:src="@drawable/ic_menu_settings"
-            app:tint="#DFD0D5"
+            android:tint="@color/lh_nav_icon_tint"
             android:contentDescription="Settings" />
     </FrameLayout>
 </LinearLayout>

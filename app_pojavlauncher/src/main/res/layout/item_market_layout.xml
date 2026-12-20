@@ -37,7 +37,7 @@
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="Community layout"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="12.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -49,8 +49,8 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="by Player#0000"
-            android:textColor="#FF9AA6"
+            android:text="by Player#00000000"
+            android:textColor="#DC2626"
             android:textSize="9sp"
             tools:ignore="HardcodedText" />
 
@@ -63,7 +63,7 @@
             android:fontFamily="monospace"
             android:maxLines="1"
             android:text="Touch · 0 installs · recently"
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="8.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -71,14 +71,14 @@
     <TextView
         android:id="@+id/mkl_code"
         android:layout_width="wrap_content"
-        android:layout_height="28dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
         android:paddingHorizontal="8dp"
         android:text="CODE"
-        android:textColor="#F0DCE0"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -86,7 +86,7 @@
     <TextView
         android:id="@+id/mkl_install"
         android:layout_width="wrap_content"
-        android:layout_height="28dp"
+        android:layout_height="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_button_primary"
         android:clickable="true"
@@ -94,7 +94,7 @@
         android:gravity="center"
         android:paddingHorizontal="11dp"
         android:text="INSTALL"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />

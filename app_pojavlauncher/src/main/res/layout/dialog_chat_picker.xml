@@ -14,7 +14,7 @@
         android:fontFamily="monospace"
         android:letterSpacing="0.16"
         android:text="DEVIL LAUNCHER PRO · CHATS"
-        android:textColor="#FF6B76"
+        android:textColor="#DC2626"
         android:textSize="8sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText,SmallSp" />
@@ -26,7 +26,7 @@
         android:layout_marginTop="3dp"
         android:fontFamily="sans-serif-medium"
         android:text="New Group Chat"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="16sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -41,8 +41,8 @@
         android:inputType="textCapSentences"
         android:maxLines="1"
         android:paddingHorizontal="12dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#8A6F77"
+        android:textColor="#F4F4F5"
+        android:textColorHint="#6B7280"
         android:textSize="11.5sp"
         tools:ignore="Autofill,HardcodedText" />
 
@@ -54,7 +54,7 @@
         android:fontFamily="monospace"
         android:letterSpacing="0.12"
         android:text="INVITE FRIENDS"
-        android:textColor="#A88F96"
+        android:textColor="#9CA3AF"
         android:textSize="8sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText,SmallSp" />
@@ -78,7 +78,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:textColor="#FF6B76"
+        android:textColor="#DC2626"
         android:textSize="10sp"
         android:visibility="gone" />
 
@@ -92,14 +92,14 @@
         <TextView
             android:id="@+id/dlg_chat_cancel"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="48dp"
             android:background="@drawable/au9_btn_ghost"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="16dp"
             android:text="CANCEL"
-            android:textColor="#E5D5DA"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -107,7 +107,7 @@
         <TextView
             android:id="@+id/dlg_chat_create"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
@@ -115,7 +115,7 @@
             android:gravity="center"
             android:paddingHorizontal="18dp"
             android:text="CREATE"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />

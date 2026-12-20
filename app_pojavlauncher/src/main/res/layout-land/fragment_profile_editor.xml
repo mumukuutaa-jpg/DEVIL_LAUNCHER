@@ -36,7 +36,7 @@
                 android:layout_height="15dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_chevron_left"
-                app:tint="#EAECEF"
+                app:tint="#F4F4F5"
                 android:contentDescription="@null" />
         </FrameLayout>
 
@@ -76,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/cs_studio_title"
-                android:textColor="#7C828E"
+                android:textColor="#6B7280"
                 android:textSize="7.5sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.2" />
@@ -87,7 +87,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="14.5sp"
                 android:textStyle="bold"
                 tools:text="My Survival World" />
@@ -103,7 +103,7 @@
             android:paddingHorizontal="14dp"
             android:text="@string/cs_cancel"
             android:textAllCaps="true"
-            android:textColor="#B9BEC9"
+            android:textColor="#9CA3AF"
             android:textSize="10sp"
             android:textStyle="bold"
             android:letterSpacing="0.06"
@@ -117,7 +117,7 @@
             android:paddingHorizontal="14dp"
             android:text="@string/global_delete"
             android:textAllCaps="true"
-            android:textColor="#FF9A9A"
+            android:textColor="#DC2626"
             android:textSize="10sp"
             android:textStyle="bold"
             android:letterSpacing="0.06"
@@ -136,7 +136,7 @@
             android:paddingHorizontal="20dp"
             android:text="@string/global_save"
             android:textAllCaps="true"
-            android:textColor="#14151A"
+            android:textColor="#16161A"
             android:textSize="10.5sp"
             android:textStyle="bold"
             android:letterSpacing="0.08"
@@ -183,7 +183,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:background="#1AD4D8E0" />
+            android:background="#23232A" />
 
         <androidx.core.widget.NestedScrollView
             android:id="@+id/vprof_studio_scroll"
@@ -224,7 +224,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="11dp"
                     android:background="@drawable/pe4_chip_green"
-                    android:textColor="#14151A"
+                    android:textColor="#16161A"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     tools:text="1.21" />
@@ -278,8 +278,8 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="#F4F4F5"
+                        android:textColorHint="#6B7280"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -310,8 +310,8 @@
                         android:hint=".minecraft"
                         android:maxLines="1"
                         android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="#F4F4F5"
+                        android:textColorHint="#6B7280"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -330,7 +330,7 @@
                     android:layout_height="92dp"
                     android:layout_marginTop="6dp"
                     app:cardCornerRadius="14dp"
-                    app:cardBackgroundColor="#0D0F12"
+                    app:cardBackgroundColor="#16161A"
                     app:cardElevation="0dp">
 
                     <ImageView
@@ -352,7 +352,7 @@
                         android:paddingHorizontal="12dp"
                         android:text="@string/change_background"
                         android:textAllCaps="true"
-                        android:textColor="#F0F1F5"
+                        android:textColor="#F4F4F5"
                         android:textSize="8.5sp"
                         android:textStyle="bold"
                         android:background="@drawable/pe4_btn_ghost" />
@@ -377,7 +377,7 @@
                         android:id="@+id/vprof_ram_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#F2F3F6"
+                        android:textColor="#F4F4F5"
                         android:textSize="15sp"
                         android:textStyle="bold"
                         tools:text="4096 MB" />
@@ -477,7 +477,7 @@
                             android:fontFamily="monospace"
                             android:gravity="center"
                             android:text="GL"
-                            android:textColor="#E6E9EF"
+                            android:textColor="#F4F4F5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -496,7 +496,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:text="Default renderer"
-                                android:textColor="#F4F6F9"
+                                android:textColor="#F4F4F5"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -508,7 +508,7 @@
                                 android:fontFamily="monospace"
                                 android:maxLines="1"
                                 android:text="auto"
-                                android:textColor="#8A909C"
+                                android:textColor="#6B7280"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
 
@@ -522,7 +522,7 @@
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
                             android:text="CHANGE"
-                            android:textColor="#C9CED8"
+                            android:textColor="#9CA3AF"
                             android:textSize="9.5sp" />
                     </LinearLayout>
                 </FrameLayout>
@@ -551,10 +551,10 @@
                         style="@style/Pe4IconAction"
                         android:contentDescription="@string/cs_section_mods"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="#9CA3AF" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="Tap + to add a mod (.jar). Use each card&#8217;s switch to turn a mod on or off." />
+                <TextView style="@style/Pe5Desc" android:text="Tap + to add a mod (.jar). Use each card's switch to turn a mod on or off." />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vprof_editor_mods_recycler"
@@ -602,13 +602,13 @@
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@string/cs_section_rpacks"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="#9CA3AF" />
                     <ImageButton
                         android:id="@+id/vprof_editor_resource_packs_folder"
                         style="@style/Pe4IconAction"
                         android:contentDescription="@string/cs_section_rpacks"
                         android:src="@drawable/ic_folder"
-                        app:tint="#C6CAD3" />
+                        app:tint="#9CA3AF" />
                 </LinearLayout>
 
                 <TextView style="@style/Pe5Desc" android:text="Add texture packs with + or open the folder to manage them." />
@@ -659,13 +659,13 @@
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@string/cs_section_shaders"
                         android:src="@drawable/ic_add"
-                        app:tint="#B9BEC9" />
+                        app:tint="#9CA3AF" />
                     <ImageButton
                         android:id="@+id/vprof_editor_shader_packs_folder"
                         style="@style/Pe4IconAction"
                         android:contentDescription="@string/cs_section_shaders"
                         android:src="@drawable/ic_folder"
-                        app:tint="#C6CAD3" />
+                        app:tint="#9CA3AF" />
                 </LinearLayout>
 
                 <TextView style="@style/Pe5Desc" android:text="Shader packs make the game look beautiful." />
@@ -796,7 +796,7 @@
                             android:fontFamily="monospace"
                             android:gravity="center"
                             android:text="J"
-                            android:textColor="#E6E9EF"
+                            android:textColor="#F4F4F5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -815,7 +815,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:text="Default runtime"
-                                android:textColor="#F4F6F9"
+                                android:textColor="#F4F4F5"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -827,7 +827,7 @@
                                 android:fontFamily="monospace"
                                 android:maxLines="1"
                                 android:text="auto-pick per version"
-                                android:textColor="#8A909C"
+                                android:textColor="#6B7280"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
 
@@ -841,7 +841,7 @@
                             android:letterSpacing="0.08"
                             android:paddingHorizontal="11dp"
                             android:text="CHANGE"
-                            android:textColor="#C9CED8"
+                            android:textColor="#9CA3AF"
                             android:textSize="9.5sp" />
                     </LinearLayout>
                 </FrameLayout>
@@ -861,7 +861,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="No launch log saved yet"
-                    android:textColor="#F0F0F2"
+                    android:textColor="#F4F4F5"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -871,7 +871,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:text="This profile keeps exactly one latest launch session."
-                    android:textColor="#8D93A1"
+                    android:textColor="#9CA3AF"
                     android:textSize="10.5sp" />
 
                 <LinearLayout
@@ -888,7 +888,7 @@
                         android:background="@drawable/pe4_btn_save"
                         android:minHeight="0dp"
                         android:text="View Full Console"
-                        android:textColor="#14151A"
+                        android:textColor="#16161A"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -901,7 +901,7 @@
                         android:background="@drawable/pe4_btn_ghost"
                         android:minHeight="0dp"
                         android:text="Share File"
-                        android:textColor="#F0F1F5"
+                        android:textColor="#F4F4F5"
                         android:textSize="10sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -938,8 +938,8 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:paddingHorizontal="14dp"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#5C6070"
+                        android:textColor="#F4F4F5"
+                        android:textColorHint="#6B7280"
                         android:textSize="13.5sp" />
 
                     <androidx.appcompat.widget.AppCompatButton

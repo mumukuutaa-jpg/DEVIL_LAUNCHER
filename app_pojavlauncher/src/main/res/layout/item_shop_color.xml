@@ -33,7 +33,7 @@
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="White"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="11.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -49,7 +49,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="1,000 coins"
-                android:textColor="#FFD76B"
+                android:textColor="#F59E0B"
                 android:textSize="8.5sp"
                 tools:ignore="HardcodedText" />
 
@@ -68,14 +68,14 @@
     <TextView
         android:id="@+id/msc_buy"
         android:layout_width="wrap_content"
-        android:layout_height="27dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_devil_button_primary"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
         android:paddingHorizontal="10dp"
         android:text="BUY"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -83,7 +83,7 @@
     <TextView
         android:id="@+id/msc_equip"
         android:layout_width="wrap_content"
-        android:layout_height="27dp"
+        android:layout_height="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
@@ -91,7 +91,7 @@
         android:gravity="center"
         android:paddingHorizontal="9dp"
         android:text="EQUIP"
-        android:textColor="#F0DCE0"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />

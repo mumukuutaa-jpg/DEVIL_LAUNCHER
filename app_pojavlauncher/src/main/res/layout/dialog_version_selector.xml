@@ -3,7 +3,7 @@
      VERSION SELECTOR (Phase 10) — the profile "Select version" popup,
      now a real XML sheet instead of an AlertDialog-wrapped list.
 
-       header   Minecraft pixel font ("SELECT VERSION"), live count, ✕
+       header   Minecraft pixel font ("SELECT VERSION"), live count, X
        tabs     INSTALLED · RELEASE · SNAPSHOT · BETA · ALPHA (segmented)
        search   filter box (type "1.21" → only those)
        list     RecyclerView of version rows (pixel-font id + type tag),
@@ -40,7 +40,7 @@
             android:gravity="center"
             android:includeFontPadding="false"
             android:text="MC"
-            android:textColor="#E6E9EF"
+            android:textColor="#F4F4F5"
             android:textSize="11sp"
             tools:ignore="HardcodedText" />
 
@@ -58,7 +58,7 @@
                 android:fontFamily="@font/minecraftia"
                 android:includeFontPadding="false"
                 android:text="SELECT VERSION"
-                android:textColor="#F4F6F9"
+                android:textColor="#F4F4F5"
                 android:textSize="14sp"
                 tools:ignore="HardcodedText" />
 
@@ -70,7 +70,7 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="0.12"
                 android:text="MOJANG MANIFEST  ·  LOADING"
-                android:textColor="#6B7180"
+                android:textColor="#6B7280"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -84,8 +84,8 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="✕"
-            android:textColor="#C9CED8"
+            android:text="X"
+            android:textColor="#9CA3AF"
             android:textSize="13sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -131,7 +131,7 @@
             android:fontFamily="@font/minecraftia"
             android:includeFontPadding="false"
             android:text=">"
-            android:textColor="#8A909C"
+            android:textColor="#6B7280"
             android:textSize="11sp"
             tools:ignore="HardcodedText" />
 
@@ -147,8 +147,8 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:textColor="#F4F6F9"
-            android:textColorHint="#5C6068"
+            android:textColor="#F4F4F5"
+            android:textColorHint="#6B7280"
             android:textSize="13sp"
             tools:ignore="HardcodedText" />
 
@@ -160,7 +160,7 @@
             android:includeFontPadding="false"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
-            android:textColor="#8A909C"
+            android:textColor="#6B7280"
             android:textSize="9sp"
             tools:text="128" />
     </LinearLayout>
@@ -193,7 +193,7 @@
             android:includeFontPadding="false"
             android:lineSpacingExtra="6dp"
             android:text="NOTHING HERE"
-            android:textColor="#5C6068"
+            android:textColor="#6B7280"
             android:textSize="11sp"
             android:visibility="gone"
             tools:ignore="HardcodedText" />
@@ -207,7 +207,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="Tap a version to use it  ·  the latest release is pinned on top"
-        android:textColor="#5C6068"
+        android:textColor="#6B7280"
         android:textSize="10sp"
         tools:ignore="HardcodedText" />
 </LinearLayout>

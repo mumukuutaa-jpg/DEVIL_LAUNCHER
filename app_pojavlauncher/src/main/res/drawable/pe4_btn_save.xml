@@ -12,19 +12,13 @@
             <item android:state_pressed="true">
                 <shape android:shape="rectangle">
                     <corners android:radius="18dp" />
-                    <gradient
-                        android:angle="135"
-                        android:startColor="#C9CED8"
-                        android:endColor="#AEB4BF" />
+                    <solid android:color="#C9CED8" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
                     <corners android:radius="18dp" />
-                    <gradient
-                        android:angle="135"
-                        android:startColor="#D4D8E0"
-                        android:endColor="#B9BEC7" />
+                    <solid android:color="#D4D8E0" />
                 </shape>
             </item>
         </selector>

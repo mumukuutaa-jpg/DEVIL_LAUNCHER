@@ -11,11 +11,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <gradient
-                    android:angle="0"
-                    android:startColor="#9E0611"
-                    android:centerColor="#E50914"
-                    android:endColor="#FF6B76" />
+                <solid android:color="#9E0611" />
             </shape>
         </clip>
     </item>

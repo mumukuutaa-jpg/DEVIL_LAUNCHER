@@ -3,7 +3,7 @@
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />
-            <gradient android:angle="135" android:startColor="#D4D8E0" android:endColor="#BCC1CB" />
+            <solid android:color="#D4D8E0" />
         </shape>
     </item>
     <item android:state_pressed="true">

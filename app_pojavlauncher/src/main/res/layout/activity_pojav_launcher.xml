@@ -80,8 +80,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
         <ImageView android:layout_width="42dp" android:layout_height="42dp" android:contentDescription="@null" android:src="@drawable/cs_logo" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:letterSpacing="0.18" android:text="WELCOME BACK" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:letterSpacing="0.10" android:text="DEVIL LAUNCHER PRO  ·  READY" android:textColor="#FF7A85" android:textSize="9sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:letterSpacing="0.18" android:text="WELCOME BACK" android:textColor="#F4F4F5" android:textSize="16sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:letterSpacing="0.10" android:text="DEVIL LAUNCHER PRO  ·  READY" android:textColor="#DC2626" android:textSize="9sp" android:textStyle="bold" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

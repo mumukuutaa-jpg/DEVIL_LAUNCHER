@@ -5,36 +5,21 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="22dp" />
-            <gradient
-                android:angle="315"
-                android:startColor="#DDFF6A00"
-                android:centerColor="#66B81624"
-                android:endColor="#FF3D1C24" />
+            <solid android:color="#DDFF6A00" />
         </shape>
     </item>
     <!-- Deep void velvet fill -->
     <item android:left="1.25dp" android:top="1.25dp" android:right="1.25dp" android:bottom="1.25dp">
         <shape android:shape="rectangle">
             <corners android:radius="20.75dp" />
-            <gradient
-                android:angle="315"
-                android:startColor="#2C1118"
-                android:centerColor="#170B0F"
-                android:endColor="#0E070A" />
+            <solid android:color="#2C1118" />
         </shape>
     </item>
     <!-- Soft radial ember spotlight glow behind the avatar -->
     <item android:left="1.25dp" android:top="1.25dp" android:right="1.25dp" android:bottom="1.25dp">
         <shape android:shape="rectangle">
             <corners android:radius="20.75dp" />
-            <gradient
-                android:type="radial"
-                android:centerX="0.14"
-                android:centerY="0.45"
-                android:gradientRadius="190dp"
-                android:startColor="#3CFF6A00"
-                android:centerColor="#168F0610"
-                android:endColor="#00000000" />
+            <solid android:color="#3CFF6A00" />
         </shape>
     </item>
 </layer-list>

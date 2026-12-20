@@ -56,7 +56,7 @@
                 android:background="@drawable/vp_round_btn"
                 android:contentDescription="@string/global_back"
                 android:src="@drawable/ic_arrow_back_white"
-                app:tint="#E6E9EF" />
+                app:tint="#F4F4F5" />
 
             <FrameLayout
                 android:layout_width="46dp"
@@ -89,7 +89,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#F4F6F9"
+                    android:textColor="#F4F4F5"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="Sodium" />
@@ -109,7 +109,7 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:maxWidth="160dp"
-                        android:textColor="#9AA0AC"
+                        android:textColor="#9CA3AF"
                         android:textSize="11sp"
                         tools:text="by jellysquid3" />
 
@@ -125,7 +125,7 @@
                         android:paddingTop="2dp"
                         android:paddingEnd="7dp"
                         android:paddingBottom="2dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="#9CA3AF"
                         android:textSize="8.5sp"
                         android:textStyle="bold"
                         tools:text="MODRINTH" />
@@ -149,7 +149,7 @@
                     android:paddingTop="6dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:textColor="#E6E9EF"
+                    android:textColor="#F4F4F5"
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="42 BUILDS"
@@ -161,7 +161,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:indeterminate="true"
-                    android:indeterminateTint="#C9CED8"
+                    android:indeterminateTint="#9CA3AF"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
@@ -190,7 +190,7 @@
                     android:includeFontPadding="false"
                     android:letterSpacing="0.16"
                     android:text="CHANNEL"
-                    android:textColor="#5C6068"
+                    android:textColor="#6B7280"
                     android:textSize="9sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -200,7 +200,7 @@
                     style="@style/VpFilterChip"
                     android:background="@drawable/vp_chip_on"
                     android:text="All"
-                    android:textColor="#141519"
+                    android:textColor="#16161A"
                     tools:ignore="HardcodedText" />
 
                 <TextView
@@ -228,7 +228,7 @@
                     android:layout_marginStart="6dp"
                     android:includeFontPadding="false"
                     android:text="newest first  ·  tap a build to open it"
-                    android:textColor="#5C6068"
+                    android:textColor="#6B7280"
                     android:textSize="10sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
@@ -272,7 +272,7 @@
                 android:background="@drawable/vp_error_card"
                 android:gravity="center"
                 android:padding="18dp"
-                android:textColor="#E8A0A6"
+                android:textColor="#9CA3AF"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -298,7 +298,7 @@
                     android:background="@drawable/vp_round_btn"
                     android:contentDescription="Previous page"
                     android:src="@drawable/ic_chevron_left"
-                    app:tint="#E6E9EF"
+                    app:tint="#F4F4F5"
                     tools:ignore="HardcodedText" />
 
                 <TextView
@@ -311,7 +311,7 @@
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="80dp"
-                    android:textColor="#E6E9EF"
+                    android:textColor="#F4F4F5"
                     android:textSize="10sp"
                     tools:text="PAGE 1 / 4" />
 
@@ -322,7 +322,7 @@
                     android:background="@drawable/vp_round_btn"
                     android:contentDescription="Next page"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#E6E9EF"
+                    app:tint="#F4F4F5"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
         </FrameLayout>

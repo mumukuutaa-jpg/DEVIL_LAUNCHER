@@ -15,7 +15,7 @@
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.06"
         android:text="INVITE TO WORLD"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="15sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -27,7 +27,7 @@
         android:layout_marginTop="6dp"
         android:lineSpacingMultiplier="1.2"
         android:text="Singleplayer invite-only. Your friend can Accept to auto-join this address in Minecraft."
-        android:textColor="#BFAAB0"
+        android:textColor="#9CA3AF"
         android:textSize="10.5sp"
         tools:ignore="HardcodedText" />
 
@@ -38,7 +38,7 @@
         android:fontFamily="monospace"
         android:letterSpacing="0.1"
         android:text="WORLD NAME"
-        android:textColor="#FF6B76"
+        android:textColor="#DC2626"
         android:textSize="8sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText,SmallSp" />
@@ -53,8 +53,8 @@
         android:inputType="textCapWords"
         android:maxLines="1"
         android:paddingHorizontal="12dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#856A72"
+        android:textColor="#F4F4F5"
+        android:textColorHint="#6B7280"
         android:textSize="12sp"
         tools:ignore="Autofill,HardcodedText" />
 
@@ -65,7 +65,7 @@
         android:fontFamily="monospace"
         android:letterSpacing="0.1"
         android:text="LAN / TUNNEL ADDRESS (FROM MINECRAFT OPEN TO LAN)"
-        android:textColor="#FF6B76"
+        android:textColor="#DC2626"
         android:textSize="8sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText,SmallSp" />
@@ -81,8 +81,8 @@
         android:inputType="textUri"
         android:maxLines="1"
         android:paddingHorizontal="12dp"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#856A72"
+        android:textColor="#F4F4F5"
+        android:textColorHint="#6B7280"
         android:textSize="12sp"
         tools:ignore="Autofill,HardcodedText" />
 
@@ -93,7 +93,7 @@
         android:fontFamily="monospace"
         android:lineSpacingMultiplier="1.2"
         android:text="For internet play, use a tunnel/relay address. Local LAN only works on the same Wi-Fi/network."
-        android:textColor="#A88F96"
+        android:textColor="#9CA3AF"
         android:textSize="8sp"
         tools:ignore="HardcodedText,SmallSp" />
 
@@ -102,7 +102,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="#FF6B76"
+        android:textColor="#DC2626"
         android:textSize="10sp"
         android:visibility="gone"
         tools:ignore="HardcodedText" />
@@ -117,14 +117,14 @@
         <TextView
             android:id="@+id/dlg_world_invite_cancel"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_devil_chip_subtle"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="16dp"
             android:text="CANCEL"
-            android:textColor="#E5D2D7"
+            android:textColor="#F4F4F5"
             android:textSize="9.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -132,7 +132,7 @@
         <TextView
             android:id="@+id/dlg_world_invite_send"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
@@ -140,7 +140,7 @@
             android:gravity="center"
             android:paddingHorizontal="16dp"
             android:text="SEND INVITE"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="9.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />

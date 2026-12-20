@@ -58,7 +58,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="#F4F6F9"
+                android:textColor="#F4F4F5"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
                 tools:text="sodium-fabric-0.6.0-beta.1" />
@@ -75,8 +75,8 @@
                 android:paddingTop="3dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
-                android:text="★ RECOMMENDED"
-                android:textColor="#141519"
+                android:text="RECOMMENDED"
+                android:textColor="#16161A"
                 android:textSize="8.5sp"
                 android:textStyle="bold"
                 android:visibility="gone"
@@ -113,7 +113,7 @@
                 android:paddingEnd="7dp"
                 android:paddingBottom="3dp"
                 android:text="Fabric"
-                android:textColor="#D2D6DE"
+                android:textColor="#9CA3AF"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 android:visibility="gone"
@@ -132,8 +132,8 @@
                 android:paddingTop="3dp"
                 android:paddingEnd="7dp"
                 android:paddingBottom="3dp"
-                android:text="✓ Compatible"
-                android:textColor="#D2D6DE"
+                android:text="Compatible"
+                android:textColor="#9CA3AF"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -154,7 +154,7 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
-                android:textColor="#E6E9EF"
+                android:textColor="#F4F4F5"
                 android:textSize="9sp"
                 tools:text="1.21.1" />
         </LinearLayout>

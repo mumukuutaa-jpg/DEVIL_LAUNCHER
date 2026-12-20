@@ -42,8 +42,8 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="Alex#4821"
-                android:textColor="#FFFFFF"
+                android:text="Alex#23232A"
+                android:textColor="#F4F4F5"
                 android:textSize="12.5sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -66,7 +66,7 @@
             android:fontFamily="monospace"
             android:maxLines="1"
             android:text="Wants to be your friend"
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="8.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -82,7 +82,7 @@
         android:letterSpacing="0.05"
         android:paddingHorizontal="10dp"
         android:text="ACCEPT"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -99,7 +99,7 @@
         android:letterSpacing="0.05"
         android:paddingHorizontal="9dp"
         android:text="DECLINE"
-        android:textColor="#FF7A85"
+        android:textColor="#DC2626"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />

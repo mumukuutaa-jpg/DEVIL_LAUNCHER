@@ -23,7 +23,7 @@
         <TextView
             android:id="@+id/mk_back"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="48dp"
             android:background="@drawable/au9_btn_ghost"
             android:clickable="true"
             android:focusable="true"
@@ -32,7 +32,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#F5ECEE"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             tools:ignore="HardcodedText" />
 
@@ -55,7 +55,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.14"
                 android:text="MARKETPLACE"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -64,7 +64,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="COMMUNITY CONTROLS  ·  DEVIL COIN SHOP"
-                android:textColor="#C9B2B8"
+                android:textColor="#9CA3AF"
                 android:textSize="8sp"
                 tools:ignore="HardcodedText,SmallSp" />
         </LinearLayout>
@@ -77,7 +77,7 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:text="0 COINS"
-            android:textColor="#FFD76B"
+            android:textColor="#F59E0B"
             android:textSize="9.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -85,7 +85,7 @@
         <TextView
             android:id="@+id/mk_daily_btn"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
+            android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
@@ -93,7 +93,7 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:text="DAILY"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="9sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -110,7 +110,7 @@
         <TextView
             android:id="@+id/mk_tab_controls"
             android:layout_width="0dp"
-            android:layout_height="31dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="@drawable/bg_devil_tab"
             android:clickable="true"
@@ -118,7 +118,7 @@
             android:gravity="center"
             android:letterSpacing="0.08"
             android:text="CONTROLS"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -126,7 +126,7 @@
         <TextView
             android:id="@+id/mk_tab_shop"
             android:layout_width="0dp"
-            android:layout_height="31dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_devil_tab"
@@ -135,7 +135,7 @@
             android:gravity="center"
             android:letterSpacing="0.08"
             android:text="COIN SHOP"
-            android:textColor="#D9C3C9"
+            android:textColor="#9CA3AF"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -170,15 +170,15 @@
                 android:inputType="textCapCharacters"
                 android:maxLines="1"
                 android:paddingHorizontal="10dp"
-                android:textColor="#F5ECEE"
-                android:textColorHint="#8B7078"
+                android:textColor="#F4F4F5"
+                android:textColorHint="#6B7280"
                 android:textSize="10sp"
                 tools:ignore="HardcodedText" />
 
             <TextView
                 android:id="@+id/mk_redeem_btn"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_devil_button_primary"
                 android:clickable="true"
@@ -186,7 +186,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="12dp"
                 android:text="REDEEM"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -206,7 +206,7 @@
                 android:background="@drawable/bg_devil_button_primary"
                 android:gravity="center"
                 android:text="UPLOAD .JSON"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="8.5sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -220,7 +220,7 @@
                 android:background="@drawable/bg_devil_chip_subtle"
                 android:gravity="center"
                 android:text="IMPORT"
-                android:textColor="#E5D2D7"
+                android:textColor="#F4F4F5"
                 android:textSize="8.5sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -234,7 +234,7 @@
                 android:background="@drawable/bg_devil_chip_subtle"
                 android:gravity="center"
                 android:text="EXPORT"
-                android:textColor="#E5D2D7"
+                android:textColor="#F4F4F5"
                 android:textSize="8.5sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -247,7 +247,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="No community layouts yet — upload the first one."
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="10sp"
             android:visibility="gone"
             tools:ignore="HardcodedText" />
@@ -293,7 +293,7 @@
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.14"
                     android:text="LIVE NAME PREVIEW"
-                    android:textColor="#C9B2B8"
+                    android:textColor="#9CA3AF"
                     android:textSize="8.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -305,8 +305,8 @@
                     android:layout_marginTop="3dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Player#0000"
-                    android:textColor="#FFFFFF"
+                    android:text="Player#00000000"
+                    android:textColor="#F4F4F5"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -317,7 +317,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="No name color equipped"
-                    android:textColor="#AE969D"
+                    android:textColor="#9CA3AF"
                     android:textSize="9sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>

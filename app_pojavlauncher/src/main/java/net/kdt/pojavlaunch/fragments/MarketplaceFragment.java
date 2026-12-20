@@ -202,11 +202,11 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
         boolean controls = tab == TAB_CONTROLS;
         if (mTabControls != null) {
             mTabControls.setSelected(controls);
-            mTabControls.setTextColor(controls ? 0xFFFFFFFF : 0xFFD9C3C9);
+            mTabControls.setTextColor(controls ? 0xFFF4F4F5 : 0xFF9CA3AF);
         }
         if (mTabShop != null) {
             mTabShop.setSelected(!controls);
-            mTabShop.setTextColor(controls ? 0xFFD9C3C9 : 0xFFFFFFFF);
+            mTabShop.setTextColor(controls ? 0xFF9CA3AF : 0xFFF4F4F5);
         }
         if (mPaneControls != null) mPaneControls.setVisibility(controls ? View.VISIBLE : View.GONE);
         if (mPaneShop != null) mPaneShop.setVisibility(controls ? View.GONE : View.VISIBLE);
@@ -266,7 +266,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
         if (mPreviewName == null) return;
         mPreviewKey = key;
         Integer argb = FirebaseMarketplaceRepository.colorArgb(key);
-        mPreviewName.setTextColor(argb == null ? 0xFFFFFFFF : argb);
+        mPreviewName.setTextColor(argb == null ? 0xFFF4F4F5 : argb);
         FirebaseMarketplaceRepository.ShopColor c = FirebaseMarketplaceRepository.colorByKey(key);
         if (mPreviewHint != null) {
             mPreviewHint.setText(c == null ? "No name color equipped" : "Equipped: " + c.label);
@@ -713,7 +713,7 @@ int tab = args == null ? TAB_CONTROLS : args.getInt(ARG_TAB, TAB_CONTROLS);
             h.name.setText(c.label);
             h.price.setText(c.priceLabel() + " coins");
             h.status.setText(active ? "EQUIPPED" : owned ? "OWNED" : "LOCKED");
-            h.status.setTextColor(active ? 0xFFFF6B76 : owned ? 0xFF8BE9A1 : 0xFFAE969D);
+            h.status.setTextColor(active ? 0xFFDC2626 : owned ? 0xFF22C55E : 0xFF6B7280);
             h.buy.setVisibility(owned ? View.GONE : View.VISIBLE);
             h.buy.setEnabled(mCoins >= c.price);
             h.buy.setAlpha(mCoins >= c.price ? 1f : 0.45f);

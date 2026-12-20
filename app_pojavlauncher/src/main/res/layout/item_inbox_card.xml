@@ -41,7 +41,7 @@
             android:fontFamily="monospace"
             android:letterSpacing="0.12"
             android:text="FRIEND REQUEST"
-            android:textColor="#FF6B76"
+            android:textColor="#DC2626"
             android:textSize="7.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText,SmallSp" />
@@ -61,8 +61,8 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="Player#1234"
-                android:textColor="#FFFFFF"
+                android:text="Player#23232A"
+                android:textColor="#F4F4F5"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -84,7 +84,7 @@
             android:ellipsize="end"
             android:maxLines="3"
             android:text="wants to be your friend."
-            android:textColor="#BFAAB0"
+            android:textColor="#9CA3AF"
             android:textSize="9.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -104,7 +104,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="ACCEPT"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="8.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -119,7 +119,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="DECLINE"
-            android:textColor="#FF7A85"
+            android:textColor="#DC2626"
             android:textSize="8.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />

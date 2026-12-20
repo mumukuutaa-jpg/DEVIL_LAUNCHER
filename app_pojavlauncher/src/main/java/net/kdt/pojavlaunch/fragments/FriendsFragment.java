@@ -264,7 +264,7 @@ public class FriendsFragment extends Fragment {
         btnFavFilter.setOnClickListener(v -> {
             mFavsOnly = !mFavsOnly;
             btnFavFilter.setSelected(mFavsOnly);
-            btnFavFilter.setTextColor(mFavsOnly ? Color.WHITE : 0xFFE5D2D7);
+            btnFavFilter.setTextColor(mFavsOnly ? 0xFFF4F4F5 : 0xFF9CA3AF);
             applyFilter();
         });
 
@@ -374,7 +374,7 @@ public class FriendsFragment extends Fragment {
         if (ids.size() > shown) {
             TextView more = new TextView(requireContext());
             more.setText("+" + (ids.size() - shown));
-            more.setTextColor(0xFFFF8A93);
+            more.setTextColor(0xFFDC2626);
             more.setTextSize(8.5f);
             more.setGravity(android.view.Gravity.CENTER_VERTICAL);
             mBadgeStrip.addView(more);
@@ -387,9 +387,9 @@ public class FriendsFragment extends Fragment {
         mTabMultiplayer.setSelected(idx == 1);
         mTabVoice.setSelected(idx == 2);
         if (mTabInbox != null) mTabInbox.setSelected(idx == 3);
-        mTabFriends.setTextColor(idx == 0 ? Color.WHITE : 0xFFD9C3C9);
-        mTabMultiplayer.setTextColor(idx == 1 ? Color.WHITE : 0xFFD9C3C9);
-        mTabVoice.setTextColor(idx == 2 ? Color.WHITE : 0xFFD9C3C9);
+        mTabFriends.setTextColor(idx == 0 ? 0xFFF4F4F5 : 0xFF9CA3AF);
+        mTabMultiplayer.setTextColor(idx == 1 ? 0xFFF4F4F5 : 0xFF9CA3AF);
+        mTabVoice.setTextColor(idx == 2 ? 0xFFF4F4F5 : 0xFF9CA3AF);
 
         mPaneFriends.setVisibility(idx == 0 ? View.VISIBLE : View.GONE);
         mPaneMultiplayer.setVisibility(idx == 1 ? View.VISIBLE : View.GONE);
@@ -517,13 +517,13 @@ public class FriendsFragment extends Fragment {
     private void renderWorldShareState() {
         if (mWorldShareToggle != null) {
             mWorldShareToggle.setText(mAllowFriendsJoin ? "ON" : "OFF");
-            mWorldShareToggle.setTextColor(mAllowFriendsJoin ? 0xFF86EFAC : 0xFFFF9C9C);
+            mWorldShareToggle.setTextColor(mAllowFriendsJoin ? 0xFF22C55E : 0xFF9CA3AF);
         }
         if (mWorldShareStatus != null) {
             mWorldShareStatus.setText(mAllowFriendsJoin
                     ? "ON · friends can see your join address"
                     : "OFF · friends cannot see a Join button");
-            mWorldShareStatus.setTextColor(mAllowFriendsJoin ? 0xFF86EFAC : 0xFFA88F96);
+            mWorldShareStatus.setTextColor(mAllowFriendsJoin ? 0xFF22C55E : 0xFF9CA3AF);
         }
     }
 
@@ -588,13 +588,13 @@ public class FriendsFragment extends Fragment {
             String st = invite.status == null ? "pending" : invite.status.toUpperCase(Locale.ROOT);
             status.setText(st);
             if (invite.isPending()) {
-                status.setTextColor(0xFFFFBA75);
+                status.setTextColor(0xFFF59E0B);
                 actions.setVisibility(View.VISIBLE);
                 accept.setOnClickListener(v -> respondToWorldInvite(invite, true));
                 decline.setOnClickListener(v -> respondToWorldInvite(invite, false));
             } else {
                 actions.setVisibility(View.GONE);
-                status.setTextColor(FirebaseWorldInviteManager.STATUS_ACCEPTED.equalsIgnoreCase(invite.status) ? 0xFF86EFAC : 0xFFFF9C9C);
+                status.setTextColor(FirebaseWorldInviteManager.STATUS_ACCEPTED.equalsIgnoreCase(invite.status) ? 0xFF22C55E : 0xFFDC2626);
             }
             mWorldInvitesContainer.addView(row);
             shown++;
@@ -797,7 +797,7 @@ public class FriendsFragment extends Fragment {
         if (mMicStatusBadge == null || !isAdded()) return;
         boolean ok = hasMicPermission();
         mMicStatusBadge.setText(ok ? "GRANTED" : "NOT GRANTED");
-        mMicStatusBadge.setTextColor(ok ? 0xFF86EFAC : 0xFFFFBA75);
+        mMicStatusBadge.setTextColor(ok ? 0xFF22C55E : 0xFFF59E0B);
         if (mBtnMicPerm != null) {
             mBtnMicPerm.setText(ok ? "MICROPHONE READY  ✓" : "ENABLE MICROPHONE ACCESS");
         }
@@ -1375,7 +1375,7 @@ public class FriendsFragment extends Fragment {
             bindPresence(h, f);
 
             h.btnFav.setText(f.favorite ? "★" : "☆");
-            h.btnFav.setTextColor(f.favorite ? 0xFFFFBA52 : 0xFFC9B2B8);
+            h.btnFav.setTextColor(f.favorite ? 0xFFF59E0B : 0xFF9CA3AF);
 
             FirebaseWorldInviteManager.WorldStatus ws = mFriendWorldStatuses.get(f.uid);
             final boolean canJoinWorld = ws != null && ws.isJoinable();

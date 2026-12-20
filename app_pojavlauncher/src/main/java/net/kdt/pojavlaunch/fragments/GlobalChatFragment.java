@@ -312,7 +312,7 @@ public class GlobalChatFragment extends Fragment {
             if (TextUtils.isEmpty(sender)) sender = "Player";
             String time = formatTime(msg.timestamp);
             h.meta.setText((mine ? "YOU" : sender) + (time.isEmpty() ? "" : " · " + time));
-            h.meta.setTextColor(parseColorSafe(msg.nameColor, Color.parseColor("#E8A0A9")));
+            h.meta.setTextColor(parseColorSafe(msg.nameColor, Color.parseColor("#9CA3AF")));
             h.text.setText(msg.text);
             RoleBadgeUi.bind(h.roleIcon, msg.uid, null);
         }

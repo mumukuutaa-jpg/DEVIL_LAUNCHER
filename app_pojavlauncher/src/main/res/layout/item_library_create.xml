@@ -1,39 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — dashed crimson "New Instance" chip matching card proportions. -->
+<!-- Library "New instance" card (flat matte). ID preserved. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/lib_create_root"
-    android:layout_width="192dp"
-    android:layout_height="54dp"
-    android:layout_marginHorizontal="4dp"
+    android:layout_width="176dp"
+    android:layout_height="56dp"
+    android:layout_marginEnd="10dp"
     android:background="@drawable/bg_lh_create_card"
-    android:clipToOutline="true"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:foreground="@drawable/bg_s4_ripple_row">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:gravity="center">
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp">
 
         <ImageView
-            android:layout_width="17dp"
-            android:layout_height="17dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:src="@drawable/ic_add"
-            app:tint="#FF6B76"
+            android:tint="#DC2626"
             android:contentDescription="@null" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="New Instance"
-            android:textColor="#FF858F"
+            android:layout_marginStart="10dp"
+            android:text="@string/lh_instance_new"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="#F4F4F5"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:letterSpacing="0.04"
+            android:fontFamily="@font/misans"
             android:includeFontPadding="false" />
     </LinearLayout>
 </FrameLayout>

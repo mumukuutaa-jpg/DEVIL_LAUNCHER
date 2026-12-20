@@ -2,12 +2,6 @@
 <!-- DEVIL LAUNCHER PRO — crimson-framed obsidian mark tile behind the "D" logo. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="10dp" />
-    <gradient
-        android:type="radial"
-        android:centerX="0.5"
-        android:centerY="0.5"
-        android:gradientRadius="26dp"
-        android:startColor="#4AE50914"
-        android:endColor="#FF0D070A" />
+    <solid android:color="#4AE50914" />
     <stroke android:width="1dp" android:color="#80E50914" />
 </shape>

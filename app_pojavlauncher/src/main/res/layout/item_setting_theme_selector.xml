@@ -26,7 +26,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_settings_experimental"
-                app:tint="#C9CED8" />
+                app:tint="#9CA3AF" />
         </FrameLayout>
 
         <LinearLayout
@@ -41,14 +41,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Accent palette"
-                android:textColor="#F4F6F9"
+                android:textColor="#F4F4F5"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tap a swatch — the launcher restarts with it"
-                android:textColor="#7F8593"
+                android:textColor="#6B7280"
                 android:textSize="10.5sp" />
         </LinearLayout>
     </LinearLayout>

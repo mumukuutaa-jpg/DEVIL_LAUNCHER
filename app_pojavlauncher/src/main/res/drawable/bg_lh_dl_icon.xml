@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Glowing crimson disc behind the download glyph. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient
-        android:type="linear"
-        android:angle="135"
-        android:startColor="#FF3B4A"
-        android:endColor="#B50713" />
+    <solid android:color="#FF3B4A" />
     <stroke android:width="0.75dp" android:color="#66FF9EA5" />
 </shape>

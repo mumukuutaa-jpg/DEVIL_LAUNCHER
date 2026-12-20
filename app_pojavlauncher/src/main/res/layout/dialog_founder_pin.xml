@@ -2,39 +2,48 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_glass_dialog"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="20dp">
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:text="Founder Access"
-        android:textColor="#FFF1F2F5"
-        android:textSize="17sp"
+        android:text="FOUNDER ACCESS"
+        android:textColor="#6B7280"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Enter panel PIN"
+        android:textColor="#F4F4F5"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Enter the founder PIN to continue."
-        android:textColor="#FFB9A7AE"
-        android:textSize="12.5sp" />
+        android:text="Restricted area. Authorized founder access only."
+        android:textColor="#9CA3AF"
+        android:textSize="12sp" />
 
     <EditText
         android:id="@+id/founder_pin_input"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/bg_profile_editor_card_new"
-        android:fontFamily="monospace"
+        android:background="@drawable/bg_lh_input"
+        android:gravity="center_vertical"
         android:hint="PIN"
-        android:imeOptions="actionDone"
-        android:inputType="textPassword"
-        android:maxLines="1"
-        android:padding="12dp"
-        android:textColor="#FFFFFFFF"
-        android:textColorHint="#FF8A8F98"
-        android:textSize="14sp" />
+        android:inputType="numberPassword"
+        android:maxLength="4"
+        android:paddingHorizontal="14dp"
+        android:textColor="#F4F4F5"
+        android:textColorHint="#6B7280"
+        android:textSize="15sp" />
 </LinearLayout>

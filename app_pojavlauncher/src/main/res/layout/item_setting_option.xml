@@ -27,7 +27,7 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             android:src="@drawable/ic_menu_settings"
-            app:tint="#C9CED8" />
+            app:tint="#9CA3AF" />
     </FrameLayout>
 
     <LinearLayout
@@ -45,7 +45,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:textColor="#F4F6F9"
+            android:textColor="#F4F4F5"
             android:textSize="13sp" />
 
         <TextView
@@ -55,7 +55,7 @@
             android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="#7F8593"
+            android:textColor="#6B7280"
             android:textSize="10.5sp" />
     </LinearLayout>
 

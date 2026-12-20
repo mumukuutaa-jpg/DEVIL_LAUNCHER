@@ -22,12 +22,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <gradient
-                    android:type="linear"
-                    android:angle="0"
-                    android:startColor="#8F0610"
-                    android:centerColor="#E50914"
-                    android:endColor="#FF8A93" />
+                <solid android:color="#8F0610" />
             </shape>
         </clip>
     </item>

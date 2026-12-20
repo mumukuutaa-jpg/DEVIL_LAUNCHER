@@ -21,8 +21,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Player#0000 invited you"
-            android:textColor="#FFFFFF"
+            android:text="Player#00000000 invited you"
+            android:textColor="#F4F4F5"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -34,7 +34,7 @@
             android:layout_marginTop="2dp"
             android:fontFamily="monospace"
             android:text="World · 192.168.1.5:45678"
-            android:textColor="#BFAAB0"
+            android:textColor="#9CA3AF"
             android:textSize="8.5sp"
             tools:ignore="HardcodedText,SmallSp" />
 
@@ -45,7 +45,7 @@
             android:layout_marginTop="4dp"
             android:fontFamily="monospace"
             android:text="PENDING"
-            android:textColor="#FFBA75"
+            android:textColor="#F59E0B"
             android:textSize="7.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText,SmallSp" />
@@ -68,7 +68,7 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:text="ACCEPT"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="8.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -84,7 +84,7 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:text="DECLINE"
-            android:textColor="#FF9C9C"
+            android:textColor="#DC2626"
             android:textSize="8.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />

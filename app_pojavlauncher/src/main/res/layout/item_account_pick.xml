@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Account picker row (popup only). Ids are the contract mcAccountSpinner.bindAccount()
-  reads: account_row, account_head, account_name, account_badge, account_subtitle,
-  account_check, delete_account_button — keep them.
--->
+<!-- Account row (flat matte). IDs preserved for mcAccountSpinner. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/account_row"
     android:layout_width="match_parent"
-    android:layout_height="68dp"
-    android:layout_marginBottom="7dp"
+    android:layout_height="wrap_content"
+    android:minHeight="68dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
     android:background="@drawable/acc_row"
+    android:clickable="true"
+    android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="10dp"
-    android:paddingEnd="6dp">
+    android:paddingEnd="8dp">
 
     <FrameLayout
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="@drawable/acc_head_ring">
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/acc_head_ring"
+        android:padding="2dp">
 
         <ImageView
             android:id="@+id/account_head"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:scaleType="fitCenter" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_settings_account" />
     </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
         android:layout_weight="1"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="8dp"
         android:orientation="vertical">
 
         <LinearLayout
@@ -45,68 +45,71 @@
 
             <TextView
                 android:id="@+id/account_name"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/misans"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="#F4F6F9"
-                android:textSize="13sp" />
+                android:text="Player"
+                android:textColor="#F4F4F5"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/account_badge"
                 android:layout_width="wrap_content"
-                android:layout_height="18dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:background="@drawable/acc_badge"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
+                android:fontFamily="@font/misans"
                 android:includeFontPadding="false"
-                android:letterSpacing="0.10"
-                android:paddingHorizontal="7dp"
-                android:textColor="#C9CED8"
-                android:textSize="7sp"
-                tools:ignore="SmallSp" />
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="LOCAL"
+                android:textAllCaps="true"
+                android:textColor="#9CA3AF"
+                android:textSize="9sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/account_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/misans"
             android:includeFontPadding="false"
-            android:letterSpacing="0.04"
             android:maxLines="1"
-            android:textColor="#8A909C"
-            android:textSize="8.5sp" />
+            android:text="@string/acc_offline"
+            android:textColor="#6B7280"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/account_check"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/acc_check"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="2dp"
+        android:fontFamily="@font/misans"
         android:includeFontPadding="false"
-        android:text="✓"
-        android:textColor="#141519"
-        android:textSize="12sp"
-        android:visibility="gone"
-        tools:ignore="HardcodedText" />
+        android:text="•"
+        android:textColor="#DC2626"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <ImageView
         android:id="@+id/delete_account_button"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="2dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@null"
-        android:padding="10dp"
+        android:clickable="true"
+        android:contentDescription="@string/delete_account_button"
+        android:focusable="true"
+        android:padding="12dp"
         android:src="@drawable/ic_menu_delete_forever"
-        android:tint="#6B717D" />
+        android:tint="#6B7280" />
 </LinearLayout>

@@ -207,8 +207,8 @@ public class ChatsFragment extends Fragment {
         mTab = tab;
         mTabDirect.setSelected(tab == TAB_DIRECT);
         mTabGroups.setSelected(tab == TAB_GROUPS);
-        mTabDirect.setTextColor(tab == TAB_DIRECT ? Color.WHITE : 0xFFD9C3C9);
-        mTabGroups.setTextColor(tab == TAB_GROUPS ? Color.WHITE : 0xFFD9C3C9);
+        mTabDirect.setTextColor(tab == TAB_DIRECT ? 0xFFF4F4F5 : 0xFF9CA3AF);
+        mTabGroups.setTextColor(tab == TAB_GROUPS ? 0xFFF4F4F5 : 0xFF9CA3AF);
         applyFilter();
     }
 
@@ -416,7 +416,7 @@ public class ChatsFragment extends Fragment {
 
         final TextView loading = new TextView(requireContext());
         loading.setText("Loading your friends…");
-        loading.setTextColor(0xFFA88F96);
+        loading.setTextColor(0xFF9CA3AF);
         loading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         loading.setPadding(0, dp(10), 0, dp(10));
         memberBox.addView(loading);
@@ -491,7 +491,7 @@ public class ChatsFragment extends Fragment {
                             TextView empty = new TextView(requireContext());
                             empty.setText("No accepted friends yet. Add friends in the "
                                     + "Friends hub, then come back to chat.");
-                            empty.setTextColor(0xFFA88F96);
+                            empty.setTextColor(0xFF9CA3AF);
                             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
                             empty.setPadding(0, dp(7), 0, dp(7));
                             memberBox.addView(empty);
@@ -500,7 +500,7 @@ public class ChatsFragment extends Fragment {
                         for (FirebaseSocialManager.FriendEntry friend : friends) {
                             CheckBox box = new CheckBox(requireContext());
                             box.setText(FirebaseSocialManager.displayNameWithoutTag(friend.displayName()));
-                            box.setTextColor(0xFFF0DCE0);
+                            box.setTextColor(0xFFF4F4F5);
                             box.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
                             box.setPadding(0, dp(6), 0, dp(6));
                             box.setTag(friend);

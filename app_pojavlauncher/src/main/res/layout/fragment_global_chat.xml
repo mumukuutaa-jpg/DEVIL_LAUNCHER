@@ -18,7 +18,7 @@
         <TextView
             android:id="@+id/global_chat_back"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="48dp"
             android:background="@drawable/au9_btn_ghost"
             android:clickable="true"
             android:focusable="true"
@@ -27,7 +27,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#F5ECEE"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             tools:ignore="HardcodedText" />
 
@@ -50,7 +50,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.12"
                 android:text="GLOBAL CHAT  ·  LIVE"
-                android:textColor="#C9B2B8"
+                android:textColor="#9CA3AF"
                 android:textSize="9.5sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -61,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="Connecting…"
-                android:textColor="#86EFAC"
+                android:textColor="#22C55E"
                 android:textSize="7.5sp"
                 tools:ignore="HardcodedText,SmallSp" />
         </LinearLayout>
@@ -74,7 +74,7 @@
             android:gravity="center"
             android:paddingHorizontal="9dp"
             android:text="RTDB"
-            android:textColor="#FF9C9C"
+            android:textColor="#DC2626"
             android:textSize="7.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText,SmallSp" />
@@ -106,7 +106,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🌐"
+                android:text=""
                 android:textSize="34sp"
                 tools:ignore="HardcodedText" />
 
@@ -116,7 +116,7 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Global chat is quiet"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -127,7 +127,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:text="Be the first to say hi. Messages sync live for everyone."
-                android:textColor="#A88F96"
+                android:textColor="#9CA3AF"
                 android:textSize="10sp"
                 tools:ignore="HardcodedText" />
         </LinearLayout>
@@ -136,7 +136,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#12090B"
+        android:background="#121215"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingHorizontal="12dp"
@@ -150,7 +150,7 @@
             android:layout_marginBottom="4dp"
             android:fontFamily="monospace"
             android:text="Cooldown 2s"
-            android:textColor="#FFBA75"
+            android:textColor="#F59E0B"
             android:textSize="8sp"
             android:visibility="gone"
             tools:ignore="HardcodedText,SmallSp" />
@@ -173,15 +173,15 @@
                 android:maxLength="250"
                 android:maxLines="4"
                 android:paddingHorizontal="12dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#856A72"
+                android:textColor="#F4F4F5"
+                android:textColorHint="#6B7280"
                 android:textSize="11.5sp"
                 tools:ignore="Autofill,HardcodedText" />
 
             <TextView
                 android:id="@+id/global_chat_send"
                 android:layout_width="wrap_content"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="7dp"
                 android:background="@drawable/bg_devil_button_primary"
                 android:clickable="true"
@@ -190,7 +190,7 @@
                 android:letterSpacing="0.08"
                 android:paddingHorizontal="18dp"
                 android:text="SEND"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -202,7 +202,7 @@
             android:layout_marginTop="5dp"
             android:fontFamily="monospace"
             android:text="Max 250 chars · 2s cooldown · Your Coin Shop name color shows here"
-            android:textColor="#7D626A"
+            android:textColor="#6B7280"
             android:textSize="7.5sp"
             tools:ignore="HardcodedText,SmallSp" />
     </LinearLayout>

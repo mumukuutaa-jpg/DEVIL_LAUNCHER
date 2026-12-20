@@ -108,20 +108,16 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         super.onSizeChanged(w, h, oldw, oldh);
         mRect.set(0.5f, 0.5f, w - 0.5f, h - 0.5f);
         mRoundPath.reset();
-        mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
+        float r = dp(8f);
+        mRoundPath.addRoundRect(mRect, r, r, Path.Direction.CW);
 
-        mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFFFF2B3A, 0xFFE50914, 0xFF8B050F},
-                new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
-        mSheenGradient = new LinearGradient(0, 0, w * 0.34f, h,
-                new int[]{0x00FFFFFF, 0x66FFE0E3, 0x00FFFFFF},
-                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
-        mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
-                new int[]{0x00FF2A3B, 0x77FF6B76, 0xCCFFD2D6, 0x77FF6B76, 0x00FF2A3B},
-                new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
-        mBasePaint.setShader(mBaseGradient);
-        mSheenPaint.setShader(mSheenGradient);
-        mWavePaint.setShader(mWaveGradient);
+        mBaseGradient = null;
+        mSheenGradient = null;
+        mWaveGradient = null;
+        mBasePaint.setShader(null);
+        mSheenPaint.setShader(null);
+        mWavePaint.setShader(null);
+        mBasePaint.setColor(0xFFDC2626);
     }
 
     /** Immediate premium launch morph. Call before dispatching LAUNCH_GAME. */
@@ -172,7 +168,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             android.widget.ImageView icon = (android.widget.ImageView) getChildAt(0);
             icon.setImageResource(stop ? net.kdt.pojavlaunch.R.drawable.ic_stop_square
                     : net.kdt.pojavlaunch.R.drawable.ic_play_arrow);
-            icon.setColorFilter(stop ? 0xFFFF6B76 : 0xFFFFFFFF);
+            icon.setColorFilter(0xFFF4F4F5);
         }
         invalidate();
     }
@@ -307,47 +303,18 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        int save = canvas.save();
-        canvas.clipPath(mRoundPath);
-        if (mStopMode) {
-            mBasePaint.setShader(null);
-            mBasePaint.setColor(0xFF280B10);
-        }
+        // Flat matte button (no gradients/glow). Keep launch/stop state colors only.
+        mBasePaint.setShader(null);
+        mBasePaint.setColor(mStopMode ? 0xFF1C1C22 : (isPressed() ? 0xFFB91C1C : 0xFFDC2626));
         canvas.drawPath(mRoundPath, mBasePaint);
-        if (mStopMode) mBasePaint.setShader(mBaseGradient);
-
-        // Idle sheen: a quiet diagonal sweep; runs only while visible.
-        float sheenX = (-0.35f + mIdleFraction * 1.7f) * getWidth();
-        canvas.save();
-        canvas.translate(sheenX, 0);
-        canvas.skew(-0.25f, 0f);
-        canvas.drawRect(-getWidth() * 0.25f, 0, getWidth() * 0.5f, getHeight(), mSheenPaint);
-        canvas.restore();
-
-        if (mLaunching) {
-            // Premium horizontal wave: progress-like motion, not a circular download.
-            canvas.save();
-            canvas.translate((mLaunchFraction - 0.5f) * getWidth(), 0);
-            canvas.drawRect(-getWidth(), 0, getWidth(), getHeight(), mWavePaint);
-            canvas.restore();
-        }
-        canvas.restoreToCount(save);
 
         // Child content (icon/text).
         super.dispatchDraw(canvas);
 
-        // Glow + edge highlight above content.
-        if (mLaunching) {
-            float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x66FF2A3B);
-            mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.4f));
-            canvas.drawPath(mRoundPath, mStrokePaint);
-        }
-        mStrokePaint.setColor(mStopMode ? 0xFFFF5C69 : mLaunching ? 0xCCFF9EA5 : 0x80FF8A93);
-        mStrokePaint.setStrokeWidth(dp(1.25f));
-        canvas.drawPath(mRoundPath, mStrokePaint);
-
-        drawParticles(canvas);
+        // Subtle flat stroke for definition.
+        mStrokePaint.setColor(mStopMode ? 0xFFDC2626 : 0x00000000);
+        mStrokePaint.setStrokeWidth(dp(1f));
+        if (mStopMode) canvas.drawPath(mRoundPath, mStrokePaint);
     }
 
     private void spawnParticles() {

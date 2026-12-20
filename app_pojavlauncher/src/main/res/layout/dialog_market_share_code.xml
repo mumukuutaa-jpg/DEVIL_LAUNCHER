@@ -14,7 +14,7 @@
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.12"
         android:text="SHARE CODE"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="12sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -27,7 +27,7 @@
         android:fontFamily="monospace"
         android:gravity="center"
         android:text="DV-XXXX"
-        android:textColor="#FFD76B"
+        android:textColor="#F59E0B"
         android:textSize="24sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -38,7 +38,7 @@
         android:layout_marginTop="4dp"
         android:gravity="center"
         android:text="Friends can redeem this in Marketplace → Controls"
-        android:textColor="#AE969D"
+        android:textColor="#9CA3AF"
         android:textSize="9sp"
         tools:ignore="HardcodedText" />
 
@@ -51,14 +51,14 @@
         <TextView
             android:id="@+id/dsc_copy"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:text="COPY"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -66,7 +66,7 @@
         <TextView
             android:id="@+id/dsc_share"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:layout_marginStart="7dp"
             android:layout_weight="1"
             android:background="@drawable/bg_devil_chip_subtle"
@@ -74,7 +74,7 @@
             android:focusable="true"
             android:gravity="center"
             android:text="SHARE"
-            android:textColor="#F0DCE0"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -82,14 +82,14 @@
         <TextView
             android:id="@+id/dsc_close"
             android:layout_width="42dp"
-            android:layout_height="34dp"
+            android:layout_height="48dp"
             android:layout_marginStart="7dp"
             android:background="@drawable/bg_devil_chip_subtle"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="✕"
-            android:textColor="#FF7A85"
+            android:text="X"
+            android:textColor="#DC2626"
             android:textSize="11sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />

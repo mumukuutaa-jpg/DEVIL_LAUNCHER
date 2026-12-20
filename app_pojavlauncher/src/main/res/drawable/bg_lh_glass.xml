@@ -4,27 +4,19 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="20dp" />
-            <gradient
-                android:angle="315"
-                android:startColor="#8CFF6A00"
-                android:centerColor="#4D3D1A2E"
-                android:endColor="#40301A24" />
+            <solid android:color="#8CFF6A00" />
         </shape>
     </item>
     <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:startColor="#F21A0D18"
-                android:centerColor="#F2140A10"
-                android:endColor="#F20C0609" />
+            <solid android:color="#F21A0D18" />
             <corners android:radius="19dp" />
         </shape>
     </item>
     <!-- crisp top inner ember sheen -->
     <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="24dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#1EFFFFFF" android:endColor="#00FFFFFF" />
+            <solid android:color="#1EFFFFFF" />
             <corners android:topLeftRadius="19dp" android:topRightRadius="19dp" />
         </shape>
     </item>

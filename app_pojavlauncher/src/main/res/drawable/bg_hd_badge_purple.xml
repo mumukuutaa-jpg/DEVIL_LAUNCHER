@@ -2,7 +2,7 @@
 <!-- DEVIL LAUNCHER PRO — crimson pill badge (account / loader tag). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient android:angle="135" android:startColor="#FF2A3B" android:endColor="#A80713" />
+    <solid android:color="#FF2A3B" />
     <corners android:radius="7dp" />
     <stroke android:width="0.75dp" android:color="#55FF9EA5" />
 </shape>

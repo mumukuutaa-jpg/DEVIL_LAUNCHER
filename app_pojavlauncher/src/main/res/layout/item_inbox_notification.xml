@@ -42,7 +42,7 @@
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="Launcher update"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -56,7 +56,7 @@
             android:fontFamily="monospace"
             android:maxLines="2"
             android:text="Tap to mark this item as read."
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="8.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -68,7 +68,7 @@
         android:layout_marginStart="10dp"
         android:fontFamily="monospace"
         android:text="Just now"
-        android:textColor="#8A6F77"
+        android:textColor="#6B7280"
         android:textSize="8sp"
         tools:ignore="HardcodedText" />
 </LinearLayout>

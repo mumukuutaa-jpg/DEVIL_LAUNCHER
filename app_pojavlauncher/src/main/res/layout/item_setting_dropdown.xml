@@ -22,7 +22,7 @@
         android:layout_marginEnd="14dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_menu_settings"
-        app:tint="#9AA0AC" />
+        app:tint="#9CA3AF" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#F4F6F9"
+            android:textColor="#F4F4F5"
             android:textSize="15.5sp" />
 
         <TextView
@@ -47,7 +47,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="3"
-            android:textColor="#8A909C"
+            android:textColor="#6B7280"
             android:textSize="12.5sp" />
     </LinearLayout>
 
@@ -72,7 +72,7 @@
         android:minHeight="32dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
-        android:textColor="#E6E9EF"
+        android:textColor="#F4F4F5"
         android:textSize="13sp" />
 
     <ImageView
@@ -82,5 +82,5 @@
         android:layout_marginStart="4dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_chevron_down"
-        app:tint="#5C6068" />
+        app:tint="#6B7280" />
 </LinearLayout>

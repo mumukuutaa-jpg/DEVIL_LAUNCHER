@@ -8,7 +8,7 @@
     android:id="@+id/setup_hub_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0B0E"
+    android:background="#0E0E10"
     android:clipChildren="true"
     android:clipToPadding="true"
     android:orientation="horizontal"
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:letterSpacing="0.22"
             android:text="@string/pt_eyebrow"
-            android:textColor="#7C7C88"
+            android:textColor="#6B7280"
             android:textSize="10sp"
             android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
             android:layout_marginTop="12dp"
             android:fontFamily="sans-serif-light"
             android:text="@string/pt_title"
-            android:textColor="#F2F2F5"
+            android:textColor="#F4F4F5"
             android:textSize="30sp" />
 
         <TextView
@@ -51,14 +51,14 @@
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="@string/pt_subtitle"
-            android:textColor="#BA9DA5"
+            android:textColor="#9CA3AF"
             android:textSize="11.5sp" />
 
         <View
             android:layout_width="34dp"
             android:layout_height="2dp"
             android:layout_marginTop="16dp"
-            android:background="#3A3A46" />
+            android:background="#DC2626" />
     </LinearLayout>
 
     <!-- ── Card grid: 4 columns × 2 rows ── -->
@@ -111,7 +111,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_bta_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -121,7 +121,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_bta_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -132,7 +132,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
 
             <FrameLayout
@@ -171,7 +171,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_jar_import_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -181,7 +181,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_jar_import_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -192,7 +192,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
         </LinearLayout>
 
@@ -239,7 +239,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_fabric_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -249,7 +249,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_fabric_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -260,7 +260,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
 
             <FrameLayout
@@ -299,7 +299,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_quilt_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -309,7 +309,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_quilt_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -320,7 +320,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
         </LinearLayout>
 
@@ -367,7 +367,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_forge_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -377,7 +377,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_forge_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -388,7 +388,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
 
             <FrameLayout
@@ -427,7 +427,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_neoforge_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp" />
 
                     <TextView
@@ -437,7 +437,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_neoforge_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -448,7 +448,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
         </LinearLayout>
 
@@ -482,7 +482,7 @@
                         android:layout_width="21dp"
                         android:layout_height="21dp"
                         android:src="@drawable/ic_modpack_profile"
-                        android:tint="#0E0E11" />
+                        android:tint="#0E0E10" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -490,7 +490,7 @@
                         android:layout_marginTop="9dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/pt_modpack_name"
-                        android:textColor="#0E0E11"
+                        android:textColor="#0E0E10"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -501,7 +501,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_modpack_desc"
-                        android:textColor="#3C3C46"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -512,7 +512,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#6A6A76" />
+                    android:tint="#6B7280" />
             </FrameLayout>
 
             <FrameLayout
@@ -553,7 +553,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_vanilla_name"
-                        android:textColor="#F0F0F3"
+                        android:textColor="#F4F4F5"
                         android:textSize="12sp" />
 
                     <TextView
@@ -563,7 +563,7 @@
                         android:maxLines="2"
                         android:ellipsize="end"
                         android:text="@string/pt_vanilla_desc"
-                        android:textColor="#7C7C88"
+                        android:textColor="#6B7280"
                         android:textSize="9sp" />
                 </LinearLayout>
 
@@ -574,7 +574,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="#565661" />
+                    android:tint="#6B7280" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>

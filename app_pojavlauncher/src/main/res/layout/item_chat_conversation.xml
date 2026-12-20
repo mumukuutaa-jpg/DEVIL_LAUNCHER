@@ -21,7 +21,7 @@
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:text="D"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="16sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -48,8 +48,8 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="Steve#4821"
-                android:textColor="#FFFFFF"
+                android:text="Steve#23232A"
+                android:textColor="#F4F4F5"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -69,7 +69,7 @@
                 android:layout_marginStart="8dp"
                 android:fontFamily="monospace"
                 android:text="12:30"
-                android:textColor="#A88F96"
+                android:textColor="#9CA3AF"
                 android:textSize="8sp"
                 tools:ignore="HardcodedText,SmallSp" />
         </LinearLayout>
@@ -82,7 +82,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="No messages yet — say hi!"
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="10sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -97,7 +97,7 @@
         android:letterSpacing="0.08"
         android:paddingHorizontal="8dp"
         android:text="DM"
-        android:textColor="#FF9C9C"
+        android:textColor="#DC2626"
         android:textSize="7.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText,SmallSp" />

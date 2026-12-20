@@ -24,7 +24,7 @@
         <TextView
             android:id="@+id/chats_back_button"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="48dp"
             android:background="@drawable/au9_btn_ghost"
             android:clickable="true"
             android:focusable="true"
@@ -33,7 +33,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#F5ECEE"
+            android:textColor="#F4F4F5"
             android:textSize="10sp"
             tools:ignore="HardcodedText" />
 
@@ -53,7 +53,7 @@
             android:letterSpacing="0.12"
             android:maxLines="1"
             android:text="DEVIL CHATS  ·  LIVE"
-            android:textColor="#C9B2B8"
+            android:textColor="#9CA3AF"
             android:textSize="9.5sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -61,7 +61,7 @@
         <TextView
             android:id="@+id/chats_tab_direct"
             android:layout_width="wrap_content"
-            android:layout_height="29dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_devil_tab"
             android:clickable="true"
             android:focusable="true"
@@ -69,7 +69,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="DIRECT"
-            android:textColor="#FFFFFF"
+            android:textColor="#F4F4F5"
             android:textSize="9sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -77,7 +77,7 @@
         <TextView
             android:id="@+id/chats_tab_groups"
             android:layout_width="wrap_content"
-            android:layout_height="29dp"
+            android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_devil_tab"
             android:clickable="true"
@@ -86,7 +86,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="GROUPS"
-            android:textColor="#D9C3C9"
+            android:textColor="#9CA3AF"
             android:textSize="9sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -94,7 +94,7 @@
         <TextView
             android:id="@+id/chats_tab_global"
             android:layout_width="wrap_content"
-            android:layout_height="29dp"
+            android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_devil_chip_subtle"
             android:clickable="true"
@@ -103,7 +103,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="GLOBAL"
-            android:textColor="#FF9C9C"
+            android:textColor="#DC2626"
             android:textSize="9sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
@@ -139,7 +139,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Your Conversations"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F4F4F5"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -151,7 +151,7 @@
                         android:layout_marginTop="1dp"
                         android:fontFamily="monospace"
                         android:text="Firebase realtime · friends only"
-                        android:textColor="#A88F96"
+                        android:textColor="#9CA3AF"
                         android:textSize="8.5sp"
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
@@ -159,14 +159,14 @@
                 <TextView
                     android:id="@+id/chats_new_direct"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_devil_button_primary"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:paddingHorizontal="13dp"
                     android:text="＋ DM"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F4F4F5"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -174,7 +174,7 @@
                 <TextView
                     android:id="@+id/chats_new_group"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_devil_chip_subtle"
                     android:clickable="true"
@@ -182,7 +182,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="13dp"
                     android:text="＋ GROUP"
-                    android:textColor="#FF9C9C"
+                    android:textColor="#DC2626"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -214,7 +214,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="💬"
+                        android:text=""
                         android:textSize="36sp"
                         tools:ignore="HardcodedText" />
 
@@ -225,7 +225,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="No Direct Chats Yet"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F4F4F5"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -237,7 +237,7 @@
                         android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:text="Tap ＋ DM to message an accepted friend. New messages sync instantly through Firebase."
-                        android:textColor="#A88F96"
+                        android:textColor="#9CA3AF"
                         android:textSize="10sp"
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
@@ -264,13 +264,13 @@
                 <TextView
                     android:id="@+id/chats_thread_back"
                     android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_devil_chip_subtle"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:text="‹"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F4F4F5"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -290,7 +290,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:maxLines="1"
                         android:text="Chat"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F4F4F5"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -304,7 +304,7 @@
                         android:fontFamily="monospace"
                         android:maxLines="1"
                         android:text="Connecting to Firebase…"
-                        android:textColor="#A88F96"
+                        android:textColor="#9CA3AF"
                         android:textSize="8sp"
                         tools:ignore="HardcodedText,SmallSp" />
                 </LinearLayout>
@@ -321,7 +321,7 @@
                     android:fontFamily="monospace"
                     android:letterSpacing="0.12"
                     android:text="LIVE"
-                    android:textColor="#86EFAC"
+                    android:textColor="#22C55E"
                     android:textSize="8sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText,SmallSp" />
@@ -347,8 +347,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:padding="24dp"
-                    android:text="No messages yet.\nSend the first one 👇"
-                    android:textColor="#A88F96"
+                    android:text="No messages yet.\nSend the first one."
+                    android:textColor="#9CA3AF"
                     android:textSize="11sp"
                     tools:ignore="HardcodedText" />
             </FrameLayout>
@@ -371,15 +371,15 @@
                     android:inputType="textCapSentences|textMultiLine"
                     android:maxLines="4"
                     android:paddingHorizontal="12dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#856A72"
+                    android:textColor="#F4F4F5"
+                    android:textColorHint="#6B7280"
                     android:textSize="11.5sp"
                     tools:ignore="Autofill,HardcodedText" />
 
                 <TextView
                     android:id="@+id/chats_send"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="7dp"
                     android:background="@drawable/bg_devil_button_primary"
                     android:clickable="true"
@@ -388,7 +388,7 @@
                     android:letterSpacing="0.08"
                     android:paddingHorizontal="18dp"
                     android:text="SEND"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F4F4F5"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />

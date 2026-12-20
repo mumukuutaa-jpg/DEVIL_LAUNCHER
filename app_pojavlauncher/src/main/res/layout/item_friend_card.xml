@@ -57,7 +57,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="Steve"
-                android:textColor="#FFFFFF"
+                android:textColor="#F4F4F5"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -68,8 +68,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:fontFamily="monospace"
-                android:text="#0000"
-                android:textColor="#FF7A85"
+                android:text="#00000000"
+                android:textColor="#DC2626"
                 android:textSize="9sp"
                 android:visibility="gone"
                 tools:ignore="HardcodedText" />
@@ -92,7 +92,7 @@
             android:fontFamily="monospace"
             android:maxLines="1"
             android:text="No server saved"
-            android:textColor="#AE969D"
+            android:textColor="#9CA3AF"
             android:textSize="8.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
@@ -106,8 +106,8 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:text="☆"
-        android:textColor="#C9B2B8"
+        android:text="FAV"
+        android:textColor="#9CA3AF"
         android:textSize="13sp"
         tools:ignore="HardcodedText" />
 
@@ -124,7 +124,7 @@
         android:gravity="center"
         android:paddingHorizontal="10dp"
         android:text="JOIN"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F4F5"
         android:textSize="8.5sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -139,8 +139,8 @@
         android:contentDescription="Open direct chat"
         android:focusable="true"
         android:gravity="center"
-        android:text="💬"
-        android:textColor="#FFFFFF"
+        android:text="MSG"
+        android:textColor="#F4F4F5"
         android:textSize="11sp"
         tools:ignore="HardcodedText" />
 
@@ -156,7 +156,7 @@
         android:gravity="center"
         android:paddingHorizontal="8dp"
         android:text="INV"
-        android:textColor="#FFBA75"
+        android:textColor="#F59E0B"
         android:textSize="8sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
@@ -170,8 +170,8 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:text="✕"
-        android:textColor="#FF7A85"
+        android:text="X"
+        android:textColor="#DC2626"
         android:textSize="11sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
