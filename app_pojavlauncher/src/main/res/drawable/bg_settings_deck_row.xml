@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora settings deck row — deep glass card, teal-wash top light, 22dp radius. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#2E62D99B">
+<!-- Devil settings deck row — dark matte card, crimson press accent, 22dp radius. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#2EDC2626">
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <corners android:radius="22dp" />
@@ -12,8 +12,8 @@
             <item android:state_pressed="true">
                 <shape android:shape="rectangle">
                     <corners android:radius="22dp" />
-                    <solid android:color="#202A33" />
-                    <stroke android:width="1.2dp" android:color="#62D99B" />
+                    <solid android:color="#221416" />
+                    <stroke android:width="1.2dp" android:color="#DC2626" />
                 </shape>
             </item>
             <item>
@@ -21,14 +21,14 @@
                     <item>
                         <shape android:shape="rectangle">
                             <corners android:radius="22dp" />
-                            <solid android:color="#1A202B" />
-                            <stroke android:width="1dp" android:color="#26303B" />
+                            <solid android:color="#1A1A1C" />
+                            <stroke android:width="1dp" android:color="#2A2A2E" />
                         </shape>
                     </item>
                     <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="26dp">
                         <shape android:shape="rectangle">
                             <corners android:topLeftRadius="21dp" android:topRightRadius="21dp" />
-                            <solid android:color="#0D62D99B" />
+                            <solid android:color="#0DDC2626" />
                         </shape>
                     </item>
                 </layer-list>
