@@ -40,8 +40,8 @@
 
             <FrameLayout
                 android:id="@+id/vcreate_back"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/csc_btn_back"
                 android:clickable="true"
                 android:focusable="true">
