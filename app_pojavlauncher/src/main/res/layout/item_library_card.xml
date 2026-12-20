@@ -74,7 +74,7 @@
                 android:textColor="#F4F4F5"
                 android:textSize="13sp"
                 android:textStyle="bold"
-                android:fontFamily="@font/misans"
+                android:fontFamily="sans-serif"
                 android:includeFontPadding="false" />
 
             <TextView
@@ -86,7 +86,7 @@
                 android:ellipsize="end"
                 android:textColor="#9CA3AF"
                 android:textSize="10sp"
-                android:fontFamily="@font/misans"
+                android:fontFamily="sans-serif"
                 android:includeFontPadding="false" />
         </LinearLayout>
 

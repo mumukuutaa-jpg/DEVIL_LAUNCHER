@@ -34,7 +34,7 @@
             android:textColor="#F4F4F5"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:fontFamily="@font/misans"
+            android:fontFamily="sans-serif"
             android:includeFontPadding="false" />
     </LinearLayout>
 </FrameLayout>

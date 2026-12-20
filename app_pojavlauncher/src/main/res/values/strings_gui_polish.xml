@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_manager">Account manager</string>
+    <string name="account_manager_add_account">Add account</string>
+    <string name="acc_offline">Offline</string>
+    <string name="delete_account_button">Delete account</string>
+    <string name="lh_instance_new">New instance</string>
+    <string name="lh_instance_play">Play instance</string>
+    <string name="lh_instance_more">More instance options</string>
+</resources>
