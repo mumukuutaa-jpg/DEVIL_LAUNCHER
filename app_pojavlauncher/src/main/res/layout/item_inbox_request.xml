@@ -74,7 +74,8 @@
     <TextView
         android:id="@+id/item_req_accept"
         android:layout_width="wrap_content"
-        android:layout_height="29dp"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
         android:background="@drawable/bg_devil_button_primary"
         android:clickable="true"
         android:focusable="true"
@@ -90,7 +91,8 @@
     <TextView
         android:id="@+id/item_req_decline"
         android:layout_width="wrap_content"
-        android:layout_height="29dp"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_devil_chip_subtle"
         android:clickable="true"
