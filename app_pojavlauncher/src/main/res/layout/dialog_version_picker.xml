@@ -65,8 +65,8 @@
 
             <ImageButton
                 android:id="@+id/vp_close"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/csc_btn_back"
                 android:contentDescription="@string/global_back"
                 android:padding="9dp"
@@ -174,7 +174,8 @@
             <TextView
                 android:id="@+id/vp_retry"
                 android:layout_width="wrap_content"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
+                android:minWidth="48dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/csc_btn_ghost"
                 android:clickable="true"
