@@ -15,7 +15,7 @@
             <solid android:color="#2C1118" />
         </shape>
     </item>
-    <!-- Soft radial ember spotlight glow behind the avatar -->
+    <!-- Soft radial crimson spotlight behind the avatar -->
     <item android:left="1.25dp" android:top="1.25dp" android:right="1.25dp" android:bottom="1.25dp">
         <shape android:shape="rectangle">
             <corners android:radius="20.75dp" />
