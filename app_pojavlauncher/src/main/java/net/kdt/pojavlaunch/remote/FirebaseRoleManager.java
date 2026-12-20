@@ -105,7 +105,7 @@ public final class FirebaseRoleManager {
     public static final long MIN_COINS = 0L;
     public static final long MAX_COINS = 1_000_000_000L;
     public static final int MIN_STREAK = 0;
-    public static final int MAX_STREAK = 7;
+    public static final int MAX_STREAK = net.kdt.pojavlaunch.marketplace.DailyStreak.MAX_COUNT;
 
 
     /**
@@ -415,7 +415,7 @@ public final class FirebaseRoleManager {
             }
             long streakLong = Long.parseLong(streakText);
             if (streakLong < MIN_STREAK || streakLong > MAX_STREAK) {
-                callback.onResult(false, "Streak must be between 0 and 7.");
+                callback.onResult(false, "Streak must be between 0 and 10,000.");
                 return;
             }
             streak = (int) streakLong;
@@ -428,6 +428,7 @@ public final class FirebaseRoleManager {
         updates.put("users/" + safeUid + "/profile/coins", coins);
         updates.put("users/" + safeUid + "/daily_rewards/coins", coins);
         updates.put("users/" + safeUid + "/daily_rewards/streak_count", streak);
+        updates.put("users/" + safeUid + "/daily_rewards/reward_day", streak % 7);
 
         try {
             FirebaseSocialManager.db().getReference().updateChildren(updates, (error, ref) -> {

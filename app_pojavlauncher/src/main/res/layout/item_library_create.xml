@@ -2,8 +2,8 @@
 <!-- Library "New instance" card (flat matte). ID preserved. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/lib_create_root"
-    android:layout_width="176dp"
-    android:layout_height="56dp"
+    android:layout_width="160dp"
+    android:layout_height="60dp"
     android:layout_marginEnd="10dp"
     android:background="@drawable/bg_lh_create_card"
     android:clickable="true"

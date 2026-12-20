@@ -73,6 +73,7 @@ public final class FirebaseMarketplaceRepository {
     public static final String KEY_ACTIVE_NAME_COLOR = "active_name_color";
     public static final String KEY_LAST_CLAIM = "last_claim_timestamp";
     public static final String KEY_STREAK = "streak_count";
+    public static final String KEY_REWARD_DAY = "reward_day";
 
     /** 7-day repeating curve: 50, 75, 100, 125, 150, 200, 500. */
     public static final int[] STREAK_REWARDS = {50, 75, 100, 125, 150, 200, 500};
@@ -484,7 +485,7 @@ public final class FirebaseMarketplaceRepository {
             return s;
         }
         s.lastClaimTimestamp = number(snapshot.child(KEY_LAST_CLAIM).getValue());
-        s.streakCount = (int) number(snapshot.child(KEY_STREAK).getValue());
+        s.streakCount = DailyStreak.boundedCount(number(snapshot.child(KEY_STREAK).getValue()));
         s.coins = number(snapshot.child(KEY_COINS).getValue());
         long elapsed = s.lastClaimTimestamp <= 0L ? Long.MAX_VALUE : now - s.lastClaimTimestamp;
         s.canClaim = elapsed >= CLAIM_INTERVAL_MS;
@@ -503,7 +504,8 @@ public final class FirebaseMarketplaceRepository {
             }
         }
         s.streakResets = s.lastClaimTimestamp > 0L && elapsed > STREAK_RESET_MS;
-        s.nextStreak = s.streakResets ? 1 : (s.streakCount % STREAK_REWARDS.length) + 1;
+        s.nextStreak = DailyStreak.nextRewardDay(s.streakCount,
+                number(snapshot.child(KEY_REWARD_DAY).getValue()), s.streakResets);
         s.nextReward = STREAK_REWARDS[s.nextStreak - 1];
         return s;
     }
@@ -524,10 +526,11 @@ public final class FirebaseMarketplaceRepository {
                         reason.set("Come back tomorrow — reward already claimed today.");
                         return Transaction.abort();
                     }
-                    int streak = (int) number(daily.child(KEY_STREAK).getValue());
-                    int nextStreak = elapsed > STREAK_RESET_MS
-                            ? 1 : (streak % STREAK_REWARDS.length) + 1;
-                    int reward = STREAK_REWARDS[nextStreak - 1];
+                    long streak = number(daily.child(KEY_STREAK).getValue());
+                    boolean expired = last > 0L && elapsed > STREAK_RESET_MS;
+                    int rewardDay = DailyStreak.nextRewardDay(streak, number(daily.child(KEY_REWARD_DAY).getValue()), expired);
+                    int nextStreak = DailyStreak.nextCount(streak, expired);
+                    int reward = STREAK_REWARDS[rewardDay - 1];
                     long wallet = number(data.child(NODE_PROFILE).child(KEY_COINS).getValue());
                     long newBalance = wallet + reward;
 
@@ -536,8 +539,9 @@ public final class FirebaseMarketplaceRepository {
                     data.child(NODE_PROFILE).child(KEY_COINS).setValue(newBalance);
                     data.child(NODE_DAILY_REWARDS).child(KEY_COINS).setValue(newBalance);
                     data.child(NODE_DAILY_REWARDS).child(KEY_STREAK).setValue(nextStreak);
+                    data.child(NODE_DAILY_REWARDS).child(KEY_REWARD_DAY).setValue(rewardDay);
                     data.child(NODE_DAILY_REWARDS).child(KEY_LAST_CLAIM).setValue(now);
-                    awarded[0] = nextStreak;
+                    awarded[0] = rewardDay;
                     awarded[1] = reward;
                     return Transaction.success(data);
                 }

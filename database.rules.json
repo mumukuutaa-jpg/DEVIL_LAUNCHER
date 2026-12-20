@@ -43,7 +43,8 @@
         },
         "daily_rewards": {
           "last_claim_timestamp": { ".validate": "newData.isNumber() && newData.val() > 0" },
-          "streak_count": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+          "streak_count": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000 && newData.val() % 1 === 0" },
+          "reward_day": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0" },
           "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" }
         },
         "world_status": {

@@ -10,6 +10,6 @@
     <dimen name="lh_player_h">206dp</dimen>
     <dimen name="lh_card_width">192dp</dimen>
     <dimen name="lh_card_height">118dp</dimen>
-    <dimen name="lh_carousel_height">128dp</dimen>
-    <dimen name="lh_launch_button_h">60dp</dimen>
+    <dimen name="lh_carousel_height">64dp</dimen>
+    <dimen name="lh_launch_button_h">48dp</dimen>
 </resources>

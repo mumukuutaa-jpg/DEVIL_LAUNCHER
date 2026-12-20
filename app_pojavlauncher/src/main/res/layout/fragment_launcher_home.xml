@@ -54,6 +54,26 @@
             android:orientation="vertical"
             app:layout_constraintGuide_percent="0.43" />
 
+        <!-- One scrollable header prevents overlap on narrow screens and large fonts. -->
+        <HorizontalScrollView
+            android:id="@+id/lh_header"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginTop="8dp"
+            android:fillViewport="true"
+            android:scrollbars="none"
+            android:overScrollMode="ifContentScrolls"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
         <!-- ═══ BRAND CLUSTER (top-left, Phase 8) ═══
              Launcher mark + name, then two community pills: YouTube (red)
              and Discord (blurple). Mirrors the account chip on the right.
@@ -62,15 +82,12 @@
             android:id="@+id/lh_brand_cluster"
             android:layout_width="wrap_content"
             android:layout_height="46dp"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_lh_glass"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="6dp"
-            android:paddingEnd="7dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:paddingEnd="7dp">
 
             <FrameLayout
                 android:id="@+id/lh_brand_mark"
@@ -245,14 +262,11 @@
             android:id="@+id/lh_btn_marketplace"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="7dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_lh_glass"
             android:clickable="true"
             android:contentDescription="Open Marketplace"
-            android:focusable="true"
-            app:layout_constraintEnd_toStartOf="@id/lh_btn_chats"
-            app:layout_constraintTop_toTopOf="parent">
+            android:focusable="true">
 
             <TextView
                 android:layout_width="22dp"
@@ -270,24 +284,19 @@
             android:id="@+id/lh_btn_chats"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="7dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_lh_glass"
             android:clickable="true"
             android:contentDescription="Open Devil Chats"
-            android:focusable="true"
-            app:layout_constraintEnd_toStartOf="@id/lh_btn_friends"
-            app:layout_constraintTop_toTopOf="parent">
+            android:focusable="true">
 
-            <TextView
+            <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:gravity="center"
-                android:text="CHAT"
-                android:textColor="#DC2626"
-                android:textSize="15sp"
-                tools:ignore="HardcodedText" />
+                android:src="@drawable/ic_lh_chat"
+                android:contentDescription="@null"
+                app:tint="#DC2626" />
         </FrameLayout>
 
         <!-- ═══ FRIENDS QUICK BUTTON (top-right, left of account chip) ═══ -->
@@ -295,14 +304,11 @@
             android:id="@+id/lh_btn_friends"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="7dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_lh_glass"
             android:clickable="true"
             android:contentDescription="Open Friends &amp; Multiplayer"
-            android:focusable="true"
-            app:layout_constraintEnd_toStartOf="@id/lh_account_chip"
-            app:layout_constraintTop_toTopOf="parent">
+            android:focusable="true">
 
             <ImageView
                 android:layout_width="20dp"
@@ -334,10 +340,7 @@
             android:paddingHorizontal="11dp"
             android:clickable="true"
             android:focusable="true"
-            android:layout_marginEnd="10dp"
-            android:layout_marginTop="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_marginEnd="2dp">
 
             <ImageView
                 android:id="@+id/lh_account_head"
@@ -388,6 +391,9 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+            </LinearLayout>
+        </HorizontalScrollView>
+
         <!-- Split stage: player on the left, launch controls on the right.
              The GL surface stays within the left column so it cannot cover controls. -->
                 <TextView
@@ -409,9 +415,10 @@
             android:shadowColor="#B3000000"
             android:shadowDy="1"
             android:shadowRadius="6"
+            app:layout_constrainedWidth="true"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/lh_center_guide"
-            app:layout_constraintTop_toBottomOf="@id/lh_account_chip" />
+            app:layout_constraintTop_toBottomOf="@id/lh_header" />
 
         <!-- The GL surface is below the name tag and confined to its own column. -->
         <android.opengl.GLSurfaceView
@@ -428,7 +435,7 @@
         <!-- Download progress and launch controls occupy the right column. -->
         <LinearLayout
             android:id="@+id/lh_dl_pill"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/bg_lh_dl_pill"
@@ -439,9 +446,10 @@
             android:visibility="gone"
             android:layout_marginStart="8dp"
             android:layout_marginBottom="14dp"
-            android:minWidth="248dp"
+            android:layout_marginEnd="8dp"
             app:layout_constraintWidth_max="330dp"
             app:layout_constraintStart_toStartOf="@id/lh_center_guide"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toTopOf="@id/lh_launch_row">
 
             <LinearLayout
@@ -537,10 +545,13 @@
 
         <LinearLayout
             android:id="@+id/lh_launch_row"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintWidth_max="272dp"
             app:layout_constraintStart_toStartOf="@id/lh_center_guide"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
@@ -549,7 +560,8 @@
             <!-- Signature crimson launch capsule: wave morph + STOP-cancel. -->
             <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
                 android:id="@+id/lh_launch_button"
-                android:layout_width="212dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="@dimen/lh_launch_button_h"
                 android:contentDescription="Launch Minecraft">
 
@@ -559,7 +571,7 @@
                     android:layout_gravity="center"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="26dp">
+                    android:paddingHorizontal="8dp">
 
                     <ImageView
                         android:layout_width="19dp"
@@ -604,14 +616,17 @@
         <!-- Profile runtime Java version and RAM allocation spec pill -->
         <LinearLayout
             android:id="@+id/lh_launch_specs"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:background="@drawable/bg_lh_specs_pill"
             android:paddingHorizontal="13dp"
             android:paddingVertical="4dp"
             android:layout_marginBottom="8dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintWidth_max="220dp"
             app:layout_constraintStart_toStartOf="@id/lh_center_guide"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toTopOf="@id/lh_library">

@@ -108,7 +108,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         super.onSizeChanged(w, h, oldw, oldh);
         mRect.set(0.5f, 0.5f, w - 0.5f, h - 0.5f);
         mRoundPath.reset();
-        float r = dp(8f);
+        float r = Math.min(dp(24f), h / 2f);
         mRoundPath.addRoundRect(mRect, r, r, Path.Direction.CW);
 
         mBaseGradient = null;
