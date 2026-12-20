@@ -17,11 +17,9 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -130,22 +128,15 @@ public final class FirebaseRoleManager {
         /** Role first, then collectibles in unlock order. */
         @NonNull
         public List<String> effectiveBadgeIds() {
-            Set<String> out = new LinkedHashSet<>();
-            out.add(normalizeRole(role));
-            out.addAll(unlocked);
-            return new ArrayList<>(out);
+            return BadgeInventory.owned(normalizeRole(role), unlocked);
         }
 
-        /** Featured badges filtered to owned ones; falls back to the full owned set. */
+        /** All owned badges remain visible even when a legacy featured list is present. */
         @NonNull
         public List<String> featuredOrEffective() {
-            Set<String> out = new LinkedHashSet<>();
-            for (String id : featured) {
-                if (hasBadge(id)) out.add(normalizeBadgeId(id));
-            }
-            if (out.isEmpty()) out.addAll(effectiveBadgeIds());
-            return new ArrayList<>(out);
+            return effectiveBadgeIds();
         }
+
     }
 
     private FirebaseRoleManager() { }
@@ -731,18 +722,8 @@ public final class FirebaseRoleManager {
                         }
                         return;
                     }
-                    // Mirror into featuredBadges/xmas_2026 without touching role/secret.
-                    try {
-                        FirebaseSocialManager.db().getReference(NODE_USER_BADGES)
-                                .child(key).child(KEY_FEATURED_BADGES)
-                                .child(BADGE_XMAS_2026)
-                                .setValue(true, (featureError, ref) ->
-                                        callback.onResult(true, true,
-                                                "Xmas 2026 badge claimed — permanently yours!"));
-                    } catch (Throwable ignored) {
-                        callback.onResult(true, true,
-                                "Xmas 2026 badge claimed — permanently yours!");
-                    }
+                    callback.onResult(true, true,
+                            "Xmas 2026 badge claimed — permanently yours!");
                 }
             });
         } catch (Throwable t) {

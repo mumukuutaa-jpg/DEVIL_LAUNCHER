@@ -3,9 +3,12 @@ package net.kdt.pojavlaunch.ui;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
@@ -18,6 +21,9 @@ import net.kdt.pojavlaunch.remote.FirebaseRoleManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.ref.WeakReference;
 
 /**
  * Icon-only role/collectible badge with a compact dark-crimson tooltip that
@@ -115,6 +121,78 @@ public final class RoleBadgeUi {
         String id = FirebaseRoleManager.normalizeBadgeId(badgeId);
         if (FirebaseRoleManager.isRoleId(id)) return iconForRole(id);
         return R.drawable.ic_badge_member;
+    }
+
+    // Cache/coalesce one-shot collection reads across messages from the same sender.
+    // No persistent Firebase listeners are held by recycled chat rows.
+    private static final long COLLECTION_CACHE_MS = 30_000L;
+    private static final LruCache<String, CachedCollection> COLLECTIONS = new LruCache<>(128);
+    private static final Map<String, List<WeakReference<LinearLayout>>> PENDING = new HashMap<>();
+
+    private static final class CachedCollection {
+        final List<String> ids;
+        final long loadedAt = SystemClock.elapsedRealtime();
+        CachedCollection(List<String> ids) { this.ids = new ArrayList<>(ids); }
+    }
+
+    /** Show every owned catalog badge in a chat row; safe when views are recycled. */
+    public static void bindCollection(@NonNull LinearLayout strip, @Nullable String uid) {
+        final String key = uid == null ? "" : uid.trim();
+        strip.setTag(TAG_UID, key);
+        renderCollection(strip, Collections.singletonList(FirebaseRoleManager.ROLE_MEMBER));
+        if (key.isEmpty()) return;
+        CachedCollection cached = COLLECTIONS.get(key);
+        if (cached != null && SystemClock.elapsedRealtime() - cached.loadedAt < COLLECTION_CACHE_MS) {
+            renderCollection(strip, cached.ids);
+            return;
+        }
+        List<WeakReference<LinearLayout>> waiting = PENDING.get(key);
+        if (waiting != null) {
+            waiting.add(new WeakReference<>(strip));
+            return;
+        }
+        waiting = new ArrayList<>();
+        waiting.add(new WeakReference<>(strip));
+        PENDING.put(key, waiting);
+        final List<WeakReference<LinearLayout>> request = waiting;
+        FirebaseRoleManager.loadBadgeCollection(key, collection -> MAIN.post(() -> {
+            if (PENDING.get(key) != request) return;
+            PENDING.remove(key);
+            List<String> ids = collection.effectiveBadgeIds();
+            COLLECTIONS.put(key, new CachedCollection(ids));
+            for (WeakReference<LinearLayout> ref : request) {
+                LinearLayout target = ref.get();
+                if (target != null && key.equals(target.getTag(TAG_UID))) {
+                    renderCollection(target, ids);
+                }
+            }
+        }));
+    }
+
+    public static void clearCollection(@NonNull LinearLayout strip) {
+        strip.setTag(TAG_UID, null);
+        strip.removeAllViews();
+    }
+
+    public static void invalidateCollection(@Nullable String uid) {
+        if (uid == null) return;
+        COLLECTIONS.remove(uid.trim());
+        PENDING.remove(uid.trim());
+    }
+
+    private static void renderCollection(@NonNull LinearLayout strip, @NonNull List<String> ids) {
+        strip.removeAllViews();
+        Context context = strip.getContext();
+        for (String id : ids) {
+            if (badgeDef(id) == null) continue;
+            ImageView icon = new ImageView(context);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(context, 16), dp(context, 16));
+            params.setMarginEnd(dp(context, 4));
+            icon.setLayoutParams(params);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            applyBadge(icon, id);
+            strip.addView(icon);
+        }
     }
 
     /** Binds a role icon. Pass a known role to avoid a Firebase lookup. */

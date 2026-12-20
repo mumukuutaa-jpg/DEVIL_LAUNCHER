@@ -314,13 +314,13 @@ public class GlobalChatFragment extends Fragment {
             h.meta.setText((mine ? "YOU" : sender) + (time.isEmpty() ? "" : " · " + time));
             h.meta.setTextColor(parseColorSafe(msg.nameColor, Color.parseColor("#9CA3AF")));
             h.text.setText(msg.text);
-            RoleBadgeUi.bind(h.roleIcon, msg.uid, null);
+            RoleBadgeUi.bindCollection(h.badges, msg.uid);
         }
 
         @Override
         public void onViewRecycled(@NonNull MessageVH holder) {
             super.onViewRecycled(holder);
-            RoleBadgeUi.clear(holder.roleIcon);
+            RoleBadgeUi.clearCollection(holder.badges);
         }
 
         @Override
@@ -329,13 +329,13 @@ public class GlobalChatFragment extends Fragment {
 
     private static final class MessageVH extends RecyclerView.ViewHolder {
         final LinearLayout row, bubble;
-        final ImageView roleIcon;
+        final LinearLayout badges;
         final TextView meta, text;
         MessageVH(@NonNull View itemView) {
             super(itemView);
             row = itemView.findViewById(R.id.item_gmsg_row);
             bubble = itemView.findViewById(R.id.item_gmsg_bubble);
-            roleIcon = itemView.findViewById(R.id.item_gmsg_role_badge);
+            badges = itemView.findViewById(R.id.item_gmsg_badges);
             meta = itemView.findViewById(R.id.item_gmsg_meta);
             text = itemView.findViewById(R.id.item_gmsg_text);
         }

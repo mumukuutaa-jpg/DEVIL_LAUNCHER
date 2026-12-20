@@ -69,6 +69,20 @@
         "secret": {
           ".validate": "newData.isString() && newData.val().length > 0"
         },
+        "unlockedBadges": {
+          ".read": true,
+          "xmas_2026": {
+            ".write": "!data.exists() && newData.exists() && now < 1798761600000",
+            ".validate": "newData.hasChildren(['id','badgeId','source','permanent','unlockedAt','unlockedAtLocal']) && newData.child('id').val() === 'xmas_2026' && newData.child('badgeId').val() === 'xmas_2026' && newData.child('source').val() === 'limited_event' && newData.child('permanent').val() === true && newData.child('unlockedAt').isNumber() && newData.child('unlockedAt').val() === now && newData.child('unlockedAtLocal').isNumber()",
+            "id": { ".validate": true },
+            "badgeId": { ".validate": true },
+            "source": { ".validate": true },
+            "permanent": { ".validate": true },
+            "unlockedAt": { ".validate": true },
+            "unlockedAtLocal": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        },
         "$other": { ".validate": false }
       }
     },

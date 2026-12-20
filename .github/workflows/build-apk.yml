@@ -287,8 +287,8 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010006' versionName='1.0.5'"; then
-            echo "::error::Expected version 1.0.5 (10010006), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010007' versionName='1.0.5'"; then
+            echo "::error::Expected version 1.0.5 (10010007), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'

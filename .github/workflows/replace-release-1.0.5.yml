@@ -45,7 +45,7 @@ jobs:
           r = json.load(open('/tmp/release.json'))
           assert not r['draft'] and not r['prerelease']
           old = [a for a in r['assets'] if a['name'] == 'DEVIL-LAUNCHER-1.0.5.apk']
-          assert len(old) == 1 and old[0]['digest'] == 'sha256:b1d4490f43764a7dda7f788730d9aabf11dc98b452e8a176a768f3664b883ccf', 'Existing APK changed; refusing replacement'
+          assert len(old) == 1 and old[0]['digest'] == 'sha256:f16713cc49769a4476bfc155cc818cd1c1c4862c427a422b318dabe26fcd919b', 'Existing APK changed; refusing replacement'
           assert not any(a['name'] == 'DEVIL-LAUNCHER-1.0.5-replacement.apk' for a in r['assets'])
           PY
 
@@ -59,7 +59,7 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n DEVIL-LAUNCHER-1.0.5 -D release-asset
           APK=release-asset/DEVIL-LAUNCHER-1.0.5.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK" | grep -F "name='com.devillauncher.pro' versionCode='10010006' versionName='1.0.5'"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK" | grep -F "name='com.devillauncher.pro' versionCode='10010007' versionName='1.0.5'"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
           echo "::notice::Updated APK bytes=$(stat -c%s "$APK") SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
@@ -78,7 +78,7 @@ jobs:
           r = json.load(open('/tmp/staged.json'))
           old = [a for a in r['assets'] if a['name'] == 'DEVIL-LAUNCHER-1.0.5.apk']
           new = [a for a in r['assets'] if a['name'] == 'DEVIL-LAUNCHER-1.0.5-replacement.apk']
-          assert len(old) == 1 and old[0]['digest'] == 'sha256:b1d4490f43764a7dda7f788730d9aabf11dc98b452e8a176a768f3664b883ccf'
+          assert len(old) == 1 and old[0]['digest'] == 'sha256:f16713cc49769a4476bfc155cc818cd1c1c4862c427a422b318dabe26fcd919b'
           assert len(new) == 1 and new[0]['state'] == 'uploaded' and new[0]['digest'] == 'sha256:' + sys.argv[1]
           open('/tmp/old-id', 'w').write(str(old[0]['id']))
           open('/tmp/new-id', 'w').write(str(new[0]['id']))
@@ -89,9 +89,10 @@ jobs:
           cat >> /tmp/notes.md <<NOTES
 
           ### Updated v1.0.5 APK
-          - More compact, rounded instance cards and launch controls; the header scrolls instead of overlapping on narrow screens.
-          - Founder streaks support 0–10,000; the daily reward cycle remains seven days.
-          - APK versionCode: 10010006. Built from branch commit \`$GITHUB_SHA\`.
+          - Role and collectible badges remain visible together in the profile and both chat types.
+          - Badge collection and event-claim Firebase rules must be reviewed and deployed to the configured database; without them claims and cross-user badge display may fail.
+          - Firebase rules also support streaks of 0–10,000; the daily reward cycle remains seven days.
+          - APK versionCode: 10010007. Built from branch commit \`$GITHUB_SHA\`.
           - Deploy the updated \`database.rules.json\` to the configured Firebase Realtime Database before using streaks above seven.
 
           The existing v1.0.5 Git tag has not been moved; the updated APK's source commit is listed above.

@@ -829,13 +829,13 @@ public class ChatsFragment extends Fragment {
                     ? ("YOU" + (stamp.isEmpty() ? "" : " · " + stamp))
                     : (sender + (stamp.isEmpty() ? "" : " · " + stamp)));
             holder.text.setText(message.text);
-            RoleBadgeUi.bind(holder.roleIcon, message.senderUid, null);
+            RoleBadgeUi.bindCollection(holder.badges, message.senderUid);
         }
 
         @Override
         public void onViewRecycled(@NonNull MessageVH holder) {
             super.onViewRecycled(holder);
-            RoleBadgeUi.clear(holder.roleIcon);
+            RoleBadgeUi.clearCollection(holder.badges);
         }
 
         @Override
@@ -862,14 +862,14 @@ public class ChatsFragment extends Fragment {
     private static final class MessageVH extends RecyclerView.ViewHolder {
         final LinearLayout row;
         final LinearLayout bubble;
-        final ImageView roleIcon;
+        final LinearLayout badges;
         final TextView meta, text;
 
         MessageVH(@NonNull View itemView) {
             super(itemView);
             row = itemView.findViewById(R.id.item_msg_row);
             bubble = itemView.findViewById(R.id.item_msg_bubble);
-            roleIcon = itemView.findViewById(R.id.item_msg_role_badge);
+            badges = itemView.findViewById(R.id.item_msg_badges);
             meta = itemView.findViewById(R.id.item_msg_meta);
             text = itemView.findViewById(R.id.item_msg_text);
         }

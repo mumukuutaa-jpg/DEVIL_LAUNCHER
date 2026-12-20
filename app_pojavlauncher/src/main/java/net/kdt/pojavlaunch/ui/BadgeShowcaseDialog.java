@@ -124,6 +124,7 @@ public final class BadgeShowcaseDialog {
                                             Toast.makeText(activity, message,
                                                     Toast.LENGTH_LONG).show();
                                             if (success) {
+                                                RoleBadgeUi.invalidateCollection(targetUid);
                                                 if (!collection.unlocked.contains(
                                                         FirebaseRoleManager.BADGE_XMAS_2026)) {
                                                     collection.unlocked.add(
