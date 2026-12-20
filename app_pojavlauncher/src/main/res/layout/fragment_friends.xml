@@ -123,7 +123,7 @@
             <!-- Inbox: icon button with unread red dot -->
             <FrameLayout
                 android:id="@+id/fr_tab_inbox"
-                android:layout_width="32dp"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_devil_tab"
@@ -473,7 +473,8 @@
                     <TextView
                         android:id="@+id/fr_badge_view_all"
                         android:layout_width="wrap_content"
-                        android:layout_height="26dp"
+                        android:layout_height="48dp"
+                        android:minWidth="48dp"
                         android:layout_marginStart="6dp"
                         android:background="@drawable/bg_devil_chip_subtle"
                         android:clickable="true"
