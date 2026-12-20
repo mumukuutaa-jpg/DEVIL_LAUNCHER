@@ -97,8 +97,9 @@
 
         <TextView
             android:id="@+id/item_inbox_accept"
-            android:layout_width="64dp"
-            android:layout_height="27dp"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="64dp"
             android:background="@drawable/bg_devil_button_primary"
             android:clickable="true"
             android:focusable="true"
@@ -111,8 +112,9 @@
 
         <TextView
             android:id="@+id/item_inbox_decline"
-            android:layout_width="64dp"
-            android:layout_height="27dp"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="64dp"
             android:layout_marginTop="5dp"
             android:background="@drawable/bg_devil_chip_subtle"
             android:clickable="true"
