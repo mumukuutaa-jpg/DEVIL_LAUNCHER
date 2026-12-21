@@ -200,7 +200,9 @@ jobs:
           PY
 
       - name: Run release unit tests
-        run: ./gradlew :app_pojavlauncher:testReleaseUnitTest --no-daemon --console=plain --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew :app_pojavlauncher:testReleaseUnitTest --no-daemon --console=plain --stacktrace
 
       - name: Build release APK (DEVIL-LAUNCHER-1.0.6.apk)
         id: gradle_build
