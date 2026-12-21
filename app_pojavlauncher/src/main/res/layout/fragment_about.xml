@@ -7,7 +7,7 @@
        RIGHT: scrolling manifest —
               01 CREATORS (TheDevilOP — Lead Developer / Founder,
                            7HYDRAA — Co-Founder / Developer / Co-Owner)
-              02 LINEAGE (PojavLauncher / Amethyst)
+              02 LINEAGE (PojavLauncher / CS LAUNCHER)
               03 LEGAL   (© 2026)
      Ids used by AboutFragment preserved (about_*).
      ═══════════════════════════════════════════════════════════════════ -->
@@ -566,7 +566,7 @@
                     android:layout_marginTop="10dp">
 
                     <FrameLayout style="@style/AbLineageIconWell">
-                        <ImageView style="@style/AbLineageIcon" android:src="@drawable/amethyst_logo" />
+                        <ImageView style="@style/AbLineageIcon" android:src="@drawable/cs_launcher_emblem" />
                     </FrameLayout>
                     <LinearLayout style="@style/AbLineageTextCol">
                         <TextView style="@style/AbLineageName" android:text="@string/cs_about_amethyst_name" />

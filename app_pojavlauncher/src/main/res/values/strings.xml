@@ -324,9 +324,9 @@
     <string name="cs_about_pojav_name">PojavLauncher</string>
     <string name="cs_about_pojav_role">THE ENGINE THAT STARTED IT ALL</string>
     <string name="cs_about_pojav_desc">PojavLauncher is the legendary Minecraft: Java Edition launcher for Android — the very engine that proved Java Edition can run beautifully on phones. Almost every mobile launcher today stands on the shoulders of this project, and DEVIL LAUNCHER PRO is honoured to carry its spirit forward. Based on the original Boardwalk concept by zhuowei, PojavLauncher brought the dream of portable Java Edition to millions of players.</string>
-    <string name="cs_about_amethyst_name">Amethyst</string>
-    <string name="cs_about_amethyst_role">THE UPSTREAM WE GREW FROM</string>
-    <string name="cs_about_amethyst_desc">Amethyst is the modern, polished fork of PojavLauncher that powers DEVIL LAUNCHER PRO\'s core architecture, launch pipeline, and multi-renderer stack (GL4ES, Zink, MobileGlues, and more).</string>
+    <string name="cs_about_amethyst_name">CS LAUNCHER</string>
+    <string name="cs_about_amethyst_role">A LAUNCHER THAT INSPIRED US</string>
+    <string name="cs_about_amethyst_desc">CS LAUNCHER is part of the launcher community that inspired DEVIL LAUNCHER PRO.</string>
     <string name="cs_about_links_heading">Find Us</string>
     <string name="cs_about_discord_title">Discord Community</string>
     <string name="cs_about_discord_sub">discord.gg/KgpXCZ4Ex</string>

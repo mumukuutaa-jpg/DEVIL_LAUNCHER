@@ -6,10 +6,15 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     android:background="@drawable/ab_tile"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
     <!-- Minecraft head avatar -->
     <FrameLayout
@@ -74,14 +79,20 @@
                 android:visibility="gone"
                 tools:ignore="HardcodedText" />
 
-            <ImageView
-                android:id="@+id/item_fr_badge"
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_marginStart="5dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_badge_member" />
+
         </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/item_fr_badges"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <TextView
             android:id="@+id/item_fr_meta"
@@ -96,6 +107,19 @@
             android:textSize="8.5sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Actions scroll independently on narrow screens. -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
     <!-- Action pills -->
     <TextView
@@ -178,4 +202,6 @@
         android:textSize="11sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
+        </LinearLayout>
+    </HorizontalScrollView>
 </LinearLayout>

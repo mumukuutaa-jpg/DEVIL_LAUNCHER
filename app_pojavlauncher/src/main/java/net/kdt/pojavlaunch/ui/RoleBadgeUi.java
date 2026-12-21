@@ -135,7 +135,7 @@ public final class RoleBadgeUi {
         CachedCollection(List<String> ids) { this.ids = new ArrayList<>(ids); }
     }
 
-    /** Show every owned catalog badge in a chat row; safe when views are recycled. */
+    /** Show every owned catalog badge in a friend or chat row; safe when views are recycled. */
     public static void bindCollection(@NonNull LinearLayout strip, @Nullable String uid) {
         final String key = uid == null ? "" : uid.trim();
         strip.setTag(TAG_UID, key);

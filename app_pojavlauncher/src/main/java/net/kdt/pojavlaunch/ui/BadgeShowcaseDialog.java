@@ -19,6 +19,7 @@ import androidx.fragment.app.FragmentActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.remote.FirebaseRoleManager;
+import net.kdt.pojavlaunch.remote.BadgeInventory;
 
 import java.util.List;
 
@@ -98,7 +99,7 @@ public final class BadgeShowcaseDialog {
                         icon.setAlpha(1f);
                         state.setText(R.string.badge_owned_permanent);
                         state.setTextColor(0xFFFFD166);
-                    } else if (serverNow >= def.availableUntilMs) {
+                    } else if (!BadgeInventory.canClaimEvent(owned, serverNow, def.availableUntilMs)) {
                         icon.setAlpha(0.35f);
                         state.setText(R.string.badge_expired);
                         state.setTextColor(0xFFFF9C9C);

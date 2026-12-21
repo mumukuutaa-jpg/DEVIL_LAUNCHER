@@ -352,7 +352,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="monospace"
                                 android:gravity="center"
-                                android:text="cs@launcher: ~/minecraft"
+                                android:text="Devil@team: ~/minecraft"
                                 android:textColor="#6C707C"
                                 android:textSize="8.5sp"
                                 tools:ignore="HardcodedText" />

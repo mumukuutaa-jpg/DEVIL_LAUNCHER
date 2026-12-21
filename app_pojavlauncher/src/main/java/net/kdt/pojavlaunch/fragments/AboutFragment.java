@@ -25,7 +25,7 @@ import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
  * About page for DEVIL LAUNCHER PRO — showcases the creators TheDevilOP
  * (Lead Developer / Founder) and 7HYDRAA (Co-Founder / Developer /
  * Co-Owner), official community channels, engine lineage
- * (PojavLauncher &amp; Amethyst), and the legal notice.
+ * (PojavLauncher &amp; CS LAUNCHER), and the legal notice.
  */
 public class AboutFragment extends Fragment {
 

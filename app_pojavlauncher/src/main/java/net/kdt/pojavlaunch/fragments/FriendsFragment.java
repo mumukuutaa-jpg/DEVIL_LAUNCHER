@@ -1369,7 +1369,7 @@ public class FriendsFragment extends Fragment {
             // discriminator is not part of the ordinary roster display.
             h.tag.setVisibility(View.GONE);
 
-            RoleBadgeUi.bind(h.badge, f.uid, null);
+            RoleBadgeUi.bindCollection(h.badges, f.uid);
             bindPresence(h, f);
 
             h.btnFav.setText(f.favorite ? "★" : "☆");
@@ -1401,7 +1401,7 @@ public class FriendsFragment extends Fragment {
         @Override
         public void onViewRecycled(@NonNull FriendVH holder) {
             super.onViewRecycled(holder);
-            RoleBadgeUi.clear(holder.badge);
+            RoleBadgeUi.clearCollection(holder.badges);
             AvatarThumbLoader.clear(holder.avatar);
         }
 
@@ -1547,7 +1547,7 @@ public class FriendsFragment extends Fragment {
         final AvatarView avatar;
         final TextView name, tag, meta;
         final View presence;
-        final ImageView badge;
+        final LinearLayout badges;
         final TextView btnFav, btnJoin, btnChat, btnInvite, btnRemove;
         String joinAddress = "";
         String joinVersion = null;
@@ -1559,7 +1559,7 @@ public class FriendsFragment extends Fragment {
             tag = v.findViewById(R.id.item_fr_tag);
             meta = v.findViewById(R.id.item_fr_meta);
             presence = v.findViewById(R.id.item_fr_presence);
-            badge = v.findViewById(R.id.item_fr_badge);
+            badges = v.findViewById(R.id.item_fr_badges);
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnChat = v.findViewById(R.id.item_fr_btn_chat);

@@ -118,11 +118,7 @@ public final class FirebaseRoleManager {
         /** True when the role badge matches or the collectible id is unlocked/legacy. */
         public boolean hasBadge(@Nullable Object rawId) {
             String id = normalizeBadgeId(rawId);
-            if (TextUtils.isEmpty(id)) return false;
-            if (isRoleId(id)) {
-                return normalizeRole(role).equals(id) || unlocked.contains(id);
-            }
-            return unlocked.contains(id);
+            return BadgeInventory.hasBadge(normalizeRole(role), unlocked, id);
         }
 
         /** Role first, then collectibles in unlock order. */

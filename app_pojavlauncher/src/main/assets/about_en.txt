@@ -8,7 +8,7 @@
 * Credits:<br>
  • Lead Developer / Founder: TheDevilOP.<br>
  • Co-Founder / Developer / Co-Owner: 7HYDRAA.<br>
- • Engine lineage: PojavLauncher and Amethyst.<br>
+ • Engine lineage: PojavLauncher and CS LAUNCHER.<br>
  • Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SDL, and more) remain under their own respective licenses and belong to their respective authors.<br>
  • Thanks to MCHeads for providing Minecraft avatars.<br>
 
