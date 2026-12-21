@@ -80,8 +80,10 @@ public class AboutFragment extends Fragment {
         wireLink(view, R.id.about_founder_youtube, URL_YOUTUBE);
         wireLink(view, R.id.about_founder_discord, URL_DISCORD);
 
-        // Official Website
+        // Official Website and credited upstream codebase
         wireLink(view, R.id.about_link_website, CsLinks.WEBSITE);
+        wireLink(view, R.id.about_cs_launcher_github,
+                getString(R.string.cs_about_cs_launcher_github_url));
 
         // ── Entrance choreography (no-op when animations are turned off) ──
         if (MotionSpeed.isEnabled()) {

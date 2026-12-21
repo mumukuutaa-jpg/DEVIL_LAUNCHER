@@ -313,6 +313,11 @@
     <string name="cs_navtip_settings">Settings</string>
 
     <!-- ── Launch screen: black stage + optional user GIF (video removed) ── -->
+    <string name="update_warning_title">Update available</string>
+    <string name="update_warning_message">A new version of Devil Launcher is available.</string>
+    <string name="update_warning_download">DOWNLOAD</string>
+    <string name="update_warning_later">LATER</string>
+    <string name="update_warning_browser_error">Could not open a browser.</string>
     <string name="cs_about_title">About DEVIL LAUNCHER PRO</string>
     <string name="cs_launch_color_set">Launch color set</string>
     <string name="cs_launch_color_reset">Launch color reset to black</string>
@@ -325,8 +330,10 @@
     <string name="cs_about_pojav_role">THE ENGINE THAT STARTED IT ALL</string>
     <string name="cs_about_pojav_desc">PojavLauncher is the legendary Minecraft: Java Edition launcher for Android — the very engine that proved Java Edition can run beautifully on phones. Almost every mobile launcher today stands on the shoulders of this project, and DEVIL LAUNCHER PRO is honoured to carry its spirit forward. Based on the original Boardwalk concept by zhuowei, PojavLauncher brought the dream of portable Java Edition to millions of players.</string>
     <string name="cs_about_amethyst_name">CS LAUNCHER</string>
-    <string name="cs_about_amethyst_role">A LAUNCHER THAT INSPIRED US</string>
-    <string name="cs_about_amethyst_desc">CS LAUNCHER is part of the launcher community that inspired DEVIL LAUNCHER PRO.</string>
+    <string name="cs_about_amethyst_role">CODEBASE CREDIT</string>
+    <string name="cs_about_amethyst_desc">DEVIL LAUNCHER PRO uses code from the CS LAUNCHER PLUS codebase. Thanks to the CS LAUNCHER team and contributors.</string>
+    <string name="cs_about_cs_launcher_github">View CS LAUNCHER PLUS on GitHub ↗</string>
+    <string name="cs_about_cs_launcher_github_url" translatable="false">https://github.com/craftstudioteam/CS-LAUNCHER-PLUS</string>
     <string name="cs_about_links_heading">Find Us</string>
     <string name="cs_about_discord_title">Discord Community</string>
     <string name="cs_about_discord_sub">discord.gg/KgpXCZ4Ex</string>

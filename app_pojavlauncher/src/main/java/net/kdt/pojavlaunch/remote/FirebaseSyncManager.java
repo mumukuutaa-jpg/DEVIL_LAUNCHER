@@ -94,7 +94,7 @@ public final class FirebaseSyncManager {
         UI.post(() -> {
             Activity act = ctx instanceof Activity ? (Activity) ctx : null;
             if (act == null || act.isFinishing()) return;
-            checkForUpdate(act);
+            // StartupUpdateChecker performs a fresh update read, avoiding offline cached force prompts.
             showAnnouncements(act);
             showNotifications(act);
         });

@@ -88,6 +88,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class LauncherActivity extends BaseActivity {
     public static final String SETTING_FRAGMENT_TAG = "SETTINGS_FRAGMENT";
+    private final net.kdt.pojavlaunch.remote.StartupUpdateChecker mStartupUpdateChecker =
+            new net.kdt.pojavlaunch.remote.StartupUpdateChecker(this);
 
     public final ActivityResultLauncher<Object> modInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -1088,6 +1090,8 @@ public class LauncherActivity extends BaseActivity {
         } catch (Throwable t) {
             android.util.Log.w("LauncherActivity", "firebase sync skipped", t);
         }
+        // Fresh startup-only update check; no cached force dialog while offline.
+        mStartupUpdateChecker.onResume();
         // Firebase friends: register the active player, listen for incoming
         // requests/inbox items and refresh the red dot on the Friends dock icon.
         try {
@@ -1128,6 +1132,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        mStartupUpdateChecker.onPause();
         super.onPause();
         ContextExecutor.clearActivity();
         mInstallTracker.detach();
@@ -1144,6 +1149,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        mStartupUpdateChecker.onDestroy();
         super.onDestroy();
         if (mBootOverlay != null) {
             mBootOverlay.removeCallbacks(mBootFailsafe);

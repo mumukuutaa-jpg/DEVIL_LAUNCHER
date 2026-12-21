@@ -572,6 +572,19 @@
                         <TextView style="@style/AbLineageName" android:text="@string/cs_about_amethyst_name" />
                         <TextView style="@style/AbLineageRole" android:text="@string/cs_about_amethyst_role" />
                         <TextView style="@style/AbLineageDesc" android:text="@string/cs_about_amethyst_desc" />
+                        <TextView
+                            android:id="@+id/about_cs_launcher_github"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:text="@string/cs_about_cs_launcher_github"
+                            android:textColor="#FF8A94"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
