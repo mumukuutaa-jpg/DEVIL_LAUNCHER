@@ -349,11 +349,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Type a key the on-screen pad lacks",
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
-                            "Resource packs & shaders without leaving"
+                            "Resource packs & shaders without leaving",
+                            "Start or stop a screen recording"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
-                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs
+                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
+                            R.drawable.ic_igm_terminal
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -366,6 +368,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
+                    case 6: net.kdt.pojavlaunch.recorder.RecorderManager.toggle(this); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -496,6 +499,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        // Capture only while this window can display its watermark.
+        if (net.kdt.pojavlaunch.recorder.RecorderManager.isActive())
+            net.kdt.pojavlaunch.recorder.RecorderManager.stopRecording(this);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
         stopFpsTicker();
         if(mGameStateController!=null)mGameStateController.paused();
@@ -904,6 +910,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == net.kdt.pojavlaunch.recorder.RecorderManager.REQUEST_CAPTURE) {
+            net.kdt.pojavlaunch.recorder.RecorderManager.onPermissionResult(this, resultCode, data);
+            return;
+        }
 
         if (requestCode == 1 && resultCode == Activity.RESULT_OK) {
             // Reload PREF_DEFAULTCTRL_PATH

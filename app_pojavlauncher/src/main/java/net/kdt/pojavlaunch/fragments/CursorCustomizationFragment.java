@@ -91,6 +91,38 @@ public class CursorCustomizationFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (!net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip()) {
+            ViewGroup root = (ViewGroup) view;
+            root.removeAllViews();
+            LinearLayout locked = new LinearLayout(requireContext());
+            locked.setOrientation(LinearLayout.VERTICAL);
+            locked.setGravity(Gravity.CENTER);
+            TextView message = new TextView(requireContext());
+            message.setText("Cursor Studio is locked. Cursor unlocks are not available yet.");
+            message.setTextColor(0xFFF4F4F5);
+            message.setTextSize(15f);
+            message.setGravity(Gravity.CENTER);
+            locked.addView(message);
+            TextView back = new TextView(requireContext());
+            back.setText("BACK");
+            back.setTextColor(0xFFFFFFFF);
+            back.setBackgroundResource(R.drawable.bg_devil_button_primary);
+            back.setGravity(Gravity.CENTER);
+            back.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            back.setPadding(32, 0, 32, 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.topMargin = Math.round(16 * getResources().getDisplayMetrics().density);
+            locked.addView(back, params);
+            back.setOnClickListener(v -> {
+                if (!isAdded()) return;
+                if (!requireActivity().getSupportFragmentManager().popBackStackImmediate())
+                    net.kdt.pojavlaunch.Tools.swapFragment(requireActivity(), LauncherHomeFragment.class, "ROOT_HOME", null);
+            });
+            root.addView(locked, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            return;
+        }
 
         // Push the whole page below the status bar / notch / rounded corner so the
         // header (back button + "Cursor Studio" title + like button) can never be

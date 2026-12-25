@@ -410,8 +410,8 @@ public class MarketplaceFragment extends Fragment {
                 c.ratingText = "CURATED";
                 c.ratingEmpty = true;
                 c.accentColor = p.glowColor;
-                c.primaryLabel = "LOCKED";
-                c.primaryEnabled = false;
+                c.primaryLabel = net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip() ? "APPLY" : "LOCKED";
+                c.primaryEnabled = net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip();
                 c.secondaryLabel = "STUDIO";
                 c.cursor = p;
                 cards.add(c);
@@ -984,7 +984,8 @@ public class MarketplaceFragment extends Fragment {
                 }
                 break;
             case CARD_CURSOR:
-                // Paid cursor presets cannot be equipped without verified ownership.
+                if (c.cursor != null && net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip())
+                    applyCursorPreset(c.cursor);
                 break;
             case CARD_MODPACK_OPT:
                 PvpPresetCatalog.applyOptimization();
