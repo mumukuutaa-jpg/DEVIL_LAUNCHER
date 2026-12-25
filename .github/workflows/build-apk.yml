@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.6 APK
+Name: Build DEVIL-LAUNCHER-1.0.7 APK
 
 on:
   push:
@@ -204,7 +204,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app_pojavlauncher:testReleaseUnitTest --no-daemon --console=plain --stacktrace
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.6.apk)
+      - name: Build release APK (DEVIL-LAUNCHER-1.0.7.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -264,7 +264,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.6-build-reports
+          name: DEVIL-LAUNCHER-1.0.7-build-reports
           path: |
             /tmp/gradle_build.log
             /tmp/gradle_lint.log
@@ -274,7 +274,7 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.6.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.7.apk"
           if [ ! -f "$APK_PATH" ]; then
             FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$FOUND" "$APK_PATH"
@@ -292,13 +292,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010009' versionName='1.0.6'"; then
-            echo "::error::Expected version 1.0.6 (10010009), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010009' versionName='1.0.7'"; then
+            echo "::error::Expected version 1.0.7 (10010009), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.6.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.7.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -344,11 +344,11 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.6.apk artifact
+      - name: Upload DEVIL-LAUNCHER-1.0.7.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.6
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.6.apk
+          name: DEVIL-LAUNCHER-1.0.7
+          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.7.apk
           if-no-files-found: error
           retention-days: 30
-
+          
