@@ -16,6 +16,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Apply the manually selected launcher theme before the window is built.
+        try {
+            setTheme(net.kdt.pojavlaunch.theme.ThemeManager.getSavedTheme(this));
+        } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
         LocaleUtils.setLocale(this);
         Tools.setFullscreen(this, setFullscreen());

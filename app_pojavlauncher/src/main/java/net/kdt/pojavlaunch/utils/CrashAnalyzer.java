@@ -29,25 +29,25 @@ public final class CrashAnalyzer {
         String l = raw.toLowerCase(Locale.US);
 
         if (containsAny(l, "outofmemoryerror", "java heap space", "failed to allocate", "cannot allocate memory")) {
-            set(r, "Memory", "The game ran out of memory",
+            set(r, "Out Of Memory", "The game ran out of memory",
                     "Minecraft, a mod, or the renderer exhausted the available Java/native memory.", 96);
             r.suggestions.add("Use the Balanced performance preset or lower allocated RAM if Android is killing the game.");
             r.suggestions.add("Lower resolution, render distance, shaders, and large resource packs.");
             r.suggestions.add("Remove recently added memory-heavy mods.");
         } else if (containsAny(l, "unsupportedclassversionerror", "class file version")) {
-            set(r, "Java runtime", "Wrong Java version selected",
+            set(r, "Missing Dependency", "Wrong Java version selected",
                     "This Minecraft/mod version was compiled for a newer Java runtime than the selected JRE.", 98);
             r.suggestions.add("Enable automatic JRE selection in Java Runtime settings.");
             r.suggestions.add("Use Java 8 for legacy versions, Java 17 for 1.17–1.20.4, and Java 21 for newer releases.");
         } else if (containsAny(l, "modresolutionexception", "incompatible mod set", "mod resolution encountered", "depends on", "requires version")) {
-            set(r, "Mod dependency", "A mod is missing or incompatible",
+            set(r, "Missing Dependency", "A mod is missing or incompatible",
                     "The mod loader rejected the installed mod set because a dependency or compatible version is missing.", 95);
             r.culprit = findModHint(raw);
             r.suggestions.add("Open Manage Mods and disable the most recently installed mod.");
             r.suggestions.add("Install the required dependency for the same Minecraft version and loader.");
             r.suggestions.add("Do not mix Fabric, Forge, NeoForge, and Quilt mod files.");
         } else if (containsAny(l, "mixin apply failed", "mixininjectionerror", "invalidinjectionexception", "mixintransformererror")) {
-            set(r, "Mod conflict", "A mod mixin failed to apply",
+            set(r, "Mod Conflict", "A mod mixin failed to apply",
                     "Two mods are conflicting, or one mod targets a different Minecraft/loader version.", 94);
             r.culprit = findMixinHint(raw);
             r.suggestions.add("Remove or update the mod named near the first Mixin error.");
@@ -59,14 +59,14 @@ public final class CrashAnalyzer {
             r.suggestions.add("Update or remove the mod shown in the first Caused by section.");
             r.suggestions.add("Check API/library mods such as Fabric API, Architectury, Cloth Config, or Forge dependencies.");
         } else if (containsAny(l, "noclassdeffounderror", "classnotfoundexception")) {
-            set(r, "Missing library", "A required class or dependency is missing",
+            set(r, "Missing Dependency", "A required class or dependency is missing",
                     "A mod attempted to load a class that is not present in the current installation.", 92);
             r.culprit = findMissingClass(raw);
             r.suggestions.add("Install the missing dependency or use the correct mod build.");
             r.suggestions.add("Re-download the affected mod in case its jar is incomplete.");
         } else if (containsAny(l, "glfw error", "egl_bad", "failed to create opengl", "couldn't set pixel format", "glx", "osmesa")
                 || (containsAny(l, "opengl", "vulkan", "zink", "gl4es", "mobileglues") && containsAny(l, "error", "failed", "crash"))) {
-            set(r, "Graphics renderer", "The selected renderer or GPU driver failed",
+            set(r, "Renderer Error", "The selected renderer or GPU driver failed",
                     "Minecraft could not create or maintain the required graphics context.", 90);
             r.suggestions.add("Try MobileGlues or Krypton/GL4ES for compatibility; use Zink only on supported Vulkan devices.");
             r.suggestions.add("Disable shaders and lower the resolution scale.");

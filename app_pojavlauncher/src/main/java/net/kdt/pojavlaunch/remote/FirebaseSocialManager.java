@@ -205,6 +205,12 @@ public final class FirebaseSocialManager {
         public String mcVersion = "";
         public String serverIp = "";
 
+        /** Profiles v2 public fields mirrored from users/{uid}/profile. */
+        public String bio = "";
+        public String favoritePvpMode = "";
+        public String equippedTheme = "";
+        public String pinnedBadges = "";
+
         public String displayName() {
             if (!TextUtils.isEmpty(friendCode)) return friendCode;
             return username + tag;
@@ -238,6 +244,23 @@ public final class FirebaseSocialManager {
 
     public interface SimpleCallback {
         void onSuccess();
+        void onError(@NonNull String message);
+    }
+
+    public static final class UserProfileV2 {
+        public String uid = "";
+        public String bio = "";
+        public String favoritePvpMode = "";
+        public String equippedTheme = "";
+        public String pinnedBadges = "";
+
+        public java.util.List<String> pinnedList() {
+            return parsePinnedBadges(pinnedBadges);
+        }
+    }
+
+    public interface ProfileV2Callback {
+        void onProfile(@NonNull UserProfileV2 profile);
         void onError(@NonNull String message);
     }
 
@@ -576,10 +599,12 @@ public final class FirebaseSocialManager {
         private DatabaseReference requestsRef;
         private DatabaseReference inboxRef;
         private DatabaseReference statusRef;
+        private DatabaseReference usersRef;
         private ValueEventListener friendsListener;
         private ValueEventListener requestsListener;
         private ValueEventListener inboxListener;
         private ValueEventListener statusListener;
+        private ValueEventListener usersListener;
 
         private final List<FriendEntry> friends = new ArrayList<>();
         private final Map<String, InboxItem> requests = new LinkedHashMap<>();
@@ -589,6 +614,7 @@ public final class FirebaseSocialManager {
         private DataSnapshot requestsSnapshot;
         private DataSnapshot inboxSnapshot;
         private DataSnapshot statusSnapshot;
+        private DataSnapshot usersSnapshot;
 
         private boolean started = false;
         private boolean errorReported = false;
@@ -612,6 +638,7 @@ public final class FirebaseSocialManager {
             requestsRef = root.child("friendRequests").child(identity.uid);
             inboxRef = root.child("inbox").child(identity.uid);
             statusRef = root.child("status");
+            usersRef = root.child("users");
 
             friendsListener = new ValueEventListener() {
                 @Override
@@ -661,10 +688,23 @@ public final class FirebaseSocialManager {
                     report(error);
                 }
             };
+            usersListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    usersSnapshot = snapshot;
+                    publishFriends();
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    report(error);
+                }
+            };
             friendsRef.addValueEventListener(friendsListener);
             requestsRef.addValueEventListener(requestsListener);
             inboxRef.addValueEventListener(inboxListener);
             statusRef.addValueEventListener(statusListener);
+            usersRef.addValueEventListener(usersListener);
         }
 
         public void stop() {
@@ -682,10 +722,14 @@ public final class FirebaseSocialManager {
             if (statusRef != null && statusListener != null) {
                 statusRef.removeEventListener(statusListener);
             }
+            if (usersRef != null && usersListener != null) {
+                usersRef.removeEventListener(usersListener);
+            }
             friendsListener = null;
             requestsListener = null;
             inboxListener = null;
             statusListener = null;
+            usersListener = null;
         }
 
         private void publishFriends() {
@@ -696,6 +740,8 @@ public final class FirebaseSocialManager {
                     if (entry == null) continue;
                     applyPresence(entry, statusSnapshot == null
                             ? null : statusSnapshot.child(entry.uid));
+                    applyPublicProfile(entry, usersSnapshot == null ? null
+                            : usersSnapshot.child(entry.uid).child("profile"));
                     friends.add(entry);
                 }
             }
@@ -896,6 +942,100 @@ public final class FirebaseSocialManager {
     }
 
     // ───────────────────────── helpers ─────────────────────────
+
+    /** Copies public Profiles v2 fields from users/{uid}/profile onto a friend row. */
+    private static void applyPublicProfile(@NonNull FriendEntry entry, @Nullable DataSnapshot profile) {
+        if (profile == null || !profile.exists()) {
+            entry.bio = "";
+            entry.favoritePvpMode = "";
+            entry.equippedTheme = "";
+            entry.pinnedBadges = "";
+            return;
+        }
+        entry.bio = string(profile, "bio");
+        entry.favoritePvpMode = string(profile, "favorite_pvp_mode");
+        entry.equippedTheme = string(profile, "equipped_theme");
+        entry.pinnedBadges = string(profile, "pinned_badges");
+    }
+
+    @NonNull
+    public static List<String> parsePinnedBadges(@Nullable String raw) {
+        List<String> out = new ArrayList<>();
+        if (TextUtils.isEmpty(raw)) return out;
+        for (String part : raw.split(",")) {
+            String id = FirebaseRoleManager.normalizeBadgeId(part.trim());
+            if (TextUtils.isEmpty(id) || out.contains(id)) continue;
+            out.add(id);
+            if (out.size() >= 3) break;
+        }
+        return out;
+    }
+
+    /** Reads the public Profiles v2 card for any uid. */
+    public static void readUserProfile(@NonNull String uid, @NonNull ProfileV2Callback callback) {
+        try {
+            db().getReference().child("users").child(uid).child("profile")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            UserProfileV2 p = new UserProfileV2();
+                            p.uid = uid;
+                            p.bio = string(snapshot, "bio");
+                            p.favoritePvpMode = string(snapshot, "favorite_pvp_mode");
+                            p.equippedTheme = string(snapshot, "equipped_theme");
+                            p.pinnedBadges = string(snapshot, "pinned_badges");
+                            callback.onProfile(p);
+                        }
+
+                        @Override public void onCancelled(@NonNull DatabaseError error) {
+                            String msg = error.getMessage();
+                            callback.onError(TextUtils.isEmpty(msg) ? "Profile unavailable" : msg);
+                        }
+                    });
+        } catch (Throwable t) {
+            callback.onError(t.getMessage() == null ? "Profile unavailable" : t.getMessage());
+        }
+    }
+
+    /** Saves Profiles v2 fields without touching the wallet/color fields in profile. */
+    public static void updateUserProfile(@NonNull Identity identity,
+                                         @NonNull String bio,
+                                         @NonNull String favoritePvpMode,
+                                         @NonNull String equippedTheme,
+                                         @NonNull List<String> pinnedBadges,
+                                         @Nullable SimpleCallback callback) {
+        String safeBio = bio.trim();
+        if (safeBio.length() > 140) safeBio = safeBio.substring(0, 140);
+        StringBuilder pinned = new StringBuilder();
+        int count = 0;
+        for (String raw : pinnedBadges) {
+            String id = FirebaseRoleManager.normalizeBadgeId(raw);
+            if (TextUtils.isEmpty(id)) continue;
+            if (count > 0) pinned.append(',');
+            pinned.append(id);
+            if (++count >= 3) break;
+        }
+        Map<String, Object> values = new HashMap<>();
+        values.put("bio", safeBio);
+        values.put("favorite_pvp_mode", favoritePvpMode.trim());
+        values.put("equipped_theme", equippedTheme.trim());
+        values.put("pinned_badges", pinned.toString());
+        values.put("profile_v2_updated_at", ServerValue.TIMESTAMP);
+        try {
+            db().getReference().child("users").child(identity.uid).child("profile")
+                    .updateChildren(values, (error, ref) -> {
+                        if (callback == null) return;
+                        if (error == null) callback.onSuccess();
+                        else {
+                            String msg = error.getMessage();
+                            callback.onError(TextUtils.isEmpty(msg) ? "Could not save profile" : msg);
+                        }
+                    });
+        } catch (Throwable t) {
+            if (callback != null) {
+                callback.onError(t.getMessage() == null ? "Could not save profile" : t.getMessage());
+            }
+        }
+    }
 
     /** Copies status/{uid} fields onto a friend row; absent data means offline. */
     private static void applyPresence(@NonNull FriendEntry entry, @Nullable DataSnapshot status) {

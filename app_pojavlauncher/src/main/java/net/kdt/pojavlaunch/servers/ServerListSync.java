@@ -45,6 +45,7 @@ public class ServerListSync {
                 return;
             }
             List<ServerEntry> hubServers = ServerStore.load(ctx, profileKey);
+            Log.d(TAG, "Syncing profile: " + profileKey + ", hubServers size: " + (hubServers != null ? hubServers.size() : "null"));
             File dat = new File(gameDir, "servers.dat");
 
             // ── 1. Read existing servers from servers.dat so nothing is lost ──
@@ -72,6 +73,8 @@ public class ServerListSync {
                     Log.w(TAG, "existing servers.dat unreadable; leaving file untouched to avoid data loss: " + readFail);
                     return;
                 }
+            } else {
+                Log.d(TAG, "servers.dat does not exist at " + dat.getAbsolutePath());
             }
 
             // ── 2. Prioritize Hub and active servers at top, then append other servers ──
@@ -111,7 +114,7 @@ public class ServerListSync {
             NbtIO.writeGzipped(dat, root);
             Log.i(TAG, "servers.dat synced (" + finalList.items.size() + " entries) -> " + dat);
         } catch (Exception ex) {
-            Log.w(TAG, "sync failed", ex);
+            Log.e(TAG, "sync failed", ex);
         }
     }
 

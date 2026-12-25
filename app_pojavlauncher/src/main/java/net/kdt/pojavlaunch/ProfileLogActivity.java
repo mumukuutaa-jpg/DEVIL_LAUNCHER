@@ -49,6 +49,7 @@ public class ProfileLogActivity extends AppCompatActivity {
     private String mProfileName, mVersion;
 
     @Override protected void onCreate(@Nullable Bundle state) {
+        try { setTheme(net.kdt.pojavlaunch.theme.ThemeManager.getSavedTheme(this)); } catch (Throwable ignored) {}
         super.onCreate(state);
         setContentView(R.layout.activity_profile_log);
         Tools.setFullscreen(this, true);
@@ -122,9 +123,12 @@ public class ProfileLogActivity extends AppCompatActivity {
             }
             final String loaded = content;
             final int lineCount = lines;
+            final net.kdt.pojavlaunch.utils.CrashAnalyzer.Result analysis =
+                    net.kdt.pojavlaunch.utils.CrashAnalyzer.analyse(loaded, -1);
             runOnUiThread(() -> {
                 mContent = loaded;
                 mLogText.setText(styleLog(loaded));
+                bindFixCard(loaded, analysis);
                 mLoading.setVisibility(View.GONE);
                 if (mLogFile != null && mLogFile.isFile()) {
                     String date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
@@ -134,6 +138,24 @@ public class ProfileLogActivity extends AppCompatActivity {
                 } else mMeta.setText("No saved session");
             });
         });
+    }
+
+    private void bindFixCard(String log, net.kdt.pojavlaunch.utils.CrashAnalyzer.Result analysis) {
+        View card = findViewById(R.id.profile_log_fix_card);
+        TextView title = findViewById(R.id.profile_log_fix_title);
+        TextView body = findViewById(R.id.profile_log_fix_body);
+        if (card == null || title == null || body == null) return;
+        String l = log == null ? "" : log.toLowerCase(java.util.Locale.ROOT);
+        boolean crashy = l.contains("exception") || l.contains("error") || l.contains("fatal")
+                || l.contains("crash") || l.contains("outofmemory") || l.contains("mixin");
+        if (!crashy || analysis == null || analysis.confidence < 60) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        card.setVisibility(View.VISIBLE);
+        title.setText(analysis.category + " · " + analysis.title);
+        String first = analysis.suggestions.isEmpty() ? analysis.explanation : analysis.suggestions.get(0);
+        body.setText(analysis.explanation + "\nFIX: " + first);
     }
 
     private CharSequence styleLog(String text) {

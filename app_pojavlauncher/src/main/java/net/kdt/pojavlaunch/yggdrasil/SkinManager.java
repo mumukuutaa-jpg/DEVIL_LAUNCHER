@@ -73,8 +73,12 @@ public class SkinManager {
         if (capeBytes != null) {
             cape = analyzer.prepareCape(capeBytes);
             if (cape != null) {
-                Log.i(TAG, "Cape prepared: hash=" + cape.getHash());
+                Log.i(TAG, "Cape prepared: hash=" + cape.getHash() + ", size=" + capeBytes.length);
+            } else {
+                Log.e(TAG, "Cape failed preparation, bytes size: " + capeBytes.length);
             }
+        } else {
+            Log.d(TAG, "No cape bytes found to prepare");
         }
 
         // Use the provided profileId directly — do NOT regenerate it

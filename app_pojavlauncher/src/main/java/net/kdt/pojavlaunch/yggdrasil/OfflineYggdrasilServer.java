@@ -70,6 +70,8 @@ public class OfflineYggdrasilServer {
         if (cape != null) {
             textureStore.put(cape.getHash(), cape.getBytes());
             Log.i(TAG, "Stored cape texture: hash=" + cape.getHash() + " size=" + cape.getBytes().length);
+        } else {
+            Log.d(TAG, "No cape texture stored");
         }
         Log.i(TAG, "=== CHARACTER ADDED ===");
         Log.i(TAG, "Character Registered");
@@ -176,6 +178,7 @@ public class OfflineYggdrasilServer {
                     totalRead += read;
                 }
                 requestBody = new String(buf, 0, totalRead);
+                Log.d(TAG, "Request Body: " + requestBody);
             }
 
             byte[] body = null;

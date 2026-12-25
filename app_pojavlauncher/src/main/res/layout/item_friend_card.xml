@@ -82,7 +82,42 @@
 
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/item_fr_bio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#C4B1B6"
+            android:textSize="9sp"
+            android:visibility="gone"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/item_fr_profile_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:textColor="#F59E0B"
+            android:textSize="8sp"
+            android:visibility="gone"
+            tools:ignore="HardcodedText,SmallSp" />
+
+        <LinearLayout
+            android:id="@+id/item_fr_pinned_badges"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+
         <HorizontalScrollView
+            android:id="@+id/item_fr_badges_scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"

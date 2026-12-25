@@ -20,9 +20,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -51,6 +55,7 @@ import net.kdt.pojavlaunch.servers.ServerHubActivity;
 import net.kdt.pojavlaunch.servers.ServerListSync;
 import net.kdt.pojavlaunch.servers.ServerPinger;
 import net.kdt.pojavlaunch.servers.ServerStore;
+import net.kdt.pojavlaunch.theme.ThemeManager;
 import net.kdt.pojavlaunch.ui.AvatarThumbLoader;
 import net.kdt.pojavlaunch.ui.AvatarView;
 import net.kdt.pojavlaunch.ui.BadgeShowcaseDialog;
@@ -95,6 +100,7 @@ public class FriendsFragment extends Fragment {
     private String mQuery = "";
     private String mSelfUsername = "Player";
     private String mSelfFriendCode = "Player#0000";
+    private FirebaseSocialManager.UserProfileV2 mSelfProfileV2;
     private String mActiveProfileKey = "default";
     private int mPingRequestId;
     private int mCurrentTab = 0;
@@ -331,6 +337,268 @@ public class FriendsFragment extends Fragment {
             loadMinecraftHead(mSelfUsername, selfAvatar);
         }
         refreshSelfBadges();
+        wireSelfProfileV2(root);
+        refreshSelfProfileV2();
+    }
+
+    // ── Profiles v2: bio, favourite PvP mode, equipped theme, pinned badges ──
+
+    private void wireSelfProfileV2(@NonNull View root) {
+        View edit = root.findViewById(R.id.fr_self_edit_profile);
+        if (edit != null) {
+            UiMotion.pressFeedback(edit);
+            edit.setOnClickListener(v -> showEditProfileV2Dialog());
+        }
+        TextView status = root.findViewById(R.id.fr_self_online_status);
+        if (status != null) {
+            status.setText("● ONLINE");
+            status.setTextColor(0xFF22C55E);
+        }
+    }
+
+    private void refreshSelfProfileV2() {
+        if (mIdentity == null) return;
+        FirebaseSocialManager.readUserProfile(mIdentity.uid,
+                new FirebaseSocialManager.ProfileV2Callback() {
+                    @Override public void onProfile(@NonNull FirebaseSocialManager.UserProfileV2 profile) {
+                        mSelfProfileV2 = profile;
+                        if (!isAdded()) return;
+                        renderSelfProfileV2();
+                    }
+
+                    @Override public void onError(@NonNull String message) {
+                        if (!isAdded()) return;
+                        renderSelfProfileV2();
+                    }
+                });
+    }
+
+    private void renderSelfProfileV2() {
+        View root = getView();
+        if (root == null) return;
+        FirebaseSocialManager.UserProfileV2 p = mSelfProfileV2;
+        TextView bio = root.findViewById(R.id.fr_self_bio);
+        TextView pvp = root.findViewById(R.id.fr_self_pvp);
+        TextView theme = root.findViewById(R.id.fr_self_theme);
+        LinearLayout pinned = root.findViewById(R.id.fr_self_pinned_badges);
+        if (bio != null) {
+            bio.setText(p == null || TextUtils.isEmpty(p.bio)
+                    ? "No bio yet — tap Edit Profile." : p.bio);
+        }
+        if (pvp != null) {
+            pvp.setText("PVP MODE · " + (p == null || TextUtils.isEmpty(p.favoritePvpMode)
+                    ? "Not set" : p.favoritePvpMode));
+        }
+        if (theme != null) {
+            String name = p == null || TextUtils.isEmpty(p.equippedTheme)
+                    ? ThemeManager.getSelectedThemeName() : p.equippedTheme;
+            theme.setText("THEME · " + name);
+        }
+        if (pinned != null) {
+            List<String> ids = p == null ? new ArrayList<>() : p.pinnedList();
+            renderPinnedBadges(pinned, ids, 20f);
+        }
+    }
+
+    private void renderPinnedBadges(@NonNull LinearLayout strip, @NonNull List<String> ids, float sizeDp) {
+        strip.removeAllViews();
+        if (ids.isEmpty()) {
+            TextView none = new TextView(requireContext());
+            none.setText("No badges pinned (top 3)");
+            none.setTextColor(0xFF6B7280);
+            none.setTextSize(8f);
+            strip.addView(none);
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int px = Math.max(14, Math.round(sizeDp * density));
+        int gap = Math.max(3, Math.round(5f * density));
+        int shown = 0;
+        for (String id : ids) {
+            if (RoleBadgeUi.badgeDef(id) == null) continue;
+            ImageView icon = new ImageView(requireContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, px);
+            lp.setMarginEnd(gap);
+            icon.setLayoutParams(lp);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            RoleBadgeUi.applyBadge(icon, id);
+            strip.addView(icon);
+            if (++shown >= 3) break;
+        }
+        if (shown == 0) {
+            TextView none = new TextView(requireContext());
+            none.setText("No badges pinned (top 3)");
+            none.setTextColor(0xFF6B7280);
+            none.setTextSize(8f);
+            strip.addView(none);
+        }
+    }
+
+    private void showEditProfileV2Dialog() {
+        if (!isAdded() || mIdentity == null) return;
+        FirebaseSocialManager.UserProfileV2 current = mSelfProfileV2;
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+
+        ScrollView scroll = new ScrollView(requireContext());
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, pad, pad, pad);
+        scroll.addView(box);
+
+        TextView bioLabel = new TextView(requireContext());
+        bioLabel.setText("BIO (140 characters)");
+        bioLabel.setTextColor(0xFFE50914);
+        bioLabel.setTextSize(9.5f);
+        bioLabel.setTypeface(bioLabel.getTypeface(), android.graphics.Typeface.BOLD);
+        box.addView(bioLabel);
+
+        EditText bioEt = new EditText(requireContext());
+        bioEt.setHint("Tell players about your playstyle…");
+        bioEt.setSingleLine(true);
+        bioEt.setMaxLines(2);
+        bioEt.setText(current == null ? "" : current.bio);
+        box.addView(bioEt);
+
+        TextView pvpLabel = new TextView(requireContext());
+        pvpLabel.setText("FAVOURITE PVP MODE");
+        pvpLabel.setTextColor(0xFFE50914);
+        pvpLabel.setTextSize(9.5f);
+        pvpLabel.setTypeface(pvpLabel.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelLp.topMargin = pad;
+        box.addView(pvpLabel, labelLp);
+
+        final String[] pvpOptions = {"Sword", "NethPot", "Mace", "UHC", "Crystal", "None"};
+        RadioGroup group = new RadioGroup(requireContext());
+        group.setOrientation(RadioGroup.HORIZONTAL);
+        String currentPvp = current == null || TextUtils.isEmpty(current.favoritePvpMode)
+                ? "None" : current.favoritePvpMode;
+        int checkedIndex = 5;
+        for (int i = 0; i < pvpOptions.length; i++) {
+            if (pvpOptions[i].equalsIgnoreCase(currentPvp)) checkedIndex = i;
+        }
+        for (int i = 0; i < pvpOptions.length; i++) {
+            RadioButton rb = new RadioButton(requireContext());
+            rb.setId(View.generateViewId());
+            rb.setText(pvpOptions[i]);
+            rb.setTextColor(0xFFF4F4F5);
+            rb.setTextSize(10f);
+            rb.setTag(pvpOptions[i]);
+            group.addView(rb);
+            if (i == checkedIndex) group.check(rb.getId());
+        }
+        box.addView(group);
+
+        TextView badgeLabel = new TextView(requireContext());
+        badgeLabel.setText("PINNED BADGES — TOP 3");
+        badgeLabel.setTextColor(0xFFE50914);
+        badgeLabel.setTextSize(9.5f);
+        badgeLabel.setTypeface(badgeLabel.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.topMargin = pad;
+        box.addView(badgeLabel, badgeLp);
+
+        List<String> pinnedNow = current == null ? new ArrayList<>() : current.pinnedList();
+        List<RoleBadgeUi.BadgeDef> catalog = RoleBadgeUi.catalog();
+        List<CheckBox> boxes = new ArrayList<>();
+        for (RoleBadgeUi.BadgeDef def : catalog) {
+            CheckBox cb = new CheckBox(requireContext());
+            cb.setText(def.label);
+            cb.setTextColor(0xFFF4F4F5);
+            cb.setTextSize(10.5f);
+            cb.setTag(def.id);
+            cb.setChecked(pinnedNow.contains(def.id));
+            cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (!isChecked) return;
+                int count = 0;
+                for (CheckBox other : boxes) if (other.isChecked()) count++;
+                if (count > 3) {
+                    buttonView.setChecked(false);
+                    Toast.makeText(requireContext(), "Pin up to 3 badges only", Toast.LENGTH_SHORT).show();
+                }
+            });
+            boxes.add(cb);
+            box.addView(cb);
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Edit Profile")
+                .setView(scroll)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("SAVE", (d, which) -> {
+                    String bio = bioEt.getText().toString().trim();
+                    int checkedId = group.getCheckedRadioButtonId();
+                    String pvp = "None";
+                    View checked = group.findViewById(checkedId);
+                    if (checked != null && checked.getTag() != null) {
+                        pvp = String.valueOf(checked.getTag());
+                    }
+                    List<String> pinned = new ArrayList<>();
+                    for (CheckBox cb : boxes) {
+                        if (cb.isChecked()) {
+                            pinned.add(String.valueOf(cb.getTag()));
+                            if (pinned.size() >= 3) break;
+                        }
+                    }
+                    final String themeName = ThemeManager.getSelectedThemeName();
+                    FirebaseSocialManager.updateUserProfile(mIdentity, bio, pvp, themeName, pinned,
+                            new FirebaseSocialManager.SimpleCallback() {
+                                @Override public void onSuccess() {
+                                    if (!isAdded()) return;
+                                    FirebaseSocialManager.UserProfileV2 updated =
+                                            new FirebaseSocialManager.UserProfileV2();
+                                    updated.uid = mIdentity.uid;
+                                    updated.bio = bio;
+                                    updated.favoritePvpMode = pvp;
+                                    updated.equippedTheme = themeName;
+                                    StringBuilder sb = new StringBuilder();
+                                    for (int i = 0; i < pinned.size(); i++) {
+                                        if (i > 0) sb.append(',');
+                                        sb.append(pinned.get(i));
+                                    }
+                                    updated.pinnedBadges = sb.toString();
+                                    mSelfProfileV2 = updated;
+                                    renderSelfProfileV2();
+                                    Toast.makeText(requireContext(), "Profile updated", Toast.LENGTH_SHORT).show();
+                                }
+
+                                @Override public void onError(@NonNull String message) {
+                                    if (isAdded()) Toast.makeText(requireContext(),
+                                            "Profile save failed: " + message, Toast.LENGTH_LONG).show();
+                                }
+                            });
+                })
+                .show();
+    }
+
+    private void showUserProfileDialog(@NonNull FirebaseSocialManager.FriendEntry f) {
+        if (!isAdded()) return;
+        StringBuilder msg = new StringBuilder();
+        String status = TextUtils.isEmpty(f.status) ? "offline" : f.status.replace('_', ' ');
+        msg.append("● ").append(status.toUpperCase(Locale.ROOT)).append("\n\n");
+        msg.append("BIO\n").append(TextUtils.isEmpty(f.bio) ? "No bio set." : f.bio).append("\n\n");
+        msg.append("FAVOURITE PVP MODE\n")
+                .append(TextUtils.isEmpty(f.favoritePvpMode) ? "Not set" : f.favoritePvpMode)
+                .append("\n\n");
+        msg.append("EQUIPPED THEME\n")
+                .append(TextUtils.isEmpty(f.equippedTheme) ? "Default Crimson & Black" : f.equippedTheme)
+                .append("\n\n");
+        List<String> pinned = FirebaseSocialManager.parsePinnedBadges(f.pinnedBadges);
+        StringBuilder badges = new StringBuilder();
+        for (String id : pinned) {
+            if (badges.length() > 0) badges.append(" · ");
+            badges.append(RoleBadgeUi.labelForBadge(id));
+        }
+        msg.append("PINNED BADGES\n")
+                .append(badges.length() == 0 ? "No pinned badges." : badges.toString());
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(f.displayName())
+                .setMessage(msg.toString())
+                .setNegativeButton("Close", null)
+                .setPositiveButton("EDIT NOTE", (d, w) -> showFriendDialog(f))
+                .show();
     }
 
     private void refreshSelfBadges() {
@@ -1222,6 +1490,10 @@ public class FriendsFragment extends Fragment {
         copy.status = src.status;
         copy.mcVersion = src.mcVersion;
         copy.serverIp = src.serverIp;
+        copy.bio = src.bio;
+        copy.favoritePvpMode = src.favoritePvpMode;
+        copy.equippedTheme = src.equippedTheme;
+        copy.pinnedBadges = src.pinnedBadges;
         return copy;
     }
 
@@ -1255,7 +1527,11 @@ public class FriendsFragment extends Fragment {
                 && a.addedAt == b.addedAt
                 && TextUtils.equals(a.status, b.status)
                 && TextUtils.equals(a.mcVersion, b.mcVersion)
-                && TextUtils.equals(a.serverIp, b.serverIp);
+                && TextUtils.equals(a.serverIp, b.serverIp)
+                && TextUtils.equals(a.bio, b.bio)
+                && TextUtils.equals(a.favoritePvpMode, b.favoritePvpMode)
+                && TextUtils.equals(a.equippedTheme, b.equippedTheme)
+                && TextUtils.equals(a.pinnedBadges, b.pinnedBadges);
     }
 
     private static boolean sameInboxContent(@NonNull FirebaseSocialManager.InboxItem a,
@@ -1353,7 +1629,7 @@ public class FriendsFragment extends Fragment {
             h.itemView.setOnClickListener(view -> {
                 int pos = h.getBindingAdapterPosition();
                 if (pos == RecyclerView.NO_POSITION || pos >= mFiltered.size()) return;
-                showFriendDialog(mFiltered.get(pos));
+                showUserProfileDialog(mFiltered.get(pos));
             });
             return h;
         }
@@ -1369,7 +1645,38 @@ public class FriendsFragment extends Fragment {
             // discriminator is not part of the ordinary roster display.
             h.tag.setVisibility(View.GONE);
 
-            RoleBadgeUi.bindCollection(h.badges, f.uid);
+            // Profiles v2: bio, favourite PvP mode, equipped theme + pinned badges.
+            if (h.bio != null) {
+                boolean hasBio = !TextUtils.isEmpty(f.bio);
+                h.bio.setVisibility(hasBio ? View.VISIBLE : View.GONE);
+                if (hasBio) h.bio.setText(f.bio);
+            }
+            if (h.profileMeta != null) {
+                boolean hasPvp = !TextUtils.isEmpty(f.favoritePvpMode);
+                boolean hasTheme = !TextUtils.isEmpty(f.equippedTheme);
+                if (hasPvp || hasTheme) {
+                    h.profileMeta.setVisibility(View.VISIBLE);
+                    h.profileMeta.setText("PVP " + (hasPvp ? f.favoritePvpMode : "—")
+                            + "  ·  THEME " + (hasTheme ? f.equippedTheme : "Default"));
+                } else {
+                    h.profileMeta.setVisibility(View.GONE);
+                }
+            }
+            if (h.pinnedBadges != null && h.badgesScroll != null && h.badges != null) {
+                List<String> pinned = FirebaseSocialManager.parsePinnedBadges(f.pinnedBadges);
+                h.pinnedBadges.removeAllViews();
+                if (!pinned.isEmpty()) {
+                    h.pinnedBadges.setVisibility(View.VISIBLE);
+                    h.badgesScroll.setVisibility(View.GONE);
+                    renderPinnedBadges(h.pinnedBadges, pinned, 18f);
+                } else {
+                    h.pinnedBadges.setVisibility(View.GONE);
+                    h.badgesScroll.setVisibility(View.VISIBLE);
+                    RoleBadgeUi.bindCollection(h.badges, f.uid);
+                }
+            } else {
+                RoleBadgeUi.bindCollection(h.badges, f.uid);
+            }
             bindPresence(h, f);
 
             h.btnFav.setText(f.favorite ? "★" : "☆");
@@ -1402,6 +1709,7 @@ public class FriendsFragment extends Fragment {
         public void onViewRecycled(@NonNull FriendVH holder) {
             super.onViewRecycled(holder);
             RoleBadgeUi.clearCollection(holder.badges);
+            if (holder.pinnedBadges != null) holder.pinnedBadges.removeAllViews();
             AvatarThumbLoader.clear(holder.avatar);
         }
 
@@ -1545,9 +1853,10 @@ public class FriendsFragment extends Fragment {
 
     private static final class FriendVH extends RecyclerView.ViewHolder {
         final AvatarView avatar;
-        final TextView name, tag, meta;
+        final TextView name, tag, meta, bio, profileMeta;
         final View presence;
-        final LinearLayout badges;
+        final LinearLayout badges, pinnedBadges;
+        final View badgesScroll;
         final TextView btnFav, btnJoin, btnChat, btnInvite, btnRemove;
         String joinAddress = "";
         String joinVersion = null;
@@ -1558,8 +1867,12 @@ public class FriendsFragment extends Fragment {
             name = v.findViewById(R.id.item_fr_name);
             tag = v.findViewById(R.id.item_fr_tag);
             meta = v.findViewById(R.id.item_fr_meta);
+            bio = v.findViewById(R.id.item_fr_bio);
+            profileMeta = v.findViewById(R.id.item_fr_profile_meta);
             presence = v.findViewById(R.id.item_fr_presence);
             badges = v.findViewById(R.id.item_fr_badges);
+            pinnedBadges = v.findViewById(R.id.item_fr_pinned_badges);
+            badgesScroll = v.findViewById(R.id.item_fr_badges_scroll);
             btnFav = v.findViewById(R.id.item_fr_btn_fav);
             btnJoin = v.findViewById(R.id.item_fr_btn_join);
             btnChat = v.findViewById(R.id.item_fr_btn_chat);

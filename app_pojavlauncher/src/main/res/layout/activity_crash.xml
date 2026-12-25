@@ -126,6 +126,43 @@
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="FULL TECHNICAL LOG" android:textColor="#B9BBC4" android:textSize="8.5sp" android:textStyle="bold" />
                 <ProgressBar android:id="@+id/crash_loading" style="?android:attr/progressBarStyleSmall" android:layout_width="18dp" android:layout_height="18dp" android:indeterminateTint="#B9BBC4" android:visibility="gone" />
             </LinearLayout>
+            <!-- Smart fix card shown above the raw Minecraft log -->
+            <LinearLayout
+                android:id="@+id/crash_log_fix_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_crash_culprit"
+                android:orientation="vertical"
+                android:padding="9dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.12"
+                    android:text="SMART FIX · HUMAN-READABLE DIAGNOSIS"
+                    android:textColor="#E8A1A7"
+                    android:textSize="7.5sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/crash_log_fix_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Minecraft closed unexpectedly"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/crash_log_fix_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:lineSpacingExtra="1dp"
+                    android:text=""
+                    android:textColor="#D0D1D7"
+                    android:textSize="8.5sp" />
+            </LinearLayout>
             <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:background="#A608090C" android:overScrollMode="ifContentScrolls" android:padding="10dp">
                 <TextView android:id="@+id/crash_log_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:lineSpacingExtra="2dp" android:textColor="#AEB0B9" android:textIsSelectable="true" android:textSize="9sp" />
             </ScrollView>

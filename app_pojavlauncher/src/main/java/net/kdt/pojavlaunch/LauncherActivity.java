@@ -728,9 +728,8 @@ public class LauncherActivity extends BaseActivity {
             );
         }
 
-        setTheme(R.style.AppTheme);
-        LauncherPreferences.DEFAULT_PREF.edit().remove("launcher_theme").remove("enable_bg_gradient").apply();
-        
+        // Theme is applied by BaseActivity from the manually selected preset.
+
         // The launcher UI is designed as a wide dashboard: keep every flow in
         // landscape instead of allowing a partial portrait layout to appear.
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
+    android:layout_height="48dp"
     android:layout_marginEnd="8dp"
     android:background="@drawable/st_tile"
     android:clickable="true"
@@ -10,8 +10,10 @@
     android:orientation="horizontal"
     android:paddingStart="8dp"
     android:paddingEnd="12dp"
-    android:paddingTop="7dp"
-    android:paddingBottom="7dp">
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp"
+    android:minHeight="48dp"
+    android:minWidth="48dp">
 
     <FrameLayout
         android:layout_width="24dp"
@@ -32,5 +34,6 @@
         android:layout_marginStart="8dp"
         android:fontFamily="sans-serif-medium"
         android:textColor="#E6E9EF"
-        android:textSize="11sp" />
+        android:textSize="11sp"
+        android:singleLine="true" />
 </LinearLayout>

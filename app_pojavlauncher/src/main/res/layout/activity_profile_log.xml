@@ -39,25 +39,65 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/profile_log_divider">
-        <androidx.core.widget.NestedScrollView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:overScrollMode="ifContentScrolls">
-            <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fillViewport="true" android:overScrollMode="ifContentScrolls">
+            android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/profile_log_fix_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_crash_culprit"
+                android:orientation="vertical"
+                android:padding="11dp"
+                android:visibility="gone">
                 <TextView
-                    android:id="@+id/profile_log_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:padding="14dp"
-                    android:textColor="#F2F2F2"
-                    android:textIsSelectable="true"
-                    android:textSize="11sp" />
-            </HorizontalScrollView>
-        </androidx.core.widget.NestedScrollView>
+                    android:letterSpacing="0.12"
+                    android:text="SMART CRASH ANALYZER · FIX CARD"
+                    android:textColor="#E8A1A7"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/profile_log_fix_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/profile_log_fix_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="#D0D1D7"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:overScrollMode="ifContentScrolls">
+                <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fillViewport="true" android:overScrollMode="ifContentScrolls">
+                    <TextView
+                        android:id="@+id/profile_log_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:includeFontPadding="false"
+                        android:lineSpacingExtra="3dp"
+                        android:padding="14dp"
+                        android:textColor="#F2F2F2"
+                        android:textIsSelectable="true"
+                        android:textSize="11sp" />
+                </HorizontalScrollView>
+            </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
         <ProgressBar android:id="@+id/profile_log_loading" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center" android:indeterminateTint="#22C9CB" />
     </FrameLayout>
 

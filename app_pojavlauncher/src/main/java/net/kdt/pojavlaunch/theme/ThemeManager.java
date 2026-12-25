@@ -1,37 +1,120 @@
 package net.kdt.pojavlaunch.theme;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StyleRes;
-import androidx.palette.graphics.Palette;
 
 import net.kdt.pojavlaunch.R;
-import net.kdt.pojavlaunch.fragments.RightPaneHomeFragment;
-import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
-import java.io.File;
+/**
+ * DEVIL LAUNCHER PRO v1.0.7 — Manual theme engine.
+ *
+ * <p>Five hand-tuned dark themes. Selection is always manual (persisted locally
+ * in the launcher preference store) and never auto-switches from wallpapers or
+ * the system setting. Every theme exposes the same Material attributes so all
+ * existing flat obsidian/crimson screens keep working without per-screen code.</p>
+ */
+public final class ThemeManager {
 
-public class ThemeManager {
+    private static final String KEY_THEME = "launcher_theme";
+    private static final String KEY_THEME_ID = "launcher_theme_id";
+    private static final String PREF_FALLBACK = "devillauncher_settings";
 
-    private static final String KEY_THEME    = "launcher_theme";
-    public  static final String KEY_GRADIENT = "enable_bg_gradient";
+    public static final String KEY_GRADIENT = "enable_bg_gradient";
 
     public static final Preset[] PRESETS = {
-        new Preset("Default (DEVIL LAUNCHER PRO)", R.style.AppTheme,           R.style.AppTheme_Gradient),
-        new Preset("Midnight Blue",     R.style.AppTheme_MidnightBlue, R.style.AppTheme_MidnightBlue_Gradient),
-        new Preset("Forest Green",      R.style.AppTheme_ForestGreen,  R.style.AppTheme_ForestGreen_Gradient),
-        new Preset("Crimson",           R.style.AppTheme_Crimson,      R.style.AppTheme_Crimson_Gradient),
-        new Preset("Amethyst",          R.style.AppTheme_Amethyst,     R.style.AppTheme_Amethyst_Gradient),
-        new Preset("Arctic",            R.style.AppTheme_Arctic,       R.style.AppTheme_Arctic_Gradient),
+        new Preset("default_crimson", "Default Crimson & Black",
+                R.style.AppTheme, 0xFFE50914, 0xFF090608, 0xFF140B0E),
+        new Preset("midnight_gold", "Midnight Gold & Obsidian",
+                R.style.AppTheme_MidnightGold, 0xFFD4AF37, 0xFF07080B, 0xFF121116),
+        new Preset("obsidian_ice", "Obsidian Ice",
+                R.style.AppTheme_ObsidianIce, 0xFF38BDF8, 0xFF060A11, 0xFF0D141F),
+        new Preset("cyber_violet", "Cyber Violet",
+                R.style.AppTheme_CyberViolet, 0xFFA855F7, 0xFF0B0614, 0xFF160D24),
+        new Preset("emerald_dark", "Emerald Dark",
+                R.style.AppTheme_EmeraldDark, 0xFF10B981, 0xFF04100C, 0xFF0B1A14),
     };
 
+    private ThemeManager() {}
+
+    @NonNull
+    private static SharedPreferences prefs(@Nullable Context context) {
+        try {
+            if (net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF != null) {
+                return net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF;
+            }
+        } catch (Throwable ignored) {}
+        if (context != null) {
+            return context.getSharedPreferences(PREF_FALLBACK, Context.MODE_PRIVATE);
+        }
+        return null;
+    }
+
+    @NonNull
+    public static Preset getSelectedPreset() {
+        return getSelectedPreset(null);
+    }
+
+    @NonNull
+    public static Preset getSelectedPreset(@Nullable Context context) {
+        Preset p = presetById(readThemeId(prefs(context)));
+        return p == null ? PRESETS[0] : p;
+    }
+
+    @StyleRes
+    public static int getSavedTheme(@Nullable Context context) {
+        return getSelectedPreset(context).styleRes;
+    }
+
+    @NonNull
+    public static String getSelectedThemeName() {
+        return getSelectedPreset().name;
+    }
+
+    @Nullable
+    private static String readThemeId(@Nullable SharedPreferences sp) {
+        if (sp == null) return null;
+        try {
+            String id = sp.getString(KEY_THEME_ID, null);
+            if (id != null) return id;
+            int style = sp.getInt(KEY_THEME, 0);
+            if (style != 0) {
+                for (Preset preset : PRESETS) {
+                    if (preset.styleRes == style) return preset.id;
+                }
+                // Map legacy styles to the nearest new preset.
+                if (style == R.style.AppTheme_Amethyst) return "cyber_violet";
+                if (style == R.style.AppTheme_Arctic) return "obsidian_ice";
+                if (style == R.style.AppTheme_ForestGreen) return "emerald_dark";
+                if (style == R.style.AppTheme_MidnightBlue) return "obsidian_ice";
+                if (style == R.style.AppTheme_Crimson) return "default_crimson";
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    @Nullable
+    public static Preset presetById(@Nullable String id) {
+        if (id == null) return null;
+        for (Preset preset : PRESETS) {
+            if (preset.id.equalsIgnoreCase(id.trim()) || preset.name.equalsIgnoreCase(id.trim())) {
+                return preset;
+            }
+        }
+        return null;
+    }
+
     public static void applyPreset(@NonNull Preset preset) {
-        LauncherPreferences.DEFAULT_PREF.edit()
-            .putInt(KEY_THEME, preset.styleRes)
-            .apply();
+        SharedPreferences sp = prefs(null);
+        if (sp == null) return;
+        sp.edit()
+                .putString(KEY_THEME_ID, preset.id)
+                .putInt(KEY_THEME, preset.styleRes)
+                .putBoolean(KEY_GRADIENT, false)
+                .apply();
     }
 
     public static void resetToDefault() {
@@ -56,65 +139,44 @@ public class ThemeManager {
 
     /**
      * Call in Activity.onCreate() BEFORE setContentView().
-     * Returns the flat or gradient style depending on the gradient toggle.
+     * Returns the manually selected theme style (never auto-switched).
      */
     @StyleRes
     public static int getSavedTheme() {
-        boolean gradient = LauncherPreferences.DEFAULT_PREF.getBoolean(KEY_GRADIENT, false);
-        return gradient ? R.style.AppTheme_Gradient : R.style.AppTheme;
+        return getSelectedPreset().styleRes;
     }
 
     /**
-     * Use Palette API to pick the closest built-in preset from the custom background.
+     * Legacy entry point kept for source compatibility. Themes are manual-only,
+     * so wallpaper colour extraction never changes the selected theme.
      */
     public static boolean applyFromCustomBackground() {
-        File bgFile = new File(RightPaneHomeFragment.CUSTOM_BG_PATH);
-        if (!bgFile.exists()) return false;
-
-        BitmapFactory.Options opts = new BitmapFactory.Options();
-        opts.inSampleSize = 4;
-        Bitmap bmp = BitmapFactory.decodeFile(bgFile.getAbsolutePath(), opts);
-        if (bmp == null) return false;
-
-        Palette palette = Palette.from(bmp).maximumColorCount(24).generate();
-        bmp.recycle();
-
-        Palette.Swatch dominant = firstNonNull(
-            palette.getDarkVibrantSwatch(),
-            palette.getVibrantSwatch(),
-            palette.getDarkMutedSwatch(),
-            palette.getMutedSwatch()
-        );
-        if (dominant == null) return false;
-
-        float[] hsl = dominant.getHsl();
-        float[] presetHues = { 20f, 210f, 120f, 0f, 280f, 185f };
-        Preset best = PRESETS[0];
-        float bestDist = Float.MAX_VALUE;
-        for (int i = 0; i < PRESETS.length; i++) {
-            float dist = Math.abs(hsl[0] - presetHues[i]);
-            if (dist > 180) dist = 360 - dist;
-            if (dist < bestDist) { bestDist = dist; best = PRESETS[i]; }
-        }
-
-        applyPreset(best);
-        return true;
-    }
-
-    @SafeVarargs
-    private static <T> T firstNonNull(T... items) {
-        for (T t : items) if (t != null) return t;
-        return null;
+        return false;
     }
 
     public static final class Preset {
+        public final String id;
         public final String name;
         public final int styleRes;
         public final int gradientStyleRes;
-        public Preset(String name, int styleRes, int gradientStyleRes) {
-            this.name             = name;
-            this.styleRes         = styleRes;
+        public final int accentColor;
+        public final int backgroundColor;
+        public final int surfaceColor;
+
+        public Preset(String id, String name, int styleRes, int accentColor,
+                      int backgroundColor, int surfaceColor) {
+            this(id, name, styleRes, styleRes, accentColor, backgroundColor, surfaceColor);
+        }
+
+        public Preset(String id, String name, int styleRes, int gradientStyleRes,
+                      int accentColor, int backgroundColor, int surfaceColor) {
+            this.id = id;
+            this.name = name;
+            this.styleRes = styleRes;
             this.gradientStyleRes = gradientStyleRes;
+            this.accentColor = accentColor;
+            this.backgroundColor = backgroundColor;
+            this.surfaceColor = surfaceColor;
         }
     }
 }

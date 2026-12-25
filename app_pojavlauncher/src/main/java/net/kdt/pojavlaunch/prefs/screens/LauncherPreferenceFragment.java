@@ -876,7 +876,11 @@ public class LauncherPreferenceFragment extends Fragment {
                     //    so nothing that depends on it breaks; the two picker/reset
                     //    items simply are no longer shown to the user.
                     // Launch GIF import retired; the launch stage uses the lightweight static color.
-                    // ── Launcher theme ──
+                    // ── Launcher theme (manual selection only, persisted) ──
+                    custItems.add(new SettingItem("theme_picker", SettingItem.TYPE_THEME_SELECTOR,
+                            "Theme",
+                            "Manual theme selection — Default Crimson & Black, Midnight Gold & Obsidian, Obsidian Ice, Cyber Violet, Emerald Dark.",
+                            ThemeManager.getSelectedThemeName()));
                     // ── Launcher animations (user req: pick Full or Off) ──
                     custItems.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                             "Launcher Animations",
@@ -2594,7 +2598,7 @@ public class LauncherPreferenceFragment extends Fragment {
             if (swatchesContainer == null) return;
             swatchesContainer.removeAllViews();
             ThemeManager.Preset[] presets = ThemeManager.PRESETS;
-            String[] colors = new String[]{"#D0D0D0", "#7C8AA0", "#3E8E6E", "#B45454", "#8E6AB8", "#4E9AA8"};
+            ThemeManager.Preset selected = ThemeManager.getSelectedPreset();
 
             for (int i = 0; i < presets.length; i++) {
                 ThemeManager.Preset p = presets[i];
@@ -2602,15 +2606,20 @@ public class LauncherPreferenceFragment extends Fragment {
                 View colorCircle = swatchView.findViewById(R.id.swatch_color_circle);
                 TextView nameTv = swatchView.findViewById(R.id.swatch_name);
 
-                if (nameTv != null) nameTv.setText(p.name.split(" ")[0]);
-                if (colorCircle != null) {
-                    int hexColor = Color.parseColor(colors[i % colors.length]);
-                    colorCircle.setBackgroundColor(hexColor);
+                boolean active = p.id.equals(selected.id);
+                if (nameTv != null) nameTv.setText(active ? p.name + "  ✓" : p.name);
+                if (colorCircle != null) colorCircle.setBackgroundColor(p.accentColor);
+                swatchView.setSelected(active);
+                swatchView.setAlpha(active ? 1f : 0.86f);
+                if (swatchView.getLayoutParams() != null) {
+                    swatchView.getLayoutParams().height = dp(48);
                 }
+                swatchView.setMinimumHeight(dp(48));
+                swatchView.setMinimumWidth(dp(48));
 
                 final ThemeManager.Preset targetPreset = p;
                 swatchView.setOnClickListener(v -> {
-                    v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80)
+                    v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80)
                             .withEndAction(() -> {
                                 v.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
                                 ThemeManager.applyPreset(targetPreset);

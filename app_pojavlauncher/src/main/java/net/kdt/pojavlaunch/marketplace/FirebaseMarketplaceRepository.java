@@ -100,6 +100,11 @@ public final class FirebaseMarketplaceRepository {
         public String shareCode = "";
         public long downloadCount = 0L;
         public long createdAt = 0L;
+        /** Marketplace 2.0 optional metadata (old nodes default to Controls). */
+        public String category = "Controls";
+        public double rating = 0.0;
+        public long ratingCount = 0L;
+        public double ratingSum = 0.0;
 
         public String safeFileName() {
             String clean = title == null ? "" : title.replaceAll("[^A-Za-z0-9._-]", "_").trim();
@@ -617,6 +622,13 @@ public final class FirebaseMarketplaceRepository {
     public static void uploadLayout(@NonNull FirebaseSocialManager.Identity id,
                                     @NonNull String title, @NonNull String tag,
                                     @NonNull String layoutJson, @NonNull UploadCallback callback) {
+        uploadLayout(id, title, tag, "Controls", layoutJson, callback);
+    }
+
+    public static void uploadLayout(@NonNull FirebaseSocialManager.Identity id,
+                                    @NonNull String title, @NonNull String tag,
+                                    @NonNull String category, @NonNull String layoutJson,
+                                    @NonNull UploadCallback callback) {
         String error = validateLayoutJson(layoutJson);
         if (error != null) {
             callback.onError(error);
@@ -628,6 +640,7 @@ public final class FirebaseMarketplaceRepository {
             return;
         }
         final String safeTag = tag.trim().isEmpty() ? "Custom" : tag.trim();
+        final String safeCategory = normalizeCategory(category);
         final DatabaseReference layoutsRef = root().child(NODE_MARKET_LAYOUTS);
         final String layoutId = layoutsRef.push().getKey();
         if (TextUtils.isEmpty(layoutId)) {
@@ -641,9 +654,13 @@ public final class FirebaseMarketplaceRepository {
         layout.put("authorUid", id.uid);
         layout.put("authorName", id.displayName());
         layout.put("tag", safeTag);
+        layout.put("category", safeCategory);
         layout.put("layoutJson", layoutJson);
         layout.put("shareCode", code);
         layout.put("downloadCount", 0L);
+        layout.put("rating", 0.0);
+        layout.put("ratingCount", 0L);
+        layout.put("ratingSum", 0.0);
         layout.put("createdAt", ServerValue.TIMESTAMP);
         layout.put("createdAtLocal", System.currentTimeMillis());
 
@@ -659,6 +676,63 @@ public final class FirebaseMarketplaceRepository {
             if (e == null) callback.onSuccess(layoutId, code);
             else callback.onError(readable(e));
         });
+    }
+
+    @NonNull
+    public static String normalizeCategory(@Nullable String raw) {
+        String v = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        if (v.startsWith("cursor")) return "Cursors";
+        if (v.startsWith("theme")) return "Themes";
+        if (v.startsWith("modpack")) return "Modpacks";
+        return "Controls";
+    }
+
+    /**
+     * Adds a 1–5 star rating to a community layout (transaction keeps the cached
+     * average and count consistent without overwriting other writers).
+     */
+    public static void rateLayout(@NonNull String layoutId, int stars,
+                                  @NonNull ResultCallback callback) {
+        final int safeStars = Math.max(1, Math.min(5, stars));
+        if (TextUtils.isEmpty(layoutId)) {
+            callback.onError("Layout not available for rating.");
+            return;
+        }
+        try {
+            root().child(NODE_MARKET_LAYOUTS).child(layoutId)
+                    .runTransaction(new Transaction.Handler() {
+                        @NonNull @Override
+                        public Transaction.Result doTransaction(@NonNull MutableData data) {
+                            if (data.getValue() == null) return Transaction.abort();
+                            long count = number(data.child("ratingCount").getValue()) + 1L;
+                            double sum = 0.0;
+                            Object sumValue = data.child("ratingSum").getValue();
+                            if (sumValue instanceof Number) sum = ((Number) sumValue).doubleValue();
+                            else {
+                                double current = 0.0;
+                                Object currentValue = data.child("rating").getValue();
+                                if (currentValue instanceof Number) current = ((Number) currentValue).doubleValue();
+                                long oldCount = count - 1L;
+                                sum = current * oldCount;
+                            }
+                            sum += safeStars;
+                            data.child("ratingCount").setValue(count);
+                            data.child("ratingSum").setValue(sum);
+                            data.child("rating").setValue(sum / count);
+                            return Transaction.success(data);
+                        }
+
+                        @Override public void onComplete(@Nullable DatabaseError error,
+                                                         boolean committed,
+                                                         @Nullable DataSnapshot snapshot) {
+                            if (error != null) callback.onError(readable(error));
+                            else if (!committed) callback.onError("This layout is no longer available.");
+                            else callback.onSuccess("Thanks! Rating saved (" + safeStars + "★)");
+                        }
+                    });
+        } catch (Throwable t) {
+            callback.onError(readable(t));
+        }
     }
 
     @NonNull
@@ -827,6 +901,13 @@ public final class FirebaseMarketplaceRepository {
         l.downloadCount = number(snapshot.child("downloadCount").getValue());
         l.createdAt = number(snapshot.child("createdAt").getValue());
         if (l.createdAt <= 0L) l.createdAt = number(snapshot.child("createdAtLocal").getValue());
+        l.category = normalizeCategory(string(snapshot.child("category").getValue()));
+        l.ratingCount = number(snapshot.child("ratingCount").getValue());
+        l.ratingSum = doubleNumber(snapshot.child("ratingSum").getValue());
+        l.rating = doubleNumber(snapshot.child("rating").getValue());
+        if (l.rating <= 0.0 && l.ratingCount > 0L && l.ratingSum > 0.0) {
+            l.rating = l.ratingSum / l.ratingCount;
+        }
         if (TextUtils.isEmpty(l.title)) l.title = "Untitled layout";
         if (TextUtils.isEmpty(l.tag)) l.tag = "Custom";
         return l;
@@ -838,6 +919,16 @@ public final class FirebaseMarketplaceRepository {
     private static String string(@Nullable Object value) {
         if (value == null) return "";
         return String.valueOf(value);
+    }
+
+    private static double doubleNumber(@Nullable Object value) {
+        try {
+            if (value == null) return 0.0;
+            if (value instanceof Number) return ((Number) value).doubleValue();
+            return Double.parseDouble(String.valueOf(value).trim());
+        } catch (Throwable ignored) {
+            return 0.0;
+        }
     }
 
     private static long number(@Nullable Object value) {

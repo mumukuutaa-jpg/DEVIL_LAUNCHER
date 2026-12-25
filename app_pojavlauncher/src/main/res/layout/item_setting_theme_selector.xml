@@ -40,14 +40,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="Accent palette"
+                android:text="Theme"
                 android:textColor="#F4F4F5"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tap a swatch — the launcher restarts with it"
+                android:text="Manual theme selection — tap to apply instantly"
                 android:textColor="#6B7280"
                 android:textSize="10.5sp" />
         </LinearLayout>

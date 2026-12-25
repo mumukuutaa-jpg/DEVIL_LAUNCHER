@@ -59,6 +59,7 @@ public class CrashActivity extends AppCompatActivity {
     private GeminiCrashDoctor.Result mDoctorResult;
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
+        try { setTheme(net.kdt.pojavlaunch.theme.ThemeManager.getSavedTheme(this)); } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crash);
         mCategory = findViewById(R.id.crash_category);
@@ -130,6 +131,14 @@ public class CrashActivity extends AppCompatActivity {
                 + (mExitCode == -1 ? "" : "  •  EXIT " + mExitCode));
         mTitle.setText(mAnalysis.title);
         mSummary.setText(mAnalysis.explanation);
+        TextView fixTitle = findViewById(R.id.crash_log_fix_title);
+        TextView fixText = findViewById(R.id.crash_log_fix_text);
+        if (fixTitle != null) fixTitle.setText(mAnalysis.title);
+        if (fixText != null) {
+            String first = mAnalysis.suggestions.isEmpty()
+                    ? mAnalysis.explanation : mAnalysis.suggestions.get(0);
+            fixText.setText(mAnalysis.explanation + "\n\nFIX: " + first);
+        }
         mConfidence.setText(mAnalysis.confidence + "% MATCH");
         if (TextUtils.isEmpty(mAnalysis.culprit)) {
             mCulpritCard.setVisibility(View.GONE);

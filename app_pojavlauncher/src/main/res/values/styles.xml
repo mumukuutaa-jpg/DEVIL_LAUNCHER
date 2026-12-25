@@ -231,6 +231,127 @@
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
 
+    <!-- ── DEVIL LAUNCHER PRO v1.0.7 Manual Themes ─────────────── -->
+    <!-- Midnight Gold & Obsidian -->
+    <style name="AppTheme.MidnightGold">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorBgApp">#07080B</item>
+        <item name="colorBgBottomBar">#07080B</item>
+        <item name="colorBgStatusBar">#07080B</item>
+        <item name="colorDivider">#33D4AF37</item>
+        <item name="themeAccent">#D4AF37</item>
+        <item name="colorTextPrimary">@color/text_primary_white</item>
+        <item name="colorTextSecondary">@color/text_secondary_light</item>
+        <item name="bgMainDrawable">#07080B</item>
+        <item name="android:windowBackground">#07080B</item>
+        <item name="colorPrimary">#D4AF37</item>
+        <item name="colorOnPrimary">#0B0A07</item>
+        <item name="colorPrimaryContainer">#6B5413</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#F2CD63</item>
+        <item name="colorOnSecondary">#120E04</item>
+        <item name="colorSecondaryContainer">#2A2210</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#C9B98A</item>
+        <item name="colorOnTertiary">#0B0A07</item>
+        <item name="colorAccent">#D4AF37</item>
+        <item name="colorOnSurface">@color/text_primary_white</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="colorSurface">#121116</item>
+        <item name="colorSurfaceVariant">#1C1A22</item>
+    </style>
+
+    <!-- Obsidian Ice -->
+    <style name="AppTheme.ObsidianIce">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorBgApp">#060A11</item>
+        <item name="colorBgBottomBar">#060A11</item>
+        <item name="colorBgStatusBar">#060A11</item>
+        <item name="colorDivider">#3338BDF8</item>
+        <item name="themeAccent">#38BDF8</item>
+        <item name="colorTextPrimary">@color/text_primary_white</item>
+        <item name="colorTextSecondary">@color/text_secondary_light</item>
+        <item name="bgMainDrawable">#060A11</item>
+        <item name="android:windowBackground">#060A11</item>
+        <item name="colorPrimary">#38BDF8</item>
+        <item name="colorOnPrimary">#06131C</item>
+        <item name="colorPrimaryContainer">#0C4A6E</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#7DD3FC</item>
+        <item name="colorOnSecondary">#04121B</item>
+        <item name="colorSecondaryContainer">#102434</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#A5C8DA</item>
+        <item name="colorOnTertiary">#06131C</item>
+        <item name="colorAccent">#38BDF8</item>
+        <item name="colorOnSurface">@color/text_primary_white</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="colorSurface">#0D141F</item>
+        <item name="colorSurfaceVariant">#152233</item>
+    </style>
+
+    <!-- Cyber Violet -->
+    <style name="AppTheme.CyberViolet">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorBgApp">#0B0614</item>
+        <item name="colorBgBottomBar">#0B0614</item>
+        <item name="colorBgStatusBar">#0B0614</item>
+        <item name="colorDivider">#33A855F7</item>
+        <item name="themeAccent">#A855F7</item>
+        <item name="colorTextPrimary">@color/text_primary_white</item>
+        <item name="colorTextSecondary">@color/text_secondary_light</item>
+        <item name="bgMainDrawable">#0B0614</item>
+        <item name="android:windowBackground">#0B0614</item>
+        <item name="colorPrimary">#A855F7</item>
+        <item name="colorOnPrimary">#12061F</item>
+        <item name="colorPrimaryContainer">#4C1D95</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#C084FC</item>
+        <item name="colorOnSecondary">#12061F</item>
+        <item name="colorSecondaryContainer">#26143D</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#C4B5FD</item>
+        <item name="colorOnTertiary">#12061F</item>
+        <item name="colorAccent">#A855F7</item>
+        <item name="colorOnSurface">@color/text_primary_white</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="colorSurface">#160D24</item>
+        <item name="colorSurfaceVariant">#211334</item>
+    </style>
+
+    <!-- Emerald Dark -->
+    <style name="AppTheme.EmeraldDark">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorBgApp">#04100C</item>
+        <item name="colorBgBottomBar">#04100C</item>
+        <item name="colorBgStatusBar">#04100C</item>
+        <item name="colorDivider">#3310B981</item>
+        <item name="themeAccent">#10B981</item>
+        <item name="colorTextPrimary">@color/text_primary_white</item>
+        <item name="colorTextSecondary">@color/text_secondary_light</item>
+        <item name="bgMainDrawable">#04100C</item>
+        <item name="android:windowBackground">#04100C</item>
+        <item name="colorPrimary">#10B981</item>
+        <item name="colorOnPrimary">#03140D</item>
+        <item name="colorPrimaryContainer">#065F46</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#34D399</item>
+        <item name="colorOnSecondary">#03140D</item>
+        <item name="colorSecondaryContainer">#103126</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#A7D7C5</item>
+        <item name="colorOnTertiary">#03140D</item>
+        <item name="colorAccent">#10B981</item>
+        <item name="colorOnSurface">@color/text_primary_white</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="colorSurface">#0B1A14</item>
+        <item name="colorSurfaceVariant">#132A21</item>
+    </style>
+
     <style name="LauncherFragment_Divider">
         <item name="android:layout_width">@dimen/padding_tiny</item>
         <item name="android:layout_height">0dp</item>
