@@ -501,11 +501,15 @@ public final class Tools {
                 // DEVIL friend joins: always include the legacy --server/--port pair
                 // (requested behaviour) and keep Quick Play for 1.20+ so modern
                 // versions still auto-join reliably.
-                if (!tmp.contains("--server")) {
+
+                // FIX: Ensure host is never empty and remove any trailing dots.
+                if (host.endsWith(".")) host = host.substring(0, host.length() - 1);
+
+                if (!tmp.contains("--server") && !host.isEmpty()) {
                     tmp.add("--server"); tmp.add(host);
                     tmp.add("--port"); tmp.add(String.valueOf(port));
                 }
-                if (supportsQuickPlay(versionInfo)) {
+                if (supportsQuickPlay(versionInfo) && !host.isEmpty()) {
                     String target = port == 25565 ? host : host + ":" + port;
                     if (!tmp.contains("--quickPlayMultiplayer")) {
                         tmp.add("--quickPlayMultiplayer");
@@ -513,7 +517,7 @@ public final class Tools {
                     }
                     Log.i("ServerHub", "Auto-join: --server " + host + " --port " + port
                             + " --quickPlayMultiplayer " + target);
-                } else {
+                } else if (!host.isEmpty()) {
                     Log.i("ServerHub", "Auto-join (legacy): --server " + host + " --port " + port);
                 }
                 launchArgs = tmp.toArray(new String[0]);
