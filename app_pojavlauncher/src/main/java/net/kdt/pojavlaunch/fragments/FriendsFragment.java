@@ -23,6 +23,7 @@ import android.view.Window;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -444,6 +445,22 @@ public class FriendsFragment extends Fragment {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, pad, pad, pad);
         scroll.addView(box);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundResource(R.drawable.bg_profile_edit_panel);
+        box.setElevation(4f * getResources().getDisplayMetrics().density);
+
+        TextView title = new TextView(requireContext());
+        title.setText("EDIT PROFILE");
+        title.setTextColor(0xFFF9F6F7);
+        title.setTextSize(20f);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        box.addView(title);
+        TextView subtitle = new TextView(requireContext());
+        subtitle.setText("Make your player card yours");
+        subtitle.setTextColor(0xFFB6A7AC);
+        subtitle.setTextSize(12f);
+        subtitle.setPadding(0, 0, 0, pad);
+        box.addView(subtitle);
 
         TextView bioLabel = new TextView(requireContext());
         bioLabel.setText("BIO (140 characters)");
@@ -454,8 +471,15 @@ public class FriendsFragment extends Fragment {
 
         EditText bioEt = new EditText(requireContext());
         bioEt.setHint("Tell players about your playstyle…");
-        bioEt.setSingleLine(true);
-        bioEt.setMaxLines(2);
+        bioEt.setSingleLine(false);
+        bioEt.setMinLines(2);
+        bioEt.setMaxLines(3);
+        bioEt.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(140)});
+        bioEt.setBackgroundResource(R.drawable.bg_lh_input);
+        bioEt.setTextColor(0xFFF4F4F5);
+        bioEt.setHintTextColor(0xFF9D9296);
+        bioEt.setTextSize(14f);
+        bioEt.setPadding(pad, pad / 2, pad, pad / 2);
         bioEt.setText(current == null ? "" : current.bio);
         box.addView(bioEt);
 
@@ -483,12 +507,23 @@ public class FriendsFragment extends Fragment {
             rb.setId(View.generateViewId());
             rb.setText(pvpOptions[i]);
             rb.setTextColor(0xFFF4F4F5);
-            rb.setTextSize(10f);
+            rb.setTextSize(12f);
+            rb.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            rb.setPadding(pad / 2, 0, pad, 0);
+            rb.setBackgroundResource(R.drawable.bg_profile_edit_option);
+            rb.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFE76369));
             rb.setTag(pvpOptions[i]);
-            group.addView(rb);
+            RadioGroup.LayoutParams optionLp = new RadioGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            optionLp.setMarginEnd(pad / 2);
+            group.addView(rb, optionLp);
+            UiMotion.pressFeedback(rb);
             if (i == checkedIndex) group.check(rb.getId());
         }
-        box.addView(group);
+        HorizontalScrollView modes = new HorizontalScrollView(requireContext());
+        modes.setHorizontalScrollBarEnabled(false);
+        modes.addView(group);
+        box.addView(modes);
 
         TextView badgeLabel = new TextView(requireContext());
         badgeLabel.setText("PINNED BADGES — TOP 3");
@@ -507,7 +542,11 @@ public class FriendsFragment extends Fragment {
             CheckBox cb = new CheckBox(requireContext());
             cb.setText(def.label);
             cb.setTextColor(0xFFF4F4F5);
-            cb.setTextSize(10.5f);
+            cb.setTextSize(13f);
+            cb.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            cb.setPadding(pad / 2, 0, pad / 2, 0);
+            cb.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFE76369));
+            cb.setBackgroundResource(R.drawable.bg_profile_edit_option);
             cb.setTag(def.id);
             cb.setChecked(pinnedNow.contains(def.id));
             cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -520,11 +559,14 @@ public class FriendsFragment extends Fragment {
                 }
             });
             boxes.add(cb);
-            box.addView(cb);
+            LinearLayout.LayoutParams checkLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            checkLp.topMargin = pad / 3;
+            box.addView(cb, checkLp);
+            UiMotion.pressFeedback(cb);
         }
 
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Edit Profile")
+        androidx.appcompat.app.AlertDialog editDialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setView(scroll)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("SAVE", (d, which) -> {
@@ -571,7 +613,20 @@ public class FriendsFragment extends Fragment {
                                 }
                             });
                 })
-                .show();
+                .create();
+        editDialog.setOnShowListener(d -> {
+            Window window = editDialog.getWindow();
+            if (window != null) window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            editDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFFF7379);
+            editDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(0xFFC4B6BB);
+            if (net.kdt.pojavlaunch.utils.animation.MotionSpec.enabled()) {
+                scroll.setAlpha(0f);
+                scroll.setTranslationY(8f * getResources().getDisplayMetrics().density);
+                scroll.animate().alpha(1f).translationY(0f)
+                        .setDuration(net.kdt.pojavlaunch.utils.animation.MotionSpec.shortMs()).start();
+            }
+        });
+        editDialog.show();
     }
 
     private void showUserProfileDialog(@NonNull FirebaseSocialManager.FriendEntry f) {

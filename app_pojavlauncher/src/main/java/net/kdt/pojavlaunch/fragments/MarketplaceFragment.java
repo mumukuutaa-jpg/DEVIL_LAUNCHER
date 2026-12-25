@@ -405,12 +405,13 @@ public class MarketplaceFragment extends Fragment {
                 c.badge = "CURSOR PACK";
                 c.title = p.name;
                 c.subtitle = p.description;
-                c.meta = "Cursor glow " + p.glowRadius + "% · scale " + p.scale + "%"
-                        + (isCursorActive(p) ? " · ACTIVE" : "");
+                c.meta = isCursorActive(p) ? "Previously applied · unlock unavailable"
+                        : "LOCKED · unlock unavailable";
                 c.ratingText = "CURATED";
                 c.ratingEmpty = true;
                 c.accentColor = p.glowColor;
-                c.primaryLabel = isCursorActive(p) ? "APPLIED ✓" : "APPLY";
+                c.primaryLabel = "LOCKED";
+                c.primaryEnabled = false;
                 c.secondaryLabel = "STUDIO";
                 c.cursor = p;
                 cards.add(c);
@@ -426,12 +427,14 @@ public class MarketplaceFragment extends Fragment {
                 c.badge = "LAUNCHER THEME";
                 c.title = p.name;
                 c.subtitle = "Flat matte dark surfaces with a dedicated accent — switch manually at any time.";
-                c.meta = "Manual theme · 48dp settings touch target"
-                        + (p.id.equals(selectedId) ? " · EQUIPPED" : "");
+                boolean freeTheme = ThemeManager.canApplyPreset(p);
+                c.meta = freeTheme ? "Free · manual selection"
+                        : "LOCKED · unlock unavailable" + (p.id.equals(selectedId) ? " · previously applied" : "");
                 c.ratingText = "CURATED";
                 c.ratingEmpty = true;
                 c.accentColor = p.accentColor;
-                c.primaryLabel = p.id.equals(selectedId) ? "ACTIVE ✓" : "APPLY";
+                c.primaryLabel = !freeTheme ? "LOCKED" : p.id.equals(selectedId) ? "ACTIVE ✓" : "APPLY";
+                c.primaryEnabled = freeTheme;
                 c.secondaryLabel = "";
                 c.theme = p;
                 cards.add(c);
@@ -974,14 +977,14 @@ public class MarketplaceFragment extends Fragment {
                 if (c.preset != null) installPreset(c.preset);
                 break;
             case CARD_THEME:
-                if (c.theme != null) {
+                if (c.theme != null && ThemeManager.canApplyPreset(c.theme)) {
                     ThemeManager.applyPreset(c.theme);
                     toast("Applied theme: " + c.theme.name);
                     requireActivity().recreate();
                 }
                 break;
             case CARD_CURSOR:
-                if (c.cursor != null) applyCursorPreset(c.cursor);
+                // Paid cursor presets cannot be equipped without verified ownership.
                 break;
             case CARD_MODPACK_OPT:
                 PvpPresetCatalog.applyOptimization();

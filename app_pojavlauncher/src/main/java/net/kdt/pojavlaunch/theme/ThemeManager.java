@@ -107,7 +107,13 @@ public final class ThemeManager {
         return null;
     }
 
+    /** Paid theme changes stay locked until ownership can be verified by a trusted service. */
+    public static boolean canApplyPreset(@NonNull Preset preset) {
+        return "default_crimson".equals(preset.id);
+    }
+
     public static void applyPreset(@NonNull Preset preset) {
+        if (!canApplyPreset(preset)) return;
         SharedPreferences sp = prefs(null);
         if (sp == null) return;
         sp.edit()
