@@ -510,7 +510,7 @@ public class MarketplaceFragment extends Fragment {
                 c.ratingText = String.format(Locale.US, "★ %.1f", l.rating);
                 c.ratingEmpty = false;
             } else {
-                c.ratingText = "★ NEW";
+                c.ratingText = "NOT RATED";
                 c.ratingEmpty = true;
             }
             c.primaryLabel = "INSTALL";
@@ -931,13 +931,11 @@ public class MarketplaceFragment extends Fragment {
                 MarketCard c = mItems.get(pos);
                 handleSecondary(c);
             });
-            h.rating.setOnClickListener(view -> {
-                int pos = h.getBindingAdapterPosition();
-                if (pos == RecyclerView.NO_POSITION || pos >= mItems.size()) return;
-                MarketCard c = mItems.get(pos);
-                if (c.type == CARD_LAYOUT && c.layout != null) showRateDialog(c.layout);
-                else toast("Curated by Devil Team · " + c.ratingText);
-            });
+            // The checked-in RTDB rules do not authorize updates at a layout node.
+            // Display existing ratings, but do not offer a write that would be rejected.
+            h.rating.setOnClickListener(null);
+            h.rating.setClickable(false);
+            h.rating.setFocusable(false);
             return h;
         }
 
