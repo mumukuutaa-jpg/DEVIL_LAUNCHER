@@ -493,6 +493,7 @@ public final class Tools {
             ServerListSync.syncToGameDir(activity, curProfile, gamedir);
             String pending = ServerStore.getPending(activity, curProfile);
             if (pending != null && !pending.isEmpty()) {
+                Log.i("ServerHub", "Auto-join pending address: " + pending);
                 ServerEntry se = new ServerEntry(pending);
                 String host = se.getHost().replace("[", "").replace("]", "");
                 int port = se.getPort();
