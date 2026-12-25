@@ -90,6 +90,8 @@ public class MarketplaceFragment extends Fragment {
 
     private View mPaneMarket, mPaneShop, mControlsTools;
     private TextView mBalance, mPreviewName, mPreviewHint, mEmpty, mSortBtn, mShopBtn;
+    private TextView mWatermarkButton;
+    private boolean mWatermarkOwned, mWatermarkPending;
     private TextView mCatControls, mCatCursors, mCatThemes, mCatModpacks;
     private EditText mCodeInput, mSearchInput;
     private RecyclerView mMarketRecycler, mColorsRecycler;
@@ -141,6 +143,9 @@ public class MarketplaceFragment extends Fragment {
         mPaneShop = view.findViewById(R.id.mk_pane_shop);
         mControlsTools = view.findViewById(R.id.mk_controls_tools);
         mBalance = view.findViewById(R.id.mk_balance);
+        mWatermarkButton = view.findViewById(R.id.mk_watermark_unlock);
+        mWatermarkButton.setOnClickListener(v -> confirmWatermarkPurchase());
+        updateWatermarkButton();
         mPreviewName = view.findViewById(R.id.mk_preview_name);
         mPreviewHint = view.findViewById(R.id.mk_preview_hint);
         mEmpty = view.findViewById(R.id.mk_layouts_empty);
@@ -233,6 +238,7 @@ public class MarketplaceFragment extends Fragment {
         }
         mMarketRecycler = null;
         mColorsRecycler = null;
+        mWatermarkButton = null;
         super.onDestroyView();
     }
 
@@ -284,11 +290,15 @@ public class MarketplaceFragment extends Fragment {
         mProfileListener = FirebaseMarketplaceRepository.observeProfile(mUid,
                 new FirebaseMarketplaceRepository.ProfileListener() {
                     @Override public void onProfile(long coins, @NonNull Set<String> owned,
-                                                    @Nullable String active) {
+                                                    @Nullable String active, boolean watermarkRemoved) {
                         if (!isAdded()) return;
                         mCoins = coins;
                         mOwned = owned;
                         mActiveColor = active;
+                        mWatermarkOwned = watermarkRemoved;
+                        net.kdt.pojavlaunch.recorder.RecorderManager.cacheWatermarkEntitlement(
+                                requireContext().getApplicationContext(), mUid, watermarkRemoved);
+                        updateWatermarkButton();
                         if (mBalance != null) {
                             mBalance.setText(String.format(Locale.US, "%,d", coins) + " COINS");
                         }
@@ -831,6 +841,42 @@ public class MarketplaceFragment extends Fragment {
                         }
                     }
                 });
+    }
+
+    private void updateWatermarkButton() {
+        if (mWatermarkButton == null) return;
+        mWatermarkButton.setEnabled(!mWatermarkOwned && !mWatermarkPending);
+        mWatermarkButton.setAlpha(mWatermarkButton.isEnabled() ? 1f : .65f);
+        mWatermarkButton.setText(mWatermarkPending ? "Purchase pending · waiting for Firebase"
+                : mWatermarkOwned ? "Watermark removal · OWNED"
+                : "Remove recording watermark · 30,000 coins");
+    }
+
+    private void confirmWatermarkPurchase() {
+        if (!isAdded() || mIdentity == null || mWatermarkPending || mWatermarkOwned) return;
+        final String uid = mUid;
+        final Context appContext = requireContext().getApplicationContext();
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Remove recording watermark?")
+                .setMessage("Spend 30,000 Devil Coins to permanently unlock watermark-free recording for this account? A purchase may remain pending until Firebase responds.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Unlock", (dialog, which) -> {
+                    mWatermarkPending = true;
+                    updateWatermarkButton();
+                    FirebaseMarketplaceRepository.buyWatermarkRemoval(uid,
+                            new FirebaseMarketplaceRepository.ResultCallback() {
+                                @Override public void onSuccess(@NonNull String message) {
+                                    net.kdt.pojavlaunch.recorder.RecorderManager.cacheWatermarkEntitlement(appContext, uid, true);
+                                    mWatermarkPending = false;
+                                    mWatermarkOwned = true;
+                                    if (isAdded() && uid.equals(mUid)) { updateWatermarkButton(); toast(message); }
+                                }
+                                @Override public void onError(@NonNull String message) {
+                                    mWatermarkPending = false;
+                                    if (isAdded() && uid.equals(mUid)) { updateWatermarkButton(); toast("Purchase failed: " + message); }
+                                }
+                            });
+                }).show();
     }
 
     private void buyColor(@NonNull FirebaseMarketplaceRepository.ShopColor color) {

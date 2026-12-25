@@ -151,11 +151,13 @@ public final class RecordingService extends Service {
         }
         if (display != null) { display.release(); display = null; }
         if (projection != null) { projection.stop(); projection = null; }
+        boolean finalized = saved;
         if (saved && pendingFile != null && outputFile != null) {
-            saved = pendingFile.renameTo(outputFile);
+            finalized = pendingFile.renameTo(outputFile);
         }
         if (!saved && pendingFile != null && pendingFile.exists()) pendingFile.delete();
-        String message = error != null ? error : saved ? "Saved to launcher/recordings/" + outputFile.getName()
+        String message = error != null ? error : finalized ? "Saved to launcher/recordings/" + outputFile.getName()
+                : saved ? "Saved with pending filename: " + pendingFile.getName()
                 : "Recording could not be saved. Try recording for longer.";
         RecorderManager.finished(message);
         stopForeground(true);

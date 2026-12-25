@@ -166,7 +166,8 @@ public final class FirebaseMarketplaceRepository {
     }
 
     public interface ProfileListener {
-        void onProfile(long coins, @NonNull Set<String> ownedColors, @Nullable String activeColor);
+        void onProfile(long coins, @NonNull Set<String> ownedColors, @Nullable String activeColor,
+                       boolean watermarkRemoved);
         void onError(@NonNull String message);
     }
 
@@ -320,7 +321,8 @@ public final class FirebaseMarketplaceRepository {
                     }
                 }
                 String active = string(snapshot.child(KEY_ACTIVE_NAME_COLOR).getValue());
-                listener.onProfile(coins, owned, TextUtils.isEmpty(active) ? null : active);
+                boolean watermarkRemoved = Boolean.TRUE.equals(snapshot.child("watermark_removed").getValue(Boolean.class));
+                listener.onProfile(coins, owned, TextUtils.isEmpty(active) ? null : active, watermarkRemoved);
             }
 
             @Override public void onCancelled(@NonNull DatabaseError error) {
@@ -399,6 +401,57 @@ public final class FirebaseMarketplaceRepository {
         } catch (Throwable t) {
             callback.onError(readable(t));
         }
+    }
+
+    /** Idempotently spends from the canonical wallet and grants watermark removal in one transaction. */
+    public static void buyWatermarkRemoval(@NonNull String uid, @NonNull ResultCallback callback) {
+        if (TextUtils.isEmpty(uid)) { callback.onError("Player identity unavailable."); return; }
+        try {
+            userRef(uid).addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (!snapshot.exists()) {
+                        callback.onError("Profile is unavailable. Connect and try again.");
+                        return;
+                    }
+                    runWatermarkTransaction(uid, callback);
+                }
+                @Override public void onCancelled(@NonNull DatabaseError error) {
+                    callback.onError(readable(error));
+                }
+            });
+        } catch (Throwable error) { callback.onError(readable(error)); }
+    }
+
+    private static void runWatermarkTransaction(@NonNull String uid, @NonNull ResultCallback callback) {
+        final AtomicReference<String> reason = new AtomicReference<>("Not enough Devil Coins. You need 30,000.");
+        try {
+            userRef(uid).runTransaction(new Transaction.Handler() {
+                @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData data) {
+                    if (data.getValue() == null) {
+                        reason.set("Profile is unavailable. Connect and try again.");
+                        return Transaction.abort();
+                    }
+                    MutableData profile = data.child(NODE_PROFILE);
+                    if (Boolean.TRUE.equals(profile.child("watermark_removed").getValue(Boolean.class)))
+                        return Transaction.success(data);
+                    long balance = number(profile.child(KEY_COINS).getValue());
+                    if (balance < 30000L) return Transaction.abort();
+                    profile.child(KEY_COINS).setValue(balance - 30000L);
+                    profile.child("watermark_removed").setValue(true);
+                    data.child(NODE_DAILY_REWARDS).child(KEY_COINS).setValue(balance - 30000L);
+                    return Transaction.success(data);
+                }
+                @Override public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                                 @Nullable DataSnapshot snapshot) {
+                    if (error != null) callback.onError(readable(error));
+                    else if (!committed) callback.onError(reason.get());
+                    else if (snapshot == null || !Boolean.TRUE.equals(snapshot.child(NODE_PROFILE)
+                            .child("watermark_removed").getValue(Boolean.class)))
+                        callback.onError("Unlock could not be confirmed.");
+                    else callback.onSuccess("Watermark removal unlocked.");
+                }
+            }, false);
+        } catch (Throwable error) { callback.onError(readable(error)); }
     }
 
     /** Equips an owned color; pass null to unequip. */

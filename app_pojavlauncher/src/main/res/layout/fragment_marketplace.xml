@@ -429,6 +429,20 @@
                 android:src="@drawable/bg_devil_live_dot" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/mk_watermark_unlock"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_devil_button_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="Remove recording watermark · 30,000 coins"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/mk_colors_recycler"
             android:layout_width="match_parent"

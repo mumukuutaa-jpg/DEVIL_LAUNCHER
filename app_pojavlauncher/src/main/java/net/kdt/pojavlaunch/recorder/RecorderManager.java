@@ -49,7 +49,7 @@ public final class RecorderManager {
         }
     }
 
-    public static void onPermissionResult(Activity activity, int resultCode, Intent data) {
+    public static void onPermissionResult(Activity activity, String profileName, int resultCode, Intent data) {
         if (resultCode != Activity.RESULT_OK || data == null) {
             Toast.makeText(activity, "Screen recording permission was not granted.", Toast.LENGTH_SHORT).show();
             return;
@@ -57,7 +57,9 @@ public final class RecorderManager {
         try {
             // The image is part of the game window so capture includes the logo.
             // Stop recording when the game loses foreground to keep it visible.
-            attachWatermark(activity);
+            net.kdt.pojavlaunch.remote.FirebaseSocialManager.Identity identity =
+                    net.kdt.pojavlaunch.remote.FirebaseSocialManager.existingIdentityForProfile(activity, profileName);
+            if (identity == null || !isWatermarkRemoved(activity, identity.uid)) attachWatermark(activity);
             host = new WeakReference<>(activity);
             active = true;
             Intent service = new Intent(activity, RecordingService.class)
@@ -94,6 +96,18 @@ public final class RecorderManager {
             }
             host.clear();
         });
+    }
+
+    /** Locally cached only after an acknowledged server entitlement. Missing identity means watermarked. */
+    @SuppressWarnings("deprecation")
+    private static boolean isWatermarkRemoved(Context context, String uid) {
+        return context.getSharedPreferences("recorder_prefs", Context.MODE_MULTI_PROCESS)
+                .getBoolean("watermark_removed_" + uid, false);
+    }
+
+    public static void cacheWatermarkEntitlement(Context context, String uid, boolean removed) {
+        context.getSharedPreferences("recorder_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean("watermark_removed_" + uid, removed).apply();
     }
 
     private static void attachWatermark(Activity activity) {

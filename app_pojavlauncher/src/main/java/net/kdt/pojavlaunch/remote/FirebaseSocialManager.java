@@ -132,6 +132,22 @@ public final class FirebaseSocialManager {
         return new Identity(username, "#" + suffix, microsoft);
     }
 
+    /** Resolve the already-created identity for the launched account without creating a new tag. */
+    @Nullable
+    @SuppressWarnings("deprecation")
+    public static Identity existingIdentityForProfile(@NonNull Context ctx, @Nullable String profileName) {
+        try {
+            MinecraftAccount account = PojavProfile.getCurrentProfileContent(ctx, profileName);
+            if (account == null || TextUtils.isEmpty(account.username)) return null;
+            SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_MULTI_PROCESS);
+            String suffix = prefs.getString(KEY_CODE_SUFFIX, null);
+            if (suffix == null || !suffix.matches("[0-9]{4,6}")) return null;
+            return new Identity(sanitizeUsername(account.username), "#" + suffix, account.isMicrosoft);
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
     @NonNull
     private static String sanitizeUsername(@Nullable String raw) {
         String clean = raw == null ? "" : raw.trim().replaceAll("[^A-Za-z0-9_]", "");

@@ -911,7 +911,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == net.kdt.pojavlaunch.recorder.RecorderManager.REQUEST_CAPTURE) {
-            net.kdt.pojavlaunch.recorder.RecorderManager.onPermissionResult(this, resultCode, data);
+            net.kdt.pojavlaunch.recorder.RecorderManager.onPermissionResult(this, mLaunchAccountName, resultCode, data);
             return;
         }
 
