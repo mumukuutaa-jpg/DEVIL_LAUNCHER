@@ -31,11 +31,7 @@ public class RecorderManager {
     }
 
     public static boolean removeWatermark(Context ctx) {
-        if (net.kdt.pojavlaunch.coins.CoinsManager.spendCoins(ctx, 30000)) {
-            ctx.getSharedPreferences("recorder_prefs", Context.MODE_PRIVATE)
-                    .edit().putBoolean("watermark_removed", true).apply();
-            return true;
-        }
+        // Recording and the real wallet integration are not implemented. Never charge here.
         return false;
     }
 }

@@ -366,7 +366,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
-                    case 6: openRecorder(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -1339,10 +1338,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onTrimMemory(level);
     }
 
-    private void openRecorder() {
-        // TODO: Launch recorder UI or toggle recording state
-        net.kdt.pojavlaunch.recorder.RecorderManager.startRecording(this);
-    }
+    @Override
+    public void onBackPressed() {
         super.onBackPressed();
     }
 }

@@ -1,4 +1,4 @@
-Name: Build DEVIL-LAUNCHER-1.0.7 APK
+name: Build DEVIL-LAUNCHER-1.0.7 APK
 
 on:
   push:
@@ -292,8 +292,8 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010009' versionName='1.0.7'"; then
-            echo "::error::Expected version 1.0.7 (10010009), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010010' versionName='1.0.7'"; then
+            echo "::error::Expected version 1.0.7 (10010010), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'

@@ -178,7 +178,6 @@ public class OfflineYggdrasilServer {
                     totalRead += read;
                 }
                 requestBody = new String(buf, 0, totalRead);
-                Log.d(TAG, "Request Body: " + requestBody);
             }
 
             byte[] body = null;

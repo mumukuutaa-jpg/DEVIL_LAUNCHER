@@ -77,8 +77,6 @@ public final class RoleBadgeUi {
                 "Co-founder role badge.", R.drawable.ic_badge_co_founder, true, false, 0L));
         list.add(new BadgeDef(FirebaseRoleManager.ROLE_DEVELOPER, "DEVELOPER",
                 "Launcher developer role badge.", R.drawable.ic_badge_developer, true, false, 0L));
-        list.add(new BadgeDef(FirebaseRoleManager.ROLE_PARTNER, "PARTNER",
-                "Official partner role badge.", R.drawable.ic_badge_partner, true, false, 0L));
         list.add(new BadgeDef(FirebaseRoleManager.ROLE_VIP, "VIP",
                 "VIP community role badge.", R.drawable.ic_badge_vip, true, false, 0L));
         list.add(new BadgeDef(FirebaseRoleManager.ROLE_TESTER, "TESTER",
@@ -241,6 +239,7 @@ public final class RoleBadgeUi {
 
     private static void apply(@NonNull ImageView badge, @NonNull String role) {
         String normalized = FirebaseRoleManager.normalizeRole(role);
+        if (FirebaseRoleManager.ROLE_PARTNER.equals(normalized)) normalized = FirebaseRoleManager.ROLE_MEMBER;
         badge.setImageResource(iconForRole(normalized));
         badge.setTag(TAG_ROLE, normalized);
         badge.setContentDescription(FirebaseRoleManager.label(normalized));

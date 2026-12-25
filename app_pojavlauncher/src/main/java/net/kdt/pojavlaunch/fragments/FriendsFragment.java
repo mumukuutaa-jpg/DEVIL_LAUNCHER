@@ -535,6 +535,7 @@ public class FriendsFragment extends Fragment {
                     if (checked != null && checked.getTag() != null) {
                         pvp = String.valueOf(checked.getTag());
                     }
+                    final String selectedPvp = pvp;
                     List<String> pinned = new ArrayList<>();
                     for (CheckBox cb : boxes) {
                         if (cb.isChecked()) {
@@ -543,7 +544,7 @@ public class FriendsFragment extends Fragment {
                         }
                     }
                     final String themeName = ThemeManager.getSelectedThemeName();
-                    FirebaseSocialManager.updateUserProfile(mIdentity, bio, pvp, themeName, pinned,
+                    FirebaseSocialManager.updateUserProfile(mIdentity, bio, selectedPvp, themeName, pinned,
                             new FirebaseSocialManager.SimpleCallback() {
                                 @Override public void onSuccess() {
                                     if (!isAdded()) return;
@@ -551,7 +552,7 @@ public class FriendsFragment extends Fragment {
                                             new FirebaseSocialManager.UserProfileV2();
                                     updated.uid = mIdentity.uid;
                                     updated.bio = bio;
-                                    updated.favoritePvpMode = pvp;
+                                    updated.favoritePvpMode = selectedPvp;
                                     updated.equippedTheme = themeName;
                                     StringBuilder sb = new StringBuilder();
                                     for (int i = 0; i < pinned.size(); i++) {

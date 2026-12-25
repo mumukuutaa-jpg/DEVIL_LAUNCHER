@@ -386,8 +386,8 @@ public class MarketplaceFragment extends Fragment {
                 c.title = p.name + " PvP Preset";
                 c.subtitle = p.tagline + " — " + p.description;
                 c.meta = "Curated · 1-tap import · " + (PvpPresetCatalog.isPresetActive(p.id) ? "ACTIVE" : "Ready");
-                c.ratingText = "★ 5.0";
-                c.ratingEmpty = false;
+                c.ratingText = "CURATED";
+                c.ratingEmpty = true;
                 c.accentColor = p.accentColor;
                 c.primaryLabel = PvpPresetCatalog.isPresetActive(p.id) ? "RE-APPLY" : "APPLY";
                 c.secondaryLabel = "";
@@ -407,15 +407,15 @@ public class MarketplaceFragment extends Fragment {
                 c.subtitle = p.description;
                 c.meta = "Cursor glow " + p.glowRadius + "% · scale " + p.scale + "%"
                         + (isCursorActive(p) ? " · ACTIVE" : "");
-                c.ratingText = String.format(Locale.US, "★ %.1f", p.rating);
-                c.ratingEmpty = false;
+                c.ratingText = "CURATED";
+                c.ratingEmpty = true;
                 c.accentColor = p.glowColor;
                 c.primaryLabel = isCursorActive(p) ? "APPLIED ✓" : "APPLY";
                 c.secondaryLabel = "STUDIO";
                 c.cursor = p;
                 cards.add(c);
             }
-            appendCommunityLayouts(cards, "Cursors", q);
+
         } else if (mCategory == CAT_THEMES) {
             cards.add(section("LAUNCHER THEMES", "MANUAL SWITCH · PERSISTED LOCALLY"));
             String selectedId = ThemeManager.getSelectedPreset().id;
@@ -428,35 +428,33 @@ public class MarketplaceFragment extends Fragment {
                 c.subtitle = "Flat matte dark surfaces with a dedicated accent — switch manually at any time.";
                 c.meta = "Manual theme · 48dp settings touch target"
                         + (p.id.equals(selectedId) ? " · EQUIPPED" : "");
-                float stars = p.id.equals("default_crimson") ? 5.0f : 4.9f;
-                c.ratingText = String.format(Locale.US, "★ %.1f", stars);
-                c.ratingEmpty = false;
+                c.ratingText = "CURATED";
+                c.ratingEmpty = true;
                 c.accentColor = p.accentColor;
                 c.primaryLabel = p.id.equals(selectedId) ? "ACTIVE ✓" : "APPLY";
                 c.secondaryLabel = "";
                 c.theme = p;
                 cards.add(c);
             }
-            appendCommunityLayouts(cards, "Themes", q);
+
         } else {
             cards.add(section("PVP MODPACK · 1-TAP OPTIMIZE", "CURATED PERFORMANCE STACK"));
             if (matches(q, "pvp modpack optimize sodium lithium ferritecore krypton", "modpack")) {
                 MarketCard c = new MarketCard();
                 c.type = CARD_MODPACK_OPT;
-                c.badge = "CURATED MODPACK";
-                c.title = "DEVIL PvP Modpack";
-                c.subtitle = "Sodium · Lithium · FerriteCore · Krypton · ImmediatelyFast · EntityCulling. "
+                c.badge = "PVP OPTIMIZATION";
+                c.title = "PvP optimization guide";
+                c.subtitle = "Recommended mods are not installed by this guide. "
                         + "One tap enables the launcher PERFORMANCE mode without touching your renderer or JVM flags.";
                 c.meta = "1-tap optimize · " + (PvpPresetCatalog.isOptimized() ? "OPTIMIZED ✓" : "Not applied");
-                c.ratingText = "★ 5.0";
-                c.ratingEmpty = false;
+                c.ratingText = "CURATED";
+                c.ratingEmpty = true;
                 c.accentColor = 0xFFF59E0B;
                 c.primaryLabel = PvpPresetCatalog.isOptimized() ? "OPTIMIZED ✓" : "OPTIMIZE";
                 c.secondaryLabel = "INFO";
                 cards.add(c);
             }
-            cards.add(section("COMMUNITY MODPACKS", ""));
-            appendCommunityLayouts(cards, "Modpacks", q);
+
         }
 
         // Drop empty section headers when there is nothing in that section.
@@ -589,7 +587,7 @@ public class MarketplaceFragment extends Fragment {
                 .append("Install these mods for your Minecraft version from Manage Mods; ")
                 .append("your renderer and JVM settings are never modified automatically.");
         new AlertDialog.Builder(requireContext())
-                .setTitle("DEVIL PvP Modpack")
+                .setTitle("PvP optimization guide")
                 .setMessage(info.toString())
                 .setNegativeButton("Close", null)
                 .setPositiveButton("Optimize Now", (d, w) -> {
@@ -735,8 +733,8 @@ public class MarketplaceFragment extends Fragment {
                         toast("Offline: cannot upload");
                         return;
                     }
-                    String category = mCategory == CAT_CURSORS ? "Cursors"
-                            : (mCategory == CAT_MODPACKS ? "Modpacks" : "Controls");
+                    // Uploads contain control-layout JSON, not cursor or modpack files.
+                    String category = "Controls";
                     FirebaseMarketplaceRepository.uploadLayout(mIdentity,
                             title.getText().toString(), tag.getText().toString(), category, json,
                             new FirebaseMarketplaceRepository.UploadCallback() {
