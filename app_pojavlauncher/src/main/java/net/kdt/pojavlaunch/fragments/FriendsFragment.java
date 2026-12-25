@@ -589,13 +589,14 @@ public class FriendsFragment extends Fragment {
         List<String> pinned = FirebaseSocialManager.parsePinnedBadges(f.pinnedBadges);
         StringBuilder badges = new StringBuilder();
         for (String id : pinned) {
+            if (RoleBadgeUi.badgeDef(id) == null) continue;
             if (badges.length() > 0) badges.append(" · ");
             badges.append(RoleBadgeUi.labelForBadge(id));
         }
         msg.append("PINNED BADGES\n")
                 .append(badges.length() == 0 ? "No pinned badges." : badges.toString());
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle(f.displayName())
+                .setTitle(FirebaseSocialManager.displayNameWithoutTag(f.displayName()))
                 .setMessage(msg.toString())
                 .setNegativeButton("Close", null)
                 .setPositiveButton("EDIT NOTE", (d, w) -> showFriendDialog(f))

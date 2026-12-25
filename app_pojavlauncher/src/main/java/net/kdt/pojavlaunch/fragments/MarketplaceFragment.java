@@ -500,7 +500,8 @@ public class MarketplaceFragment extends Fragment {
             c.type = CARD_LAYOUT;
             c.badge = category.toUpperCase(Locale.US) + " · COMMUNITY";
             c.title = l.title;
-            c.subtitle = "by " + (TextUtils.isEmpty(l.authorName) ? "Unknown author" : l.authorName);
+            c.subtitle = "by " + (TextUtils.isEmpty(l.authorName) ? "Unknown author"
+                    : FirebaseSocialManager.displayNameWithoutTag(l.authorName));
             String when = l.createdAt > 0L ? TIME_FORMAT.format(new Date(l.createdAt)) : "recently";
             c.meta = l.tag + " · " + l.downloadCount + " installs · " + when;
             if (l.rating > 0.0 && l.ratingCount > 0L) {
