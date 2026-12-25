@@ -107,14 +107,16 @@ public final class ThemeManager {
         return null;
     }
 
-    /** Paid theme changes stay locked until ownership can be verified by a trusted service. */
-    public static boolean canApplyPreset(@NonNull Preset preset) {
-        return "default_crimson".equals(preset.id);
+    /** Client-side gate: server rules must enforce ownership for production use. */
+    public static boolean canApplyPreset(@NonNull Context context, @NonNull Preset preset) {
+        return "default_crimson".equals(preset.id)
+                || net.kdt.pojavlaunch.marketplace.CosmeticEntitlements.owns(context,
+                    net.kdt.pojavlaunch.marketplace.CosmeticCatalog.themeKey(preset.id));
     }
 
-    public static void applyPreset(@NonNull Preset preset) {
-        if (!canApplyPreset(preset)) return;
-        SharedPreferences sp = prefs(null);
+    public static void applyPreset(@NonNull Context context, @NonNull Preset preset) {
+        if (!canApplyPreset(context, preset)) return;
+        SharedPreferences sp = prefs(context);
         if (sp == null) return;
         sp.edit()
                 .putString(KEY_THEME_ID, preset.id)
@@ -123,8 +125,8 @@ public final class ThemeManager {
                 .apply();
     }
 
-    public static void resetToDefault() {
-        applyPreset(PRESETS[0]);
+    public static void resetToDefault(@NonNull Context context) {
+        applyPreset(context, PRESETS[0]);
     }
 
     /**

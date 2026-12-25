@@ -430,6 +430,14 @@
         </LinearLayout>
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Coin gifting and listing boosts are unavailable. No coins will be charged."
+            android:textColor="#FFB5B5B5"
+            android:textSize="12sp" />
+
+        <TextView
             android:id="@+id/mk_watermark_unlock"
             android:layout_width="match_parent"
             android:layout_height="48dp"

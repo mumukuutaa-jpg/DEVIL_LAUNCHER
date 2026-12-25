@@ -91,14 +91,14 @@ public class CursorCustomizationFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (!net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip()) {
+        if (!net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip(requireContext())) {
             ViewGroup root = (ViewGroup) view;
             root.removeAllViews();
             LinearLayout locked = new LinearLayout(requireContext());
             locked.setOrientation(LinearLayout.VERTICAL);
             locked.setGravity(Gravity.CENTER);
             TextView message = new TextView(requireContext());
-            message.setText("Cursor Studio is locked. Cursor unlocks are not available yet.");
+            message.setText("Cursor Studio is locked. Unlock the cursor bundle in Marketplace.");
             message.setTextColor(0xFFF4F4F5);
             message.setTextSize(15f);
             message.setGravity(Gravity.CENTER);
@@ -121,9 +121,25 @@ public class CursorCustomizationFragment extends Fragment {
             });
             root.addView(locked, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            net.kdt.pojavlaunch.marketplace.CosmeticEntitlements.refresh(requireContext(), success -> {
+                if (!isAdded() || getView() != view || !success
+                        || !net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip(requireContext())) return;
+                root.removeAllViews();
+                ViewGroup studio = (ViewGroup) getLayoutInflater().inflate(
+                        R.layout.fragment_cursor_customization, root, false);
+                while (studio.getChildCount() > 0) {
+                    View child = studio.getChildAt(0);
+                    studio.removeViewAt(0);
+                    root.addView(child);
+                }
+                setupStudio(root);
+            });
             return;
         }
+        setupStudio(view);
+    }
 
+    private void setupStudio(@NonNull View view) {
         // Push the whole page below the status bar / notch / rounded corner so the
         // header (back button + "Cursor Studio" title + like button) can never be
         // clipped off the top edge. The host activity consumes window insets, so we

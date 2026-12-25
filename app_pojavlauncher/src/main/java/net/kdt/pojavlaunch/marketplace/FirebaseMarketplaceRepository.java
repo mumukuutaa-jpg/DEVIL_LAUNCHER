@@ -167,7 +167,7 @@ public final class FirebaseMarketplaceRepository {
 
     public interface ProfileListener {
         void onProfile(long coins, @NonNull Set<String> ownedColors, @Nullable String activeColor,
-                       boolean watermarkRemoved);
+                       boolean watermarkRemoved, @NonNull Set<String> ownedCosmetics);
         void onError(@NonNull String message);
     }
 
@@ -322,7 +322,11 @@ public final class FirebaseMarketplaceRepository {
                 }
                 String active = string(snapshot.child(KEY_ACTIVE_NAME_COLOR).getValue());
                 boolean watermarkRemoved = Boolean.TRUE.equals(snapshot.child("watermark_removed").getValue(Boolean.class));
-                listener.onProfile(coins, owned, TextUtils.isEmpty(active) ? null : active, watermarkRemoved);
+                Set<String> cosmetics = new HashSet<>();
+                for (DataSnapshot child : snapshot.child("owned_cosmetics").getChildren())
+                    if (child.getKey() != null && Boolean.TRUE.equals(child.getValue(Boolean.class)))
+                        cosmetics.add(child.getKey());
+                listener.onProfile(coins, owned, TextUtils.isEmpty(active) ? null : active, watermarkRemoved, cosmetics);
             }
 
             @Override public void onCancelled(@NonNull DatabaseError error) {
@@ -451,6 +455,46 @@ public final class FirebaseMarketplaceRepository {
                     else callback.onSuccess("Watermark removal unlocked.");
                 }
             }, false);
+        } catch (Throwable error) { callback.onError(readable(error)); }
+    }
+
+    /** Buy a single fixed-price cosmetic with the entitlement and both wallet mirrors atomic. */
+    public static void buyCosmetic(@NonNull String uid, @NonNull String key, @NonNull ResultCallback callback) {
+        if (TextUtils.isEmpty(uid) || !CosmeticCatalog.isPurchasable(key)) {
+            callback.onError("Unknown cosmetic or player."); return;
+        }
+        try {
+            userRef(uid).addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (!snapshot.exists()) { callback.onError("Profile unavailable."); return; }
+                    try {
+                        userRef(uid).runTransaction(new Transaction.Handler() {
+                            @NonNull @Override public Transaction.Result doTransaction(@NonNull MutableData data) {
+                                if (data.getValue() == null) return Transaction.abort();
+                                MutableData profile = data.child(NODE_PROFILE);
+                                MutableData entitlement = profile.child("owned_cosmetics").child(key);
+                                if (Boolean.TRUE.equals(entitlement.getValue(Boolean.class))) return Transaction.success(data);
+                                long balance = number(profile.child(KEY_COINS).getValue());
+                                if (balance < CosmeticCatalog.PRICE) return Transaction.abort();
+                                profile.child(KEY_COINS).setValue(balance - CosmeticCatalog.PRICE);
+                                data.child(NODE_DAILY_REWARDS).child(KEY_COINS).setValue(balance - CosmeticCatalog.PRICE);
+                                entitlement.setValue(true);
+                                return Transaction.success(data);
+                            }
+                            @Override public void onComplete(@Nullable DatabaseError error, boolean committed,
+                                                             @Nullable DataSnapshot result) {
+                                if (error != null) callback.onError(readable(error));
+                                else if (!committed) callback.onError("Not enough coins or profile unavailable.");
+                                else if (result == null || !Boolean.TRUE.equals(result.child(NODE_PROFILE)
+                                        .child("owned_cosmetics").child(key).getValue(Boolean.class)))
+                                    callback.onError("Ownership could not be confirmed.");
+                                else callback.onSuccess("Unlock confirmed.");
+                            }
+                        }, false);
+                    } catch (Throwable error) { callback.onError(readable(error)); }
+                }
+                @Override public void onCancelled(@NonNull DatabaseError error) { callback.onError(readable(error)); }
+            });
         } catch (Throwable error) { callback.onError(readable(error)); }
     }
 

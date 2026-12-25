@@ -92,6 +92,7 @@ public class MarketplaceFragment extends Fragment {
     private TextView mBalance, mPreviewName, mPreviewHint, mEmpty, mSortBtn, mShopBtn;
     private TextView mWatermarkButton;
     private boolean mWatermarkOwned, mWatermarkPending;
+    private boolean mCosmeticsLoaded, mCosmeticPending;
     private TextView mCatControls, mCatCursors, mCatThemes, mCatModpacks;
     private EditText mCodeInput, mSearchInput;
     private RecyclerView mMarketRecycler, mColorsRecycler;
@@ -290,12 +291,15 @@ public class MarketplaceFragment extends Fragment {
         mProfileListener = FirebaseMarketplaceRepository.observeProfile(mUid,
                 new FirebaseMarketplaceRepository.ProfileListener() {
                     @Override public void onProfile(long coins, @NonNull Set<String> owned,
-                                                    @Nullable String active, boolean watermarkRemoved) {
+                                                    @Nullable String active, boolean watermarkRemoved, @NonNull Set<String> cosmetics) {
                         if (!isAdded()) return;
                         mCoins = coins;
                         mOwned = owned;
                         mActiveColor = active;
                         mWatermarkOwned = watermarkRemoved;
+                        mCosmeticsLoaded = true;
+                        net.kdt.pojavlaunch.marketplace.CosmeticEntitlements.accept(mUid, cosmetics);
+                        rebuildCards();
                         net.kdt.pojavlaunch.recorder.RecorderManager.cacheWatermarkEntitlement(
                                 requireContext().getApplicationContext(), mUid, watermarkRemoved);
                         updateWatermarkButton();
@@ -415,13 +419,14 @@ public class MarketplaceFragment extends Fragment {
                 c.badge = "CURSOR PACK";
                 c.title = p.name;
                 c.subtitle = p.description;
-                c.meta = isCursorActive(p) ? "Previously applied · unlock unavailable"
-                        : "LOCKED · unlock unavailable";
+                boolean ownsCursor = net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip(requireContext());
+                c.meta = ownsCursor ? "OWNED · Studio and all cursor presets"
+                        : "LOCKED · bundle: 20,000 coins";
                 c.ratingText = "CURATED";
                 c.ratingEmpty = true;
                 c.accentColor = p.glowColor;
-                c.primaryLabel = net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip() ? "APPLY" : "LOCKED";
-                c.primaryEnabled = net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip();
+                c.primaryLabel = mCosmeticPending ? "PENDING" : !mCosmeticsLoaded ? "CHECKING" : ownsCursor ? "APPLY" : "BUY";
+                c.primaryEnabled = mCosmeticsLoaded && !mCosmeticPending;
                 c.secondaryLabel = "STUDIO";
                 c.cursor = p;
                 cards.add(c);
@@ -437,14 +442,16 @@ public class MarketplaceFragment extends Fragment {
                 c.badge = "LAUNCHER THEME";
                 c.title = p.name;
                 c.subtitle = "Flat matte dark surfaces with a dedicated accent — switch manually at any time.";
-                boolean freeTheme = ThemeManager.canApplyPreset(p);
-                c.meta = freeTheme ? "Free · manual selection"
-                        : "LOCKED · unlock unavailable" + (p.id.equals(selectedId) ? " · previously applied" : "");
+                boolean freeTheme = "default_crimson".equals(p.id);
+                boolean ownsTheme = ThemeManager.canApplyPreset(requireContext(), p);
+                c.meta = freeTheme ? "FREE · manual selection"
+                        : ownsTheme ? "OWNED · manual selection" : "LOCKED · 20,000 coins";
                 c.ratingText = "CURATED";
                 c.ratingEmpty = true;
                 c.accentColor = p.accentColor;
-                c.primaryLabel = !freeTheme ? "LOCKED" : p.id.equals(selectedId) ? "ACTIVE ✓" : "APPLY";
-                c.primaryEnabled = freeTheme;
+                c.primaryLabel = mCosmeticPending ? "PENDING" : !freeTheme && !mCosmeticsLoaded ? "CHECKING"
+                        : !ownsTheme ? "BUY" : p.id.equals(selectedId) ? "ACTIVE ✓" : "APPLY";
+                c.primaryEnabled = !mCosmeticPending && (freeTheme || mCosmeticsLoaded);
                 c.secondaryLabel = "";
                 c.theme = p;
                 cards.add(c);
@@ -879,6 +886,28 @@ public class MarketplaceFragment extends Fragment {
                 }).show();
     }
 
+    private void confirmCosmeticPurchase(@NonNull String key, @NonNull String label) {
+        if (!isAdded() || mIdentity == null || !mCosmeticsLoaded || mCosmeticPending) return;
+        final String uid = mUid;
+        new AlertDialog.Builder(requireContext()).setTitle("Unlock " + label + "?")
+                .setMessage("Spend 20,000 coins? Purchase may remain pending until Firebase responds.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Unlock", (dialog, which) -> {
+                    mCosmeticPending = true;
+                    rebuildCards();
+                    FirebaseMarketplaceRepository.buyCosmetic(uid, key, new FirebaseMarketplaceRepository.ResultCallback() {
+                        @Override public void onSuccess(@NonNull String message) {
+                            net.kdt.pojavlaunch.marketplace.CosmeticEntitlements.add(uid, key);
+                            mCosmeticPending = false;
+                            if (isAdded() && uid.equals(mUid)) { rebuildCards(); toast(message); }
+                        }
+                        @Override public void onError(@NonNull String message) {
+                            mCosmeticPending = false;
+                            if (isAdded() && uid.equals(mUid)) { rebuildCards(); toast("Purchase failed: " + message); }
+                        }
+                    });
+                }).show();
+    }
+
     private void buyColor(@NonNull FirebaseMarketplaceRepository.ShopColor color) {
         if (mIdentity == null) {
             toast("Offline: cannot purchase");
@@ -1023,15 +1052,18 @@ public class MarketplaceFragment extends Fragment {
                 if (c.preset != null) installPreset(c.preset);
                 break;
             case CARD_THEME:
-                if (c.theme != null && ThemeManager.canApplyPreset(c.theme)) {
-                    ThemeManager.applyPreset(c.theme);
+                if (c.theme != null && ThemeManager.canApplyPreset(requireContext(), c.theme)) {
+                    ThemeManager.applyPreset(requireContext(), c.theme);
                     toast("Applied theme: " + c.theme.name);
                     requireActivity().recreate();
+                } else if (c.theme != null) {
+                    confirmCosmeticPurchase(net.kdt.pojavlaunch.marketplace.CosmeticCatalog.themeKey(c.theme.id), c.theme.name);
                 }
                 break;
             case CARD_CURSOR:
-                if (c.cursor != null && net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip())
+                if (c.cursor != null && net.kdt.pojavlaunch.marketplace.CursorEntitlement.canEquip(requireContext()))
                     applyCursorPreset(c.cursor);
+                else confirmCosmeticPurchase(net.kdt.pojavlaunch.marketplace.CosmeticCatalog.CURSOR_BUNDLE, "Cursor bundle");
                 break;
             case CARD_MODPACK_OPT:
                 PvpPresetCatalog.applyOptimization();

@@ -245,6 +245,10 @@ public class LauncherPreferenceFragment extends Fragment {
         }
 
         setupSettingsList();
+        net.kdt.pojavlaunch.marketplace.CosmeticEntitlements.refresh(requireContext(), success -> {
+            if (success && isAdded() && getView() != null && mAdapter != null)
+                mAdapter.notifyDataSetChanged();
+        });
         playSettingsStudioEntrance(view);
         updateSaveBar();
     }
@@ -1688,20 +1692,20 @@ public class LauncherPreferenceFragment extends Fragment {
         ThemeManager.Preset[] presets = ThemeManager.PRESETS;
         String[] labels = new String[presets.length + 1];
         for (int i = 0; i < presets.length; i++) labels[i] = presets[i].name
-                + (ThemeManager.canApplyPreset(presets[i]) ? "" : " · LOCKED");
+                + (ThemeManager.canApplyPreset(requireContext(), presets[i]) ? "" : " · LOCKED");
         labels[presets.length] = getString(R.string.preference_colour_reset);
 
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.preference_colour_presets_title)
                 .setItems(labels, (dialog, which) -> {
                     if (which < presets.length) {
-                        if (!ThemeManager.canApplyPreset(presets[which])) {
-                            Toast.makeText(requireContext(), "Theme unlocks are unavailable right now.", Toast.LENGTH_SHORT).show();
+                        if (!ThemeManager.canApplyPreset(requireContext(), presets[which])) {
+                            Toast.makeText(requireContext(), "Unlock this theme in Marketplace first.", Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        ThemeManager.applyPreset(presets[which]);
+                        ThemeManager.applyPreset(requireContext(), presets[which]);
                     } else {
-                        ThemeManager.resetToDefault();
+                        ThemeManager.resetToDefault(requireContext());
                     }
                     requireActivity().recreate();
                 })
@@ -2613,7 +2617,7 @@ public class LauncherPreferenceFragment extends Fragment {
 
                 boolean active = p.id.equals(selected.id);
                 if (nameTv != null) nameTv.setText(active ? p.name + "  ✓" : p.name
-                        + (ThemeManager.canApplyPreset(p) ? "" : " · LOCKED"));
+                        + (ThemeManager.canApplyPreset(requireContext(), p) ? "" : " · LOCKED"));
                 if (colorCircle != null) colorCircle.setBackgroundColor(p.accentColor);
                 swatchView.setSelected(active);
                 swatchView.setAlpha(active ? 1f : 0.86f);
@@ -2625,14 +2629,14 @@ public class LauncherPreferenceFragment extends Fragment {
 
                 final ThemeManager.Preset targetPreset = p;
                 swatchView.setOnClickListener(v -> {
-                    if (!ThemeManager.canApplyPreset(targetPreset)) {
-                        Toast.makeText(requireContext(), "Theme unlocks are unavailable right now.", Toast.LENGTH_SHORT).show();
+                    if (!ThemeManager.canApplyPreset(requireContext(), targetPreset)) {
+                        Toast.makeText(requireContext(), "Unlock this theme in Marketplace first.", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80)
                             .withEndAction(() -> {
                                 v.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
-                                ThemeManager.applyPreset(targetPreset);
+                                ThemeManager.applyPreset(requireContext(), targetPreset);
                                 Toast.makeText(requireContext(), "Applied " + targetPreset.name, Toast.LENGTH_SHORT).show();
                                 requireActivity().recreate();
                             }).start();
