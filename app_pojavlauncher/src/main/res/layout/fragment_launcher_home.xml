@@ -257,6 +257,21 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Added to the existing scrollable header; the home stage remains unchanged. -->
+        <LinearLayout
+            android:id="@+id/lh_btn_official_partners"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginEnd="6dp" android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_lh_glass" android:gravity="center_vertical"
+            android:orientation="horizontal" android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/official_partners_title">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                android:src="@drawable/ic_official_partner_verified" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:text="@string/official_partners_title"
+                android:textColor="#F4F4F5" android:textSize="10.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- ═══ MARKETPLACE QUICK BUTTON (top-right, left of chats) ═══ -->
         <FrameLayout
             android:id="@+id/lh_btn_marketplace"

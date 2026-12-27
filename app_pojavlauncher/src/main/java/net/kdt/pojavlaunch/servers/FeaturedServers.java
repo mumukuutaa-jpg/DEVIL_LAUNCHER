@@ -41,7 +41,8 @@ public final class FeaturedServers {
              int logoRes, int bannerRes) {
             this.host = host;
             this.port = port;
-            this.address = host + ':' + port;
+            // An omitted default port keeps Minecraft's SRV lookup enabled.
+            this.address = port == 25565 ? host : host + ':' + port;
             this.name = name;
             this.tagline = tagline;
             this.discordUrl = discordUrl;
@@ -63,12 +64,9 @@ public final class FeaturedServers {
 
     private static List<Item> build() {
         List<Item> l = new ArrayList<>();
-        // Phase 8: PlantMC removed from the built-in list (user request).
-        l.add(new Item("play.indianpvp.fun", 19015, "Indian PvP & Lifesteal",
-                "PvP \u2022 Grind \u2022 Steal \u2022 Dominate",
-                null,
-                R.drawable.featured_indianpvp_logo,
-                R.drawable.featured_indianpvp_banner));
+        l.add(new Item("ZeroSMP1.aternos.me", 25565, "ZeroSMP",
+                "Best Bliss Gem SMP", null,
+                R.drawable.zerosmp_icon, R.drawable.zerosmp_art));
         return Collections.unmodifiableList(l);
     }
 

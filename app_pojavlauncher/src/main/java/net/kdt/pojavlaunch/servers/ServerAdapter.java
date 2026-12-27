@@ -48,7 +48,7 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         if (viewType == TYPE_FEATURED) {
             FeaturedVH h = new FeaturedVH(inflater.inflate(R.layout.item_server_featured, p, false));
             net.kdt.pojavlaunch.UiMotion.pressTiltFeedback(h.itemView);
-            net.kdt.pojavlaunch.UiMotion.pressFeedback(h.btnPlay, h.btnDiscord);
+            net.kdt.pojavlaunch.UiMotion.pressFeedback(h.btnPlay, h.btnCopy, h.btnDiscord);
             return h;
         }
         VH h = new VH(inflater.inflate(R.layout.item_server_card, p, false));
@@ -69,12 +69,19 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         h.name.setText(e.name != null && !e.name.isEmpty()
                 ? e.name : (item != null ? item.name : e.address));
         h.address.setText(e.getJoinAddress());
+        h.tagline.setText(item != null ? item.tagline : "");
+        h.tagline.setVisibility(item != null && !item.tagline.isEmpty() ? View.VISIBLE : View.GONE);
         h.motd.setText(e.online || (e.motdRaw != null && !e.motdRaw.isEmpty())
                 ? MotdRenderer.render(e)
                 : (item != null ? item.tagline : ""));
 
         // This server's own banner artwork, not a shared decoration.
-        if (h.banner != null && item != null && item.bannerRes != 0) h.banner.setImageResource(item.bannerRes);
+        if (h.banner != null && item != null && item.bannerRes != 0) {
+            h.banner.setImageResource(item.bannerRes);
+            h.banner.setBackgroundColor(0xFF000000);
+            h.banner.setScaleType(item.bannerRes == R.drawable.zerosmp_art
+                    ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
+        }
 
         // Live favicon when the ping brought one, otherwise the bundled server mark.
         Bitmap icon = e.decodeIcon();
@@ -91,7 +98,7 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             h.ping.setText(e.pingMs + " ms");
             h.ping.setTextColor(pingColor(e.pingMs));
         } else {
-            h.ping.setText("connecting\u2026");
+            h.ping.setText(e.lastPingEpoch > 0 ? "Offline" : "Connecting…");
             h.ping.setTextColor(0xFFFFD166);
         }
 
@@ -103,6 +110,16 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         h.btnPlay.setOnClickListener(v -> {
             ServerPlayDialog.press(v);
             if (listener != null) listener.onJoin(e);
+        });
+        h.btnCopy.setOnClickListener(v -> {
+            android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                    v.getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Server IP", e.address));
+                Toast.makeText(v.getContext(), R.string.server_ip_copied, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(v.getContext(), "Clipboard unavailable", Toast.LENGTH_SHORT).show();
+            }
         });
         // Only servers that actually have a community link get the button - a button that
         // opens nothing is worse than no button.
@@ -300,14 +317,14 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     }
 
     static class FeaturedVH extends RecyclerView.ViewHolder {
-        TextView name, address, motd, ping, players, version, btnPlay, btnDiscord;
+        TextView name, address, tagline, motd, ping, players, version, btnPlay, btnCopy, btnDiscord;
         ImageView icon, banner;
         View glow, shine, iconCard;
         FeaturedVH(View v){ super(v);
             name=v.findViewById(R.id.fs_name); address=v.findViewById(R.id.fs_address);
-            motd=v.findViewById(R.id.fs_motd); ping=v.findViewById(R.id.fs_ping);
+            tagline=v.findViewById(R.id.fs_tagline); motd=v.findViewById(R.id.fs_motd); ping=v.findViewById(R.id.fs_ping);
             players=v.findViewById(R.id.fs_players); version=v.findViewById(R.id.fs_version);
-            btnPlay=v.findViewById(R.id.fs_btn_play); btnDiscord=v.findViewById(R.id.fs_btn_discord);
+            btnPlay=v.findViewById(R.id.fs_btn_play); btnCopy=v.findViewById(R.id.fs_btn_copy); btnDiscord=v.findViewById(R.id.fs_btn_discord);
             icon=v.findViewById(R.id.fs_icon); banner=v.findViewById(R.id.fs_banner);
             iconCard=v.findViewById(R.id.fs_icon_card);
             glow=v.findViewById(R.id.fs_glow); shine=v.findViewById(R.id.fs_shine);

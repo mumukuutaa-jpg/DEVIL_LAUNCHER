@@ -159,6 +159,15 @@
                             tools:visibility="visible" />
                     </LinearLayout>
 
+                    <TextView
+                        android:id="@+id/fs_tagline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#EF4444"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
                     <!-- MOTD panel — full width, nothing overlaps it -->
                     <TextView
                         android:id="@+id/fs_motd"
@@ -194,6 +203,21 @@
                             android:text="PLAY"
                             android:textColor="#07130B"
                             android:textSize="12.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/fs_btn_copy"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_featured_discord"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="14dp"
+                            android:text="@string/server_copy_ip"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <TextView

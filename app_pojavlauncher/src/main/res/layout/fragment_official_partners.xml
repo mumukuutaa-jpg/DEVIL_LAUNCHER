@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#0B090B">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingHorizontal="12dp" android:background="#171014">
+        <ImageView android:id="@+id/official_partners_back"
+            android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+            android:src="@drawable/ic_arrow_back" app:tint="#F4F4F5"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/global_back" android:clickable="true" android:focusable="true" />
+        <ImageView android:layout_width="22dp" android:layout_height="22dp"
+            android:layout_marginStart="6dp" android:src="@drawable/ic_official_partner_verified"
+            android:contentDescription="@null" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="@string/official_partners_title" android:textColor="#F4F4F5"
+            android:textSize="17sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false"
+        android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_horizontal" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" android:orientation="vertical"
+                android:padding="16dp" android:background="@drawable/bg_profile_edit_panel">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                        android:src="@drawable/ic_official_partner_verified" android:contentDescription="@null" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="7dp" android:text="@string/zerosmp_badge"
+                        android:textColor="#E6B84A" android:textSize="10sp" android:textStyle="bold" />
+                </LinearLayout>
+                <ImageView android:layout_width="match_parent" android:layout_height="160dp"
+                    android:layout_marginTop="12dp" android:background="#000000"
+                    android:src="@drawable/zerosmp_art" android:scaleType="fitCenter"
+                    android:contentDescription="@string/zerosmp_logo_description" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:text="@string/zerosmp_name"
+                    android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:text="@string/zerosmp_tagline"
+                    android:textColor="#EF4444" android:textSize="14sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:text="@string/zerosmp_description"
+                    android:textColor="#D1D5DB" android:textSize="13sp" android:lineSpacingExtra="3dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

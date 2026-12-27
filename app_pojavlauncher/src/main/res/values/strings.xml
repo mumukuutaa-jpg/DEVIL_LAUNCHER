@@ -1256,7 +1256,7 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="hub_edit_title">Edit server</string>
     <string name="hub_field_address">SERVER ADDRESS</string>
     <string name="hub_field_name">SERVER NAME (OPTIONAL)</string>
-    <string name="hub_hint_address">play.indianpvp.fun:19015</string>
+    <string name="hub_hint_address">ZeroSMP1.aternos.me</string>
     <string name="hub_hint_name">My server</string>
     <string name="hub_helper_address">Port is optional · 25565 is used when you leave it out</string>
     <string name="hub_save">Save</string>
@@ -1318,4 +1318,12 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="badge_desc_tester">Launcher tester role badge.</string>
     <string name="badge_desc_member">Devil Launcher community member badge.</string>
     <string name="ingame_record">Record</string>
+    <string name="official_partners_title">Official Partners</string>
+    <string name="zerosmp_badge">OFFICIAL PARTNER • FEATURED</string>
+    <string name="zerosmp_name">ZeroSMP</string>
+    <string name="zerosmp_tagline">Best Bliss Gem SMP</string>
+    <string name="zerosmp_description">ZeroSMP is officially partnered with Devil Launcher Pro. Jump in for the best Bliss Gem SMP experience.</string>
+    <string name="zerosmp_logo_description">ZeroSMP logo</string>
+    <string name="server_copy_ip">COPY IP</string>
+    <string name="server_ip_copied">Server IP copied</string>
 </resources>

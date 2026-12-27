@@ -61,7 +61,13 @@ public final class ServerPlayDialog {
             message.setText("Play now, or just save it to your list?");
             bannerCard.setVisibility(View.VISIBLE);
             android.widget.ImageView banner = view.findViewById(R.id.spd_banner);
-            if (banner != null && item != null && item.bannerRes != 0) banner.setImageResource(item.bannerRes);
+            if (banner != null && item != null && item.bannerRes != 0) {
+                banner.setImageResource(item.bannerRes);
+                if (item.bannerRes == R.drawable.zerosmp_art) {
+                    banner.setBackgroundColor(Color.BLACK);
+                    banner.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                }
+            }
             if (item != null && item.discordUrl != null && !item.discordUrl.isEmpty()) {
                 btnDiscord.setVisibility(View.VISIBLE);
                 btnDiscord.setOnClickListener(v -> {

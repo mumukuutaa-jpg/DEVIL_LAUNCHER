@@ -223,6 +223,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
             net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.DISCORD);
         });
+        View partnersBtn = view.findViewById(R.id.lh_btn_official_partners);
+        if (partnersBtn != null) partnersBtn.setOnClickListener(v -> {
+            net.kdt.pojavlaunch.Anime.pop(v);
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (isAdded()) Tools.swapFragment(requireActivity(),
+                    net.kdt.pojavlaunch.sponsor.OfficialPartnersFragment.class,
+                    net.kdt.pojavlaunch.sponsor.OfficialPartnersFragment.TAG, null);
+        });
         if (friendsBtn != null) friendsBtn.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
