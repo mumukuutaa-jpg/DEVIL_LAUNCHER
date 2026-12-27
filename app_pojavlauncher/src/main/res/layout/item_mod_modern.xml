@@ -10,7 +10,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mod_card_root"
     android:layout_width="match_parent"
-    android:layout_height="252dp"
+    android:layout_height="278dp"
     android:layout_margin="5dp"
     android:background="@drawable/sf_card"
     android:clickable="true"
@@ -176,6 +176,17 @@
             android:textSize="10.5sp"
             tools:text="A simple, performance-focused modpack." />
 
+        <TextView
+            android:id="@+id/mod_compatibility_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_mod_compat_badge"
+            android:paddingHorizontal="7dp" android:paddingVertical="3dp"
+            android:maxLines="1" android:ellipsize="end"
+            android:textColor="#F4B4BB" android:textSize="9sp"
+            tools:text="Check version compatibility" />
+
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -231,15 +242,17 @@
                 android:id="@+id/btn_install"
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"
-                android:background="@drawable/sf_install_pill"
+                android:background="@drawable/bg_mod_install_crimson"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:letterSpacing="0.08"
                 android:minWidth="76dp"
                 android:paddingHorizontal="12dp"
                 android:text="INSTALL"
-                android:textColor="#141519"
-                android:textSize="9.5sp" />
+                android:textColor="#FFFFFF"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="Choose a version to install"
+                android:textSize="10sp" />
 
             <LinearLayout
                 android:id="@+id/mod_install_state_pill"

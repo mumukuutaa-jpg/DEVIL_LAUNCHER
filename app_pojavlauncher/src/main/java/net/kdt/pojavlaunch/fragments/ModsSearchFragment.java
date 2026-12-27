@@ -139,9 +139,9 @@ public class ModsSearchFragment extends Fragment {
                 animateTabContent(position);
                 String query = mSearchEditText.getText().toString().trim();
                 DownloadListFragment dlf = getListFragment(TAB_TYPES[position]);
-                if (dlf != null && !query.isEmpty()) {
-                    // Only when this tab is not already showing that query — a
-                    // pager restore re-selects the page and must not reload it.
+                if (dlf != null) {
+                    // Propagate the current query and filters, including clears,
+                    // without reloading a matching restored or in-flight page.
                     dlf.filterIfChanged(query, mSearchFilters.mcVersion, mSearchFilters.modLoader);
                 }
             }
@@ -233,6 +233,9 @@ public class ModsSearchFragment extends Fragment {
                     dlf.setProfileKey(mProfileKey);
                     dlf.setSortIndex(SORT_VALUES[mSortIndex]);
                     String type = dlf.getContentType();
+                    if (TAB_TYPES[mCurrentTab].equals(type) && mSearchEditText != null)
+                        dlf.filterIfChanged(mSearchEditText.getText().toString().trim(),
+                                mSearchFilters.mcVersion, mSearchFilters.modLoader);
                     for (int i = 0; i < TAB_TYPES.length; i++) {
                         if (TAB_TYPES[i].equals(type)) {
                             final int tabPos = i;

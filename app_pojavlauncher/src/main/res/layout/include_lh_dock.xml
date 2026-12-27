@@ -55,6 +55,22 @@
     </FrameLayout>
 
     <FrameLayout
+        android:id="@+id/lh_nav_play_time"
+        android:layout_width="@dimen/lh_dock_icon"
+        android:layout_height="@dimen/lh_dock_icon"
+        android:layout_marginTop="@dimen/lh_dock_gap"
+        android:background="@drawable/bg_hd_sidebar_item"
+        android:clickable="true" android:focusable="true"
+        android:contentDescription="Play Time">
+        <ImageView
+            android:layout_width="@dimen/lh_dock_icon_inner"
+            android:layout_height="@dimen/lh_dock_icon_inner"
+            android:layout_gravity="center" android:duplicateParentState="true"
+            android:src="@drawable/ic_nav_play_time" android:tint="@color/lh_nav_icon_tint"
+            android:contentDescription="@null" />
+    </FrameLayout>
+
+    <FrameLayout
         android:id="@+id/lh_nav_cursor"
         android:layout_width="@dimen/lh_dock_icon"
         android:layout_height="@dimen/lh_dock_icon"

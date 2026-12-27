@@ -431,6 +431,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final TextView mFollowersView;
         private final LinearLayout mTagsContainer;
         private final TextView mDescriptionView;
+        private final TextView mCompatibilityBadge;
         private final ImageButton mLikeButton;
         private final ImageButton mShareButton;
         private final View mInstallButton;
@@ -458,6 +459,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mFollowersView = itemView.findViewById(R.id.mod_followers_text);
             mTagsContainer = itemView.findViewById(R.id.mod_tags_container);
             mDescriptionView = itemView.findViewById(R.id.mod_body_textview);
+            mCompatibilityBadge = itemView.findViewById(R.id.mod_compatibility_badge);
             mLikeButton = itemView.findViewById(R.id.btn_like);
             mShareButton = itemView.findViewById(R.id.btn_share);
             mInstallButton = itemView.findViewById(R.id.btn_install);
@@ -531,6 +533,20 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     mFollowersView.setVisibility(View.GONE);
                 }
             }
+
+            // Project metadata comes from the provider; it does not promise a
+            // particular release matches both the game version and loader.
+            StringBuilder compat = new StringBuilder();
+            if (item.gameVersions != null && item.gameVersions.length > 0) {
+                compat.append("MC ").append(android.text.TextUtils.join(", ", item.gameVersions));
+            }
+            if (item.projectLoaders != null && item.projectLoaders.length > 0) {
+                if (compat.length() > 0) compat.append(" · ");
+                compat.append(android.text.TextUtils.join(" / ", item.projectLoaders));
+            }
+            if (compat.length() == 0) compat.append("Check version compatibility");
+            mCompatibilityBadge.setText(compat.toString());
+            mCompatibilityBadge.setContentDescription(compat + ". Project metadata only; verify the release before installing.");
 
             buildTagChips(mTagsContainer, item.categories);
 

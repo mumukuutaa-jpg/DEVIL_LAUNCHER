@@ -121,7 +121,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private QuickSettingSideDialog mQuickSettingSideDialog;
     private net.kdt.pojavlaunch.performance.AndroidGameStateController mGameStateController;
     private boolean mFirstGameFramePresented;
-    private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
+    private boolean mPlayForeground;
+    private net.kdt.pojavlaunch.playtime.PlayTimeStore.Recorder mPlayTimeRecorder;
+    private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();if(mPlayForeground && mPlayTimeRecorder!=null)mPlayTimeRecorder.resume();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -189,6 +191,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     LauncherPreferences.PREF_KEY_CURRENT_PROFILE, launchProfileKey);
         }
         mLaunchProfileKey = launchProfileKey;
+        String playSessionId = savedInstanceState == null ? null : savedInstanceState.getString("play_time_session_id");
+        long playSessionStart = savedInstanceState == null ? 0 : savedInstanceState.getLong("play_time_session_start", 0);
+        String playProfileName = minecraftProfile != null && minecraftProfile.name != null && !minecraftProfile.name.isEmpty()
+                ? minecraftProfile.name : mLaunchProfileKey;
+        mPlayTimeRecorder = new net.kdt.pojavlaunch.playtime.PlayTimeStore.Recorder(
+                this, playSessionId, playProfileName, playSessionStart);
         Tools.setActiveProfile(minecraftProfile, mLaunchProfileKey);
         net.kdt.pojavlaunch.profiles.ProfileLogStore.setActiveProfileKey(mLaunchProfileKey);
 
@@ -475,6 +483,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        mPlayForeground = true;
+        if (mFirstGameFramePresented && mPlayTimeRecorder != null) mPlayTimeRecorder.resume();
         // DEVIL PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
@@ -499,6 +509,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        mPlayForeground = false;
+        if (mPlayTimeRecorder != null) mPlayTimeRecorder.pause();
         // Capture only while this window can display its watermark.
         if (net.kdt.pojavlaunch.recorder.RecorderManager.isActive())
             net.kdt.pojavlaunch.recorder.RecorderManager.stopRecording(this);
@@ -537,7 +549,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        if (mPlayTimeRecorder != null) {
+            outState.putString("play_time_session_id", mPlayTimeRecorder.id());
+            outState.putLong("play_time_session_start", mPlayTimeRecorder.sessionStart());
+        }
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (mPlayTimeRecorder != null) mPlayTimeRecorder.pause();
         super.onDestroy();
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
         try {

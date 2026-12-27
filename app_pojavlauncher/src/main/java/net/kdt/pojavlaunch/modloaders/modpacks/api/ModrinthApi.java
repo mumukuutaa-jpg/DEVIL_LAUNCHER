@@ -102,6 +102,22 @@ public class ModrinthApi implements ModpackApi{
                     items[i].categories[j] = categories.get(j).getAsString();
                 }
             }
+            if (hit.has("versions") && hit.get("versions").isJsonArray()) {
+                JsonArray versions = hit.getAsJsonArray("versions");
+                int count = Math.min(2, versions.size());
+                items[i].gameVersions = new String[count];
+                for (int j = 0; j < count; j++)
+                    items[i].gameVersions[j] = versions.get(versions.size() - count + j).getAsString();
+            }
+            if (hit.has("categories") && hit.get("categories").isJsonArray()) {
+                java.util.List<String> loaders = new java.util.ArrayList<>();
+                for (com.google.gson.JsonElement category : hit.getAsJsonArray("categories")) {
+                    String value = category.getAsString();
+                    if (value.equals("fabric") || value.equals("forge") || value.equals("quilt") || value.equals("neoforge"))
+                        loaders.add(value);
+                }
+                items[i].projectLoaders = loaders.toArray(new String[0]);
+            }
             if (hit.has("gallery") && !hit.get("gallery").isJsonNull() && hit.get("gallery").isJsonArray()) {
                 JsonArray gallery = hit.getAsJsonArray("gallery");
                 if (gallery.size() > 0) {

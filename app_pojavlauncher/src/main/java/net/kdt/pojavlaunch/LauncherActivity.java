@@ -404,15 +404,17 @@ public class LauncherActivity extends BaseActivity {
         View home = findViewById(R.id.lh_nav_home);
         View friends = findViewById(R.id.lh_nav_friends);
         View cursor = findViewById(R.id.lh_nav_cursor);
+        View playTime = findViewById(R.id.lh_nav_play_time);
         View controls = findViewById(R.id.lh_nav_controls);
         View about = findViewById(R.id.lh_nav_about);
         View settings = findViewById(R.id.lh_nav_settings);
         if (home == null) return;   // layout without the dock
 
-        UiMotion.pressFeedback(home, friends, cursor, controls, about, settings);
+        UiMotion.pressFeedback(home, friends, playTime, cursor, controls, about, settings);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             home.setTooltipText("Home");
             if (friends != null) friends.setTooltipText("Friends & Multiplayer");
+            if (playTime != null) playTime.setTooltipText("Play Time");
             cursor.setTooltipText("Cursor customization");
             controls.setTooltipText("Custom controls");
             about.setTooltipText("About");
@@ -427,6 +429,9 @@ public class LauncherActivity extends BaseActivity {
                     Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.FriendsFragment.class,
                             net.kdt.pojavlaunch.fragments.FriendsFragment.TAG, null));
         }
+        if (playTime != null) playTime.setOnClickListener(v -> Tools.swapFragment(this,
+                net.kdt.pojavlaunch.playtime.PlayTimeFragment.class,
+                net.kdt.pojavlaunch.playtime.PlayTimeFragment.TAG, null));
         cursor.setOnClickListener(v ->
                 Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
                         net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null));
@@ -439,7 +444,7 @@ public class LauncherActivity extends BaseActivity {
                 net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
                 "SETTINGS_FRAGMENT", null));
 
-        animateDockEntrance(home, friends, cursor, controls, about, settings);
+        animateDockEntrance(home, friends, playTime, cursor, controls, about, settings);
         updateInboxBadge(net.kdt.pojavlaunch.friends.FirebaseFriendsRepository.getUnreadCount());
     }
 
@@ -475,13 +480,15 @@ public class LauncherActivity extends BaseActivity {
                 fragment instanceof net.kdt.pojavlaunch.fragments.FriendsFragment
                         || fragment instanceof net.kdt.pojavlaunch.fragments.InboxFragment,
                 fragment instanceof net.kdt.pojavlaunch.fragments.CursorCustomizationFragment,
+                fragment instanceof net.kdt.pojavlaunch.playtime.PlayTimeFragment,
                 false,   // Control Customization is a separate full-screen activity
                 fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
                 fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
     }
 
-    private void setDockSelected(boolean home, boolean friends, boolean cursor,
+    private void setDockSelected(boolean home, boolean friends, boolean cursor, boolean playTime,
                                  boolean controls, boolean about, boolean settings) {
+        applyDockState(findViewById(R.id.lh_nav_play_time), playTime);
         applyDockState(findViewById(R.id.lh_nav_home), home);
         applyDockState(findViewById(R.id.lh_nav_friends), friends);
         applyDockState(findViewById(R.id.lh_nav_cursor), cursor);

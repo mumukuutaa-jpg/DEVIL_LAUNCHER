@@ -14,6 +14,9 @@ public class ModItem extends ModSource implements Serializable {
     public String description;
     public String imageUrl;
     public String[] categories;
+    /** Provider-supplied project metadata, not a guarantee for an individual file. */
+    public String[] gameVersions;
+    public String[] projectLoaders;
     public String[] galleryUrls;
     public String galleryUrl; // kept for compatibility
     /** True if the mod author blocked third-party distribution (CF allowModDistribution=false) */

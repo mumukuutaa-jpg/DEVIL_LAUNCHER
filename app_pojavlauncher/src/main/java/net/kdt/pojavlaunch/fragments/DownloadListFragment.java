@@ -376,7 +376,7 @@ public class DownloadListFragment extends Fragment implements ModItemAdapter.Sea
         boolean same = q.equals(mLastQuery)
                 && java.util.Objects.equals(emptyToNull(mcVersion), emptyToNull(mLastVersion))
                 && java.util.Objects.equals(emptyToNull(modLoader), emptyToNull(mLastLoader));
-        if (same && mAdapter != null && mAdapter.getItemCount() > 0) return;
+        if (same && mAdapter != null && (mAdapter.getItemCount() > 0 || mAdapter.isBusy())) return;
         filter(query, mcVersion, modLoader);
     }
 
