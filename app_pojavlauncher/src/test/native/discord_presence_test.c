@@ -3,6 +3,25 @@
 #include <stdio.h>
 #include "../../main/jni/discord_presence.c"
 
+typedef struct { char label[64]; char url[128]; } TestButton;
+static TestButton temporary_button, added_buttons[2];
+static int button_count, button_drops;
+static void button_init(DActivityButton *button) {
+    memset(&temporary_button, 0, sizeof(temporary_button));
+    button->opaque = &temporary_button;
+}
+static void button_drop(DActivityButton *button) { (void) button; button_drops++; }
+static void button_label(DActivityButton *button, DString value) {
+    TestButton *b = (TestButton *) button->opaque;
+    assert(value.size < sizeof(b->label)); memcpy(b->label, value.ptr, value.size); b->label[value.size] = 0;
+}
+static void button_url(DActivityButton *button, DString value) {
+    TestButton *b = (TestButton *) button->opaque;
+    assert(value.size < sizeof(b->url)); memcpy(b->url, value.ptr, value.size); b->url[value.size] = 0;
+}
+static void add_button(DActivity *activity, const DActivityButton *button) {
+    (void) activity; assert(button_count < 2); added_buttons[button_count++] = *(TestButton *) button->opaque;
+}
 static int calls, clears;
 static void (*saved_cb)(void *, void *);
 static void (*saved_free)(void *);
@@ -31,6 +50,16 @@ static void reply(int success) {
     cb(&success, data); free_fn(data);
 }
 int main(void) {
+    /* Missing optional symbols must leave the existing presence usable. */
+    configure_activity_buttons(&s_activity); assert(button_count == 0);
+    p_Button_Init = button_init; p_Button_Drop = button_drop;
+    p_Button_SetLabel = button_label; p_Button_SetUrl = button_url; p_Activity_AddButton = add_button;
+    configure_activity_buttons(&s_activity);
+    assert(button_count == 2 && button_drops == 2);
+    assert(strcmp(added_buttons[0].label, "Join Our Discord") == 0);
+    assert(strcmp(added_buttons[0].url, "https://discord.gg/RCfMabhM6H") == 0);
+    assert(strcmp(added_buttons[1].label, "YouTube Channel") == 0);
+    assert(strcmp(added_buttons[1].url, "https://youtube.com/@OfficialDevilclient") == 0);
     p_Activity_SetName = set_name; p_Activity_SetType = set_int;
     p_Activity_SetSupportedPlatforms = set_int; p_Activity_SetDetails = set_string;
     p_Activity_SetState = set_string; p_Activity_SetAssets = set_assets;
@@ -60,6 +89,7 @@ int main(void) {
     reply(0); tick_locked(142); assert(calls == 5);
     reply(1); tick_locked(143); assert(atomic_load(&s_rpc_ready));
     s_pending_clear = 1; tick_locked(144);
-    puts("Discord unauthenticated RPC, retry, refresh and stale callback tests passed");
+    assert(button_count == 2); /* retry/refresh never append duplicates */
+    puts("Discord RPC buttons, retry, refresh and stale callback tests passed");
     return 0;
 }

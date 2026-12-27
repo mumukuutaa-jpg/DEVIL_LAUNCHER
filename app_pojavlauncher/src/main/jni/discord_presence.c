@@ -44,6 +44,7 @@ typedef struct { void *opaque; } DClient;
 typedef struct { void *opaque; } DActivity;
 typedef struct { void *opaque; } DActivityAssets;
 typedef struct { void *opaque; } DActivityTimestamps;
+typedef struct { void *opaque; } DActivityButton;
 
 /* Enum values from cdiscord.h (stable ABI). */
 enum { ACTIVITY_TYPE_PLAYING = 0 };
@@ -71,6 +72,12 @@ static void (*p_Activity_SetState)(DActivity *, DString *);
 static void (*p_Activity_SetAssets)(DActivity *, DActivityAssets *);
 static void (*p_Activity_SetTimestamps)(DActivity *, DActivityTimestamps *);
 static void (*p_Activity_SetSupportedPlatforms)(DActivity *, int);
+/* Optional on older SDKs: absence must not disable the existing presence. */
+static void (*p_Button_Init)(DActivityButton *);
+static void (*p_Button_Drop)(DActivityButton *);
+static void (*p_Button_SetLabel)(DActivityButton *, DString);
+static void (*p_Button_SetUrl)(DActivityButton *, DString);
+static void (*p_Activity_AddButton)(DActivity *, const DActivityButton *);
 static void (*p_Assets_Init)(DActivityAssets *);
 static void (*p_Assets_Drop)(DActivityAssets *);
 static void (*p_Assets_SetLargeImage)(DActivityAssets *, DString *);
@@ -123,6 +130,11 @@ static int resolve_symbols(void) {
     RESOLVE(p_Timestamps_Init, "Discord_ActivityTimestamps_Init");
     RESOLVE(p_Timestamps_Drop, "Discord_ActivityTimestamps_Drop");
     RESOLVE(p_Timestamps_SetStart, "Discord_ActivityTimestamps_SetStart");
+    *(void **) (&p_Button_Init) = dlsym(s_lib, "Discord_ActivityButton_Init");
+    *(void **) (&p_Button_Drop) = dlsym(s_lib, "Discord_ActivityButton_Drop");
+    *(void **) (&p_Button_SetLabel) = dlsym(s_lib, "Discord_ActivityButton_SetLabel");
+    *(void **) (&p_Button_SetUrl) = dlsym(s_lib, "Discord_ActivityButton_SetUrl");
+    *(void **) (&p_Activity_AddButton) = dlsym(s_lib, "Discord_Activity_AddButton");
     return 1;
 }
 
@@ -187,6 +199,27 @@ static DString as_string(const char *s) {
     out.ptr = (uint8_t *) s;
     out.size = s == NULL ? 0 : strlen(s);
     return out;
+}
+
+/* Added once to each newly initialized activity; updates reuse the same activity.
+ * This avoids accumulating duplicates during retries and periodic refreshes. */
+static void configure_activity_buttons(DActivity *activity) {
+    if (!p_Button_Init || !p_Button_Drop || !p_Button_SetLabel || !p_Button_SetUrl || !p_Activity_AddButton) {
+        LOGW("Discord SDK does not support activity buttons; continuing without them");
+        return;
+    }
+    static const struct { const char *label; const char *url; } buttons[] = {
+        {"Join Our Discord", "https://discord.gg/RCfMabhM6H"},
+        {"YouTube Channel", "https://youtube.com/@OfficialDevilclient"},
+    };
+    for (size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); i++) {
+        DActivityButton button;
+        p_Button_Init(&button);
+        p_Button_SetLabel(&button, as_string(buttons[i].label));
+        p_Button_SetUrl(&button, as_string(buttons[i].url));
+        p_Activity_AddButton(activity, &button);
+        p_Button_Drop(&button);
+    }
 }
 
 static void on_presence_updated(void *result, void *user_data) {
@@ -329,6 +362,7 @@ Java_net_kdt_pojavlaunch_discord_DiscordPresenceBridge_nativeInit(
     p_SetFreeThreaded();
     p_Client_Init(&s_client);
     p_Activity_Init(&s_activity);
+    configure_activity_buttons(&s_activity);
     p_Assets_Init(&s_assets);
     p_Timestamps_Init(&s_timestamps);
     p_Client_SetApplicationId(&s_client, id);
