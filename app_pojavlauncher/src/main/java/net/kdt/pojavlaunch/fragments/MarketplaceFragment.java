@@ -852,15 +852,19 @@ public class MarketplaceFragment extends Fragment {
 
     private void updateWatermarkButton() {
         if (mWatermarkButton == null) return;
-        mWatermarkButton.setEnabled(!mWatermarkOwned && !mWatermarkPending);
+        mWatermarkButton.setEnabled(net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable()
+                && !mWatermarkOwned && !mWatermarkPending);
         mWatermarkButton.setAlpha(mWatermarkButton.isEnabled() ? 1f : .65f);
-        mWatermarkButton.setText(mWatermarkPending ? "Purchase pending · waiting for Firebase"
+        mWatermarkButton.setText(!net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable()
+                ? (mWatermarkOwned ? "🔒 Recorder coming soon · watermark removal owned" : "🔒 Recorder · Coming Soon 🔜")
+                : mWatermarkPending ? "Purchase pending · waiting for Firebase"
                 : mWatermarkOwned ? "Watermark removal · OWNED"
                 : "Remove recording watermark · 30,000 coins");
     }
 
     private void confirmWatermarkPurchase() {
-        if (!isAdded() || mIdentity == null || mWatermarkPending || mWatermarkOwned) return;
+        if (!net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable()
+                || !isAdded() || mIdentity == null || mWatermarkPending || mWatermarkOwned) return;
         final String uid = mUid;
         final Context appContext = requireContext().getApplicationContext();
         new AlertDialog.Builder(requireContext())

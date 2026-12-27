@@ -31,6 +31,11 @@ are recommended. No rules are changed or deployed by these changes.
 
 ## Recorder watermark
 
+The in-game recorder is currently locked as **Coming Soon**. Capture and new
+watermark-removal purchases are disabled; previously recorded files and existing
+watermark-removal entitlements are retained. The notes below describe the
+previous experimental implementation, not an available recording feature.
+
 The MediaProjection virtual display currently writes directly to the
 MediaRecorder input surface. The launcher logo is an Android ImageView in the
 game window, not composited into encoded frames. Depending on renderer, view

@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc", "social_push_notifications",
+            "discord_rpc", "social_push_notifications", "button_click_sounds",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -813,6 +813,8 @@ public class LauncherPreferenceFragment extends Fragment {
                         .setSliderConfig(0, 500, 10, " ms"));
                 break;
             case "Extras":
+                items.add(new SettingItem(net.kdt.pojavlaunch.sound.LauncherClickSound.PREF_KEY, SettingItem.TYPE_SWITCH,
+                        "Button click sounds", "Play a short sound when tapping launcher buttons", true));
                 items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
                         "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the

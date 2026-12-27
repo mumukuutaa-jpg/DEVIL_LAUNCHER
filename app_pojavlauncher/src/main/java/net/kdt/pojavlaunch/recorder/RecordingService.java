@@ -61,6 +61,11 @@ public final class RecordingService extends Service {
             return START_NOT_STICKY;
         }
         if (!ACTION_START.equals(intent.getAction())) return START_NOT_STICKY;
+        if (!RecorderAvailability.isAvailable()) {
+            RecorderManager.finished("In-Game Recorder · Coming Soon 🔜");
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         try {
             Notification notification = notification();
             if (Build.VERSION.SDK_INT >= 29) {

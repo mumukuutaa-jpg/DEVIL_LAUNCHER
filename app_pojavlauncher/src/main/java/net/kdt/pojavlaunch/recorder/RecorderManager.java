@@ -32,6 +32,11 @@ public final class RecorderManager {
     private RecorderManager() { }
 
     public static void toggle(Activity activity) {
+        if (!RecorderAvailability.isAvailable()) {
+            if (active) stopRecording(activity);
+            Toast.makeText(activity, "In-Game Recorder · Coming Soon 🔜", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (active) {
             stopRecording(activity);
             return;
@@ -50,6 +55,10 @@ public final class RecorderManager {
     }
 
     public static void onPermissionResult(Activity activity, String profileName, int resultCode, Intent data) {
+        if (!RecorderAvailability.isAvailable()) {
+            Toast.makeText(activity, "In-Game Recorder · Coming Soon 🔜", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (resultCode != Activity.RESULT_OK || data == null) {
             Toast.makeText(activity, "Screen recording permission was not granted.", Toast.LENGTH_SHORT).show();
             return;

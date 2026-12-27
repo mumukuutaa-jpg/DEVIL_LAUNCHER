@@ -1317,7 +1317,7 @@ This app includes code licensed under GPL version 3; the license is included wit
     <string name="badge_desc_vip">VIP community role badge.</string>
     <string name="badge_desc_tester">Launcher tester role badge.</string>
     <string name="badge_desc_member">Devil Launcher community member badge.</string>
-    <string name="ingame_record">Record</string>
+    <string name="ingame_record">In-Game Recorder</string>
     <string name="official_partners_title">Official Partners</string>
     <string name="zerosmp_badge">OFFICIAL PARTNER • FEATURED</string>
     <string name="zerosmp_name">ZeroSMP</string>

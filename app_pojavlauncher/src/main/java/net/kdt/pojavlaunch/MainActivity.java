@@ -358,12 +358,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
                             "Resource packs & shaders without leaving",
-                            "Start or stop a screen recording"
+                            "🔒 Coming Soon 🔜"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
                             R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
-                            R.drawable.ic_igm_terminal
+                            R.drawable.ic_igm_lock
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -376,7 +376,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
-                    case 6: net.kdt.pojavlaunch.recorder.RecorderManager.toggle(this); break;
+                    case 6: if (net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable())
+                                net.kdt.pojavlaunch.recorder.RecorderManager.toggle(this);
+                            break;
                 }
                 drawerLayout.closeDrawers();
             };

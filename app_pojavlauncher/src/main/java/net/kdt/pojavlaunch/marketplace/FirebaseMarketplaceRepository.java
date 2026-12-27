@@ -409,6 +409,9 @@ public final class FirebaseMarketplaceRepository {
 
     /** Idempotently spends from the canonical wallet and grants watermark removal in one transaction. */
     public static void buyWatermarkRemoval(@NonNull String uid, @NonNull ResultCallback callback) {
+        if (!net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable()) {
+            callback.onError("Recorder is coming soon. Watermark purchases are unavailable."); return;
+        }
         if (TextUtils.isEmpty(uid)) { callback.onError("Player identity unavailable."); return; }
         try {
             userRef(uid).addListenerForSingleValueEvent(new ValueEventListener() {
