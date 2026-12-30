@@ -988,7 +988,7 @@ public class FriendsFragment extends Fragment {
             }
             err.setVisibility(View.GONE);
             send.setEnabled(false); send.setAlpha(0.6f); send.setText("SENDING...");
-            FirebaseWorldInviteManager.sendInvite(mIdentity, friend.uid, friend.displayName(), worldName, conn,
+            net.kdt.pojavlaunch.remote.SquadInvite.sendToFriend(mIdentity, friend.uid, friend.displayName(), worldName, conn,
                     new FirebaseWorldInviteManager.SimpleCallback() {
                         @Override public void onSuccess() {
                             if (!isAdded()) return;

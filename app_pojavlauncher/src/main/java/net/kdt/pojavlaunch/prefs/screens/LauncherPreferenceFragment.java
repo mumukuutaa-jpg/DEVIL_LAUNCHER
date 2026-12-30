@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume", "pref_gif_autoplay",
+            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume", "pref_gif_autoplay", "pref_release_channel",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -824,6 +824,9 @@ public class LauncherPreferenceFragment extends Fragment {
                         .setSliderConfig(0, 100, 5, " %"));
                 items.add(new SettingItem(net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY, SettingItem.TYPE_SWITCH,
                         "GIF autoplay", "Animate launcher profile GIFs and wallpapers", true));
+                items.add(new SettingItem(net.kdt.pojavlaunch.remote.ReleaseChannel.PREF_KEY, SettingItem.TYPE_DROPDOWN,
+                        "Release channel", "Beta when published; otherwise use stable updates", "stable")
+                        .setDropdownOptions(new String[]{"Stable", "Beta"}, new String[]{"stable", "beta"}));
                 items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
                         "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the
@@ -2516,41 +2519,21 @@ public class LauncherPreferenceFragment extends Fragment {
         private void applyPreset(@NonNull View panel, int presetType, int highRam) {
             android.content.Context ctx = panel.getContext();
             int maxRam = Tools.getMaximumRamAllocation(ctx);
-            PerformanceMode mode;
-            int requestedRam;
-            int resolution;
-            boolean vsync;
-            String fsr;
-            boolean altSurface;
-            String presetName;
+            net.kdt.pojavlaunch.performance.PresetProfile preset =
+                    net.kdt.pojavlaunch.performance.PresetProfile.forIndex(presetType);
+            PerformanceMode mode = preset.mode;
+            int requestedRam = preset.requestedRam(maxRam, highRam);
+            int resolution = preset.resolution;
+            boolean vsync = preset.vsync;
+            String fsr = preset.fsr;
+            boolean altSurface = preset.alternateSurface;
+            String presetName = preset.key;
             String toastMsg;
-
-            if (presetType == 0) { // 4GB Phone
-                mode = PerformanceMode.PERFORMANCE;
-                requestedRam = Math.min(1536, maxRam);
-                resolution = 70;
-                vsync = false;
-                fsr = "2"; // 50% FSR
-                altSurface = false;
-                presetName = "low";
+            if (presetType == 0) {
                 toastMsg = "4GB Phone Preset Applied: " + requestedRam + " MB RAM, 70% Res, 50% FSR, Performance Mode";
-            } else if (presetType == 1) { // 6GB Phone
-                mode = PerformanceMode.NORMAL;
-                requestedRam = Math.min(3072, maxRam);
-                resolution = 85;
-                vsync = true;
-                fsr = "1"; // 25% FSR
-                altSurface = true;
-                presetName = "med";
+            } else if (presetType == 1) {
                 toastMsg = "6GB Phone Preset Applied: " + requestedRam + " MB RAM, 85% Res, 25% FSR, Balanced Mode";
-            } else { // 8GB+ Phone
-                mode = PerformanceMode.MAXIMUM;
-                requestedRam = Math.max(4096, Math.min(highRam, maxRam));
-                resolution = 100;
-                vsync = true;
-                fsr = "0"; // Native / Disabled
-                altSurface = true;
-                presetName = "high";
+            } else {
                 toastMsg = "8GB+ Phone Preset Applied: " + requestedRam + " MB RAM, 100% Native Res, Native Quality, Maximum Mode";
             }
 

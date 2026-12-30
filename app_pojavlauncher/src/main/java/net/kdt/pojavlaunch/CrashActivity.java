@@ -124,7 +124,7 @@ public class CrashActivity extends AppCompatActivity {
         } else {
             mLogView.setText("No crash log was found.");
         }
-        mAnalysis = CrashAnalyzer.analyse(mFullLog, mExitCode);
+        mAnalysis = net.kdt.pojavlaunch.utils.SmartCrashParser.parse(mFullLog, mExitCode);
         renderAnalysis();
     }
 
@@ -423,15 +423,7 @@ public class CrashActivity extends AppCompatActivity {
 
     /** Copies the local diagnosis, not the raw log, which can contain personal data. */
     private String buildLocalReport() {
-        if (mAnalysis == null) return "No crash analysis available.";
-        StringBuilder report = new StringBuilder("DEVIL LAUNCHER crash report\n");
-        report.append("Category: ").append(mAnalysis.category).append('\n');
-        report.append("Issue: ").append(mAnalysis.title).append('\n');
-        report.append("Details: ").append(mAnalysis.explanation);
-        if (!TextUtils.isEmpty(mAnalysis.culprit)) report.append("\nCulprit: ").append(mAnalysis.culprit);
-        if (mExitCode != -1) report.append("\nExit code: ").append(mExitCode);
-        for (String suggestion : mAnalysis.suggestions) report.append("\n• ").append(suggestion);
-        return report.toString();
+        return net.kdt.pojavlaunch.utils.SmartCrashParser.formatReport(mAnalysis, mExitCode);
     }
 
     private void copyLog() {

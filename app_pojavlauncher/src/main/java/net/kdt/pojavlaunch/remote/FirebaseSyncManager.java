@@ -32,10 +32,6 @@ import net.kdt.pojavlaunch.utils.CsPopup;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -232,34 +228,25 @@ public final class FirebaseSyncManager {
 
     /** True when a newer published version exists than the running build. */
     public static boolean hasUpdate() {
-        String remote = sUpdate.optString("version", "").trim();
+        JSONObject update = selectedUpdate();
+        String remote = update.optString("version", update.optString("latestVersion", "")).trim();
         if (remote.isEmpty()) return false;
         String local = net.kdt.pojavlaunch.BuildConfig.VERSION_NAME;
         return isNewerVersion(remote, local);
     }
 
     public static boolean isNewerVersion(String remote, String local) {
-        if (remote == null || local == null) return false;
-        String r = remote.trim().replaceAll("(?i)^v", "").trim();
-        String l = local.trim().replaceAll("(?i)^v", "").trim();
-        if (r.isEmpty() || l.isEmpty() || r.equalsIgnoreCase(l)) return false;
-        try {
-            String[] rParts = r.split("[^0-9]+");
-            String[] lParts = l.split("[^0-9]+");
-            int maxLen = Math.max(rParts.length, lParts.length);
-            for (int i = 0; i < maxLen; i++) {
-                int rVal = (i < rParts.length && !rParts[i].isEmpty()) ? Integer.parseInt(rParts[i]) : 0;
-                int lVal = (i < lParts.length && !lParts[i].isEmpty()) ? Integer.parseInt(lParts[i]) : 0;
-                if (rVal > lVal) return true;
-                if (rVal < lVal) return false;
-            }
-            return false; // All numeric segments are identical
-        } catch (Throwable t) {
-            return !r.equalsIgnoreCase(l);
-        }
+        Integer comparison = UpdatePolicy.compare(remote, local);
+        return comparison != null && comparison > 0;
     }
 
-    public static boolean isForceUpdate() { return sUpdate.optBoolean("force", false); }
+    private static JSONObject selectedUpdate() {
+        return ReleaseChannel.fromContext(net.kdt.pojavlaunch.PojavApplication.getInstance()).select(sUpdate);
+    }
+    public static boolean isForceUpdate() {
+        JSONObject update = selectedUpdate();
+        return update.optBoolean("forceUpdate", update.optBoolean("force", false));
+    }
 
     // ─────────────────────────── UI: update ───────────────────────────
 
@@ -280,9 +267,10 @@ public final class FirebaseSyncManager {
 
     public static void checkForUpdate(Activity act) {
         if (!hasUpdate()) return;
-        String version = sUpdate.optString("version", "?");
-        String url = sUpdate.optString("url", "");
-        String changelog = sUpdate.optString("changelog", "");
+        JSONObject update = selectedUpdate();
+        String version = update.optString("version", update.optString("latestVersion", "?"));
+        String url = update.optString("url", update.optString("downloadUrl", ""));
+        String changelog = update.optString("changelog", "");
         boolean force = isForceUpdate();
 
         String dismissed = act.getSharedPreferences("cs_updater", Context.MODE_PRIVATE).getString("dismissed_update_version", "");
@@ -365,50 +353,22 @@ public final class FirebaseSyncManager {
                 File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (dir == null || !dir.exists()) dir = act.getCacheDir();
                 apkFile = new File(dir, "DEVIL-LAUNCHER-" + version + ".apk");
-                if (apkFile.exists()) apkFile.delete();
-
-                URL url = new URL(urlStr);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "DevilLauncherPro-Updater/" + version);
-                conn.connect();
-
-                int responseCode = conn.getResponseCode();
-                if (responseCode != HttpURLConnection.HTTP_OK) {
-                    throw new RuntimeException("Server returned HTTP " + responseCode);
-                }
-
-                int totalLength = conn.getContentLength();
-                InputStream is = conn.getInputStream();
-                FileOutputStream fos = new FileOutputStream(apkFile);
-
-                byte[] buffer = new byte[8192];
-                int len;
-                long totalRead = 0;
-                int lastPercent = -1;
-
-                while ((len = is.read(buffer)) != -1) {
-                    fos.write(buffer, 0, len);
-                    totalRead += len;
-                    if (totalLength > 0) {
-                        int percent = (int) ((totalRead * 100) / totalLength);
-                        if (percent != lastPercent) {
-                            lastPercent = percent;
-                            final int p = percent;
-                            act.runOnUiThread(() -> {
-                                if (progressBar != null) progressBar.setProgress(p);
-                                if (tvProgressText != null) tvProgressText.setText("Downloading update... " + p + "%");
-                            });
-                        }
-                    }
-                }
-                fos.flush();
-                fos.close();
-                is.close();
+                final int[] lastPercent = {-1};
+                net.kdt.pojavlaunch.utils.ResumableDownloader.download(urlStr, apkFile, (read, total) -> {
+                    if (total <= 0) return;
+                    int percent = (int) Math.min(100, (100.0 * read) / total);
+                    if (percent == lastPercent[0]) return;
+                    lastPercent[0] = percent;
+                    act.runOnUiThread(() -> {
+                        if (act.isFinishing() || act.isDestroyed()) return;
+                        if (progressBar != null) progressBar.setProgress(percent);
+                        if (tvProgressText != null) tvProgressText.setText("Downloading update... " + percent + "%");
+                    });
+                });
 
                 final File finalApk = apkFile;
                 act.runOnUiThread(() -> {
+                    if (act.isFinishing() || act.isDestroyed()) return;
                     act.getSharedPreferences("cs_updater", Context.MODE_PRIVATE).edit()
                        .putString("dismissed_update_version", version)
                        .apply();
@@ -426,6 +386,7 @@ public final class FirebaseSyncManager {
                 Log.e(TAG, "Update download failed", t);
                 final String err = t.getMessage() != null ? t.getMessage() : "Download error";
                 act.runOnUiThread(() -> {
+                    if (act.isFinishing() || act.isDestroyed()) return;
                     if (tvProgressText != null) tvProgressText.setText("Download failed: " + err);
                     if (btnUpdate != null) {
                         btnUpdate.setText("RETRY");
