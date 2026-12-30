@@ -145,6 +145,8 @@ public class GlobalChatFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         if (mSession != null) mSession.start();
+        mHandler.removeCallbacks(mCooldownTicker);
+        mCooldownTicker.run();
     }
     @Override public void onPause() {
         if (mSession != null) mSession.stop();
@@ -190,7 +192,7 @@ public class GlobalChatFragment extends Fragment {
                 }
                 updateCooldownUi();
                 mHandler.removeCallbacks(mCooldownTicker);
-                mHandler.post(mCooldownTicker);
+                if (isResumed()) mHandler.post(mCooldownTicker);
             }
 
             @Override
