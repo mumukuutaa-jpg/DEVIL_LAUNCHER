@@ -22,8 +22,9 @@ import java.util.List;
 /** Controller for the in-activity overlay; no network work until opened. */
 public final class InGameChatOverlay implements InGameChatManager.Listener {
     private final Activity activity;
-    private final View root, controls, drawer, badge, composerRow, back, mute;
-    private final TextView status, chatButton;
+    private final View root, drawer, composerRow, back, mute;
+    private final net.kdt.pojavlaunch.ui.CrimsonAtmosphereView atmosphere;
+    private final TextView status;
     private final EditText composer;
     private final ListView list;
     private final ArrayAdapter<String> adapter;
@@ -31,16 +32,15 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
     private final List<InGameChatManager.Message> messages=new ArrayList<>();
     private final InGameChatManager manager;
     private AlertDialog activeDialog;
+    private View menuHeader;
     private int navigationVersion;
     private String visibleThreadId;
 
     public InGameChatOverlay(Activity activity, String profileName) {
         this.activity=activity;
         root=activity.findViewById(R.id.ig_chat_root);
-        controls=activity.findViewById(R.id.ig_chat_floating_controls);
         drawer=activity.findViewById(R.id.ig_chat_drawer);
-        badge=activity.findViewById(R.id.ig_chat_unread_dot);
-        chatButton=activity.findViewById(R.id.ig_chat_button);
+        atmosphere=activity.findViewById(R.id.ig_chat_atmosphere);
         composerRow=activity.findViewById(R.id.ig_chat_composer_row);
         back=activity.findViewById(R.id.ig_chat_back); mute=activity.findViewById(R.id.ig_chat_mute);
         status=activity.findViewById(R.id.ig_chat_status);
@@ -55,7 +55,6 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
             }
         };
         list.setAdapter(adapter);
-        chatButton.setOnClickListener(v -> open());
         activity.findViewById(R.id.ig_chat_close).setOnClickListener(v -> close());
         activity.findViewById(R.id.ig_chat_tab_global).setOnClickListener(v -> switchTab(InGameChatManager.Tab.GLOBAL));
         activity.findViewById(R.id.ig_chat_tab_friends).setOnClickListener(v -> switchTab(InGameChatManager.Tab.FRIENDS));
@@ -103,7 +102,7 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
     public boolean isOpen() { return drawer.getVisibility()==View.VISIBLE; }
     public void open() {
         navigationVersion++;
-        drawer.setVisibility(View.VISIBLE); controls.setVisibility(View.GONE);
+        drawer.setVisibility(View.VISIBLE); atmosphere.start();
         if (manager==null) { status.setText("Open Chats in the launcher first to set up your social identity."); composerRow.setVisibility(View.GONE); return; }
         clearList(); manager.open(); updateMode();
     }
@@ -117,7 +116,7 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
             InputMethodManager imm=(InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm!=null) imm.hideSoftInputFromWindow(composer.getWindowToken(),0);
         }
-        drawer.setVisibility(View.GONE); controls.setVisibility(View.VISIBLE); clearList();
+        atmosphere.stop(); drawer.setVisibility(View.GONE); clearList();
     }
     public void setEditorMode(boolean editing) { if (editing) close(); root.setVisibility(editing ? View.GONE : View.VISIBLE); }
     private void switchTab(InGameChatManager.Tab tab) {
@@ -137,7 +136,8 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
             boolean chosen=(id==R.id.ig_chat_tab_global && manager.getTab()==InGameChatManager.Tab.GLOBAL)
                     || (id==R.id.ig_chat_tab_friends && manager.getTab()==InGameChatManager.Tab.FRIENDS)
                     || (id==R.id.ig_chat_tab_groups && manager.getTab()==InGameChatManager.Tab.GROUPS);
-            v.setTextColor(chosen?0xFFDC143C:Color.WHITE);
+            v.setTextColor(chosen?Color.WHITE:0xFFB6B6BC);
+            v.setBackgroundResource(chosen ? R.drawable.ingame_chat_tab_selected : android.R.color.transparent);
         }
     }
     private void send() {
@@ -185,8 +185,12 @@ public final class InGameChatOverlay implements InGameChatManager.Listener {
         if (!items.isEmpty()) list.setSelection(items.size()-1);
     }
     @Override public void onStatus(@NonNull String message) { if (isOpen()) status.setText(message); }
+    public void setMenuHeader(View header) { menuHeader = header; refreshBadge(); }
+    public void refreshBadge() { onUnreadChanged(manager != null && manager.hasUnread()); }
     @Override public void onUnreadChanged(boolean unread) {
-        badge.setVisibility(unread?View.VISIBLE:View.GONE);
-        chatButton.setContentDescription(unread ? "Chats. Friends or groups unread" : "Chats");
+        View badge=menuHeader == null ? null : menuHeader.findViewById(R.id.ig_chat_unread_dot);
+        View chatButton=menuHeader == null ? null : menuHeader.findViewById(R.id.ig_chat_button);
+        if (badge != null) badge.setVisibility(unread?View.VISIBLE:View.GONE);
+        if (chatButton != null) chatButton.setContentDescription(unread ? "Chats. Friends or groups unread" : "Chats");
     }
 }

@@ -22,6 +22,7 @@
             android:layout_width="@dimen/lh_dock_icon_inner"
             android:layout_height="@dimen/lh_dock_icon_inner"
             android:layout_gravity="center"
+            android:duplicateParentState="true"
             android:src="@drawable/ic_menu_home"
             android:tint="@color/lh_nav_icon_tint"
             android:contentDescription="Home" />

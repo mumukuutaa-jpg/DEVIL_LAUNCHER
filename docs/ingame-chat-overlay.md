@@ -1,15 +1,14 @@
 # In-game chat overlay
 
 `app_pojavlauncher/src/main/res/layout/overlay_ingame_chats.xml` is included in
-`activity_basemain.xml`. Its IDs are: `ig_chat_root`,
-`ig_chat_floating_controls`, `ig_record_locked`, `ig_chat_button`,
-`ig_chat_unread_dot`, `ig_chat_drawer`, `ig_chat_filters`, `ig_chat_close`,
-`ig_chat_tab_global`, `ig_chat_tab_friends`, `ig_chat_tab_groups`,
-`ig_chat_status`, `ig_chat_back`, `ig_chat_mute`, `ig_chat_list`,
-`ig_chat_composer_row`, `ig_chat_composer` and `ig_chat_send`.
-The prior recorder is a locked row in the game menu, not a floating button;
-the adjacent floating Record label is a non-interactive locked indicator and
-does not enable capture.
+`activity_basemain.xml`. Drawer IDs are `ig_chat_root`, `ig_chat_drawer`,
+`ig_chat_atmosphere`, `ig_chat_filters`, `ig_chat_close`, `ig_chat_tab_global`,
+`ig_chat_tab_friends`, `ig_chat_tab_groups`, `ig_chat_status`, `ig_chat_back`,
+`ig_chat_mute`, `ig_chat_list`, `ig_chat_composer_row`, `ig_chat_composer` and
+`ig_chat_send`. The side-by-side `ig_chat_button`, `ig_chat_unread_dot`, and
+`ig_record_locked` now live in `view_ingame_menu_header.xml`, under
+`igm_social_actions`. There are no floating chat or recording HUD buttons.
+Recording opens a Coming Soon dialog and cannot launch a recording.
 
 `InGameChatOverlay` owns the UI. `InGameChatManager.open()` calls
 `attachActiveTab()`; tab and thread changes call `detachAllListeners()` before

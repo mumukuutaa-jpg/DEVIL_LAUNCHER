@@ -91,6 +91,7 @@ public class ChatsFragment extends Fragment {
             new FirebaseChatManager.ChatListListener() {
                 @Override
                 public void onChats(@NonNull List<FirebaseChatManager.ChatSummary> chats) {
+                    if (!isResumed() || getView() == null) return;
                     mAllChats.clear();
                     mAllChats.addAll(chats);
                     applyFilter();
@@ -98,7 +99,7 @@ public class ChatsFragment extends Fragment {
 
                 @Override
                 public void onError(@NonNull String message) {
-                    if (isAdded()) {
+                    if (isResumed()) {
                         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
                     }
                 }
@@ -187,7 +188,6 @@ public class ChatsFragment extends Fragment {
         applyFilter();
 
         mListSession = new FirebaseChatManager.ChatListSession(mIdentity, mListListener);
-        mListSession.start();
 
         String chatId = null;
         String chatTitle = null;
@@ -289,7 +289,7 @@ public class ChatsFragment extends Fragment {
                 new FirebaseChatManager.ThreadListener() {
                     @Override
                     public void onMeta(@NonNull FirebaseChatManager.ChatSummary chat) {
-                        if (!isAdded() || !chat.id.equals(mOpenChatId)) return;
+                        if (!isResumed() || getView() == null || !chat.id.equals(mOpenChatId)) return;
                         String title = chat.titleFor(mIdentity.uid);
                         if (!TextUtils.isEmpty(title)) {
                             mOpenChatTitle = title;
@@ -306,7 +306,7 @@ public class ChatsFragment extends Fragment {
 
                     @Override
                     public void onMessages(@NonNull List<FirebaseChatManager.Message> messages) {
-                        if (!isAdded()) return;
+                        if (!isResumed() || getView() == null) return;
                         int previous = mLastMessageCount;
                         mMessages.clear();
                         mMessages.addAll(messages);
@@ -323,7 +323,7 @@ public class ChatsFragment extends Fragment {
                         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
                     }
                 });
-        mThreadSession.start();
+        if (isResumed()) mThreadSession.start();
     }
 
     private void closeThread() {
@@ -400,6 +400,10 @@ public class ChatsFragment extends Fragment {
             window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         mPickerDialog = dialog;
+        dialog.setOnDismissListener(ignored -> {
+            if (mPickerSession != null) { mPickerSession.stop(); mPickerSession = null; }
+            if (mPickerDialog == dialog) mPickerDialog = null;
+        });
 
         TextView title = dialog.findViewById(R.id.dlg_chat_title);
         final EditText nameInput = dialog.findViewById(R.id.dlg_chat_name);
@@ -558,10 +562,16 @@ public class ChatsFragment extends Fragment {
     };
     @Override public void onResume() {
         super.onResume();
+        if (mListSession != null) mListSession.start();
+        if (mThreadSession != null) mThreadSession.start();
         mSocialHeartbeat.removeCallbacks(mRenewOpenChat);
         mRenewOpenChat.run();
     }
     @Override public void onPause() {
+        if (mListSession != null) mListSession.stop();
+        if (mThreadSession != null) mThreadSession.stop();
+        if (mPickerDialog != null) mPickerDialog.dismiss();
+        if (mPickerSession != null) { mPickerSession.stop(); mPickerSession = null; }
         mSocialHeartbeat.removeCallbacks(mRenewOpenChat);
         if (isAdded()) net.kdt.pojavlaunch.notifications.SocialNotifications.setOpenChat(requireContext(), null);
         super.onPause();

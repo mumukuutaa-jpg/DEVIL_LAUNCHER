@@ -219,8 +219,7 @@ public class LauncherPreferenceFragment extends Fragment {
         setupHeaderUi();
         setupCategoryRail();
         setupSettingsSearch(view);
-        capColumnWidth(view.findViewById(R.id.settings_column));
-        capColumnWidth(view.findViewById(R.id.unsaved_changes_bar));
+        // Let the settings glass span the landscape content area.
 
         View backButton = view.findViewById(R.id.settings_back_button);
         net.kdt.pojavlaunch.UiMotion.pressFeedback(backButton);
@@ -422,12 +421,6 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private void setupCategoryRail() {
-        // Phase 10 simple settings: the left rail is retired. One way to
-        // move around — tap a section, use the back arrow. The views stay
-        // in the layout only so old ids keep resolving.
-        if (mCategoryRailScroll != null) mCategoryRailScroll.setVisibility(View.GONE);
-        if (mDockSpacer != null) mDockSpacer.setVisibility(View.GONE);
-        if (true) return;
         if (mCategoryRail == null || mCategoryRailScroll == null) return;
         mCategoryRail.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
@@ -816,11 +809,11 @@ public class LauncherPreferenceFragment extends Fragment {
                 break;
             case "Extras":
                 items.add(new SettingItem(net.kdt.pojavlaunch.intro.StartupIntroActivity.PREF_INTRO_ENABLED, SettingItem.TYPE_SWITCH,
-                        "Startup intro", "Show the skippable two-second intro on launcher startup", true));
+                        "Startup intro", "Play the full spotlight intro on launcher startup", true));
                 items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_MUTED, SettingItem.TYPE_SWITCH,
-                        "Mute UI sounds", "Mute button clicks and the intro impact", false));
+                        "Mute intro sound", "Mute the startup impact", false));
                 items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME, SettingItem.TYPE_SLIDER,
-                        "UI sound volume", "Volume for button clicks and intro impact", 45)
+                        "Intro sound volume", "Volume for the startup impact", 45)
                         .setSliderConfig(0, 100, 5, " %"));
                 items.add(new SettingItem(net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY, SettingItem.TYPE_SWITCH,
                         "GIF autoplay", "Animate launcher profile GIFs and wallpapers", true));
@@ -2083,6 +2076,59 @@ public class LauncherPreferenceFragment extends Fragment {
                         tvSpinner.setText(item.dropdownEntries[selIndex]);
                     }
 
+                    boolean useSegments = item.dropdownEntries != null && item.dropdownValues != null
+                            && item.dropdownEntries.length >= 2 && item.dropdownEntries.length <= 3
+                            && item.dropdownEntries.length == item.dropdownValues.length;
+                    if (useSegments) {
+                        tvSpinner.setVisibility(View.GONE);
+                        View chevron = itemView.findViewById(R.id.setting_chevron);
+                        if (chevron != null) chevron.setVisibility(View.GONE);
+                        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(itemView.getContext());
+                        scroll.setHorizontalScrollBarEnabled(false);
+                        android.widget.LinearLayout segments = new android.widget.LinearLayout(itemView.getContext());
+                        segments.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                        segments.setBackgroundResource(R.drawable.ingame_chat_segments);
+                        scroll.addView(segments);
+                        for (int i = 0; i < item.dropdownEntries.length; i++) {
+                            final int index = i;
+                            TextView segment = new TextView(itemView.getContext());
+                            segment.setText(item.dropdownEntries[i]);
+                            segment.setTextSize(12f);
+                            segment.setGravity(android.view.Gravity.CENTER);
+                            segment.setSingleLine(true);
+                            segment.setPadding(Math.round(12 * itemView.getResources().getDisplayMetrics().density), 0, Math.round(12 * itemView.getResources().getDisplayMetrics().density), 0);
+                            segment.setMinHeight(Math.round(36 * itemView.getResources().getDisplayMetrics().density));
+                            segment.setTextColor(Objects.equals(curVal, item.dropdownValues[i]) ? Color.WHITE : 0xFFB6B6BC);
+                            segment.setBackgroundResource(Objects.equals(curVal, item.dropdownValues[i])
+                                    ? R.drawable.ingame_chat_tab_selected : android.R.color.transparent);
+                            segment.setOnClickListener(v -> {
+                                String chosen = item.dropdownValues[index];
+                                Runnable apply = () -> {
+                                    mPrefs.edit().putString(item.key, chosen).apply();
+                                    for (int n = 0; n < segments.getChildCount(); n++) {
+                                        TextView child = (TextView) segments.getChildAt(n);
+                                        child.setSelected(n == index);
+                                        child.setTextColor(n == index ? Color.WHITE : 0xFFB6B6BC);
+                                        child.setBackgroundResource(n == index ? R.drawable.ingame_chat_tab_selected : android.R.color.transparent);
+                                    }
+                                    markDirty();
+                                    if (PerformanceMode.PREF_KEY.equals(item.key)) {
+                                        holder.itemView.post(() -> {
+                                            try { mAdapter.replaceCategories(buildCurrentCategories()); }
+                                            catch (Throwable ignored) { }
+                                        });
+                                    }
+                                };
+                                if (PerformanceMode.PREF_KEY.equals(item.key) && PerformanceMode.MAXIMUM.key.equals(chosen))
+                                    confirmMaximumMode(holder.itemView.getContext(), apply);
+                                else apply.run();
+                            });
+                            segment.setSelected(Objects.equals(curVal, item.dropdownValues[i]));
+                            segments.addView(segment);
+                        }
+                        ((android.widget.LinearLayout) itemView).addView(scroll);
+                        itemView.setClickable(false);
+                    } else {
                     final int selectedNow = selIndex;
                     itemView.setOnClickListener(v -> {
                         if (item.dropdownEntries == null) return;
@@ -2129,6 +2175,7 @@ public class LauncherPreferenceFragment extends Fragment {
                                 })
                                 .show();
                     });
+                    }
 
                 } else if (item.type == SettingItem.TYPE_INPUT) {
                     itemView = inflater.inflate(R.layout.item_setting_dropdown, holder.container, false);

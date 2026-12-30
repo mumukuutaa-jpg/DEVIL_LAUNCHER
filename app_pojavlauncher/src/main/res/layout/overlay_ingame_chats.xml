@@ -2,27 +2,13 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ig_chat_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:clickable="false" android:focusable="false">
-    <LinearLayout android:id="@+id/ig_chat_floating_controls" android:layout_width="wrap_content"
-        android:layout_height="40dp" android:layout_gravity="top|end" android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:id="@+id/ig_record_locked" android:layout_width="wrap_content" android:layout_height="36dp"
-            android:gravity="center" android:paddingStart="9dp" android:paddingEnd="9dp"
-            android:background="@drawable/ingame_chat_panel" android:text="🔒 Record" android:textColor="#AAAAAA"
-            android:textSize="11sp" android:contentDescription="Recorder locked. Coming soon" />
-        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="4dp">
-            <TextView android:id="@+id/ig_chat_button" android:layout_width="64dp" android:layout_height="36dp"
-                android:gravity="center" android:background="@drawable/ingame_chat_panel" android:text="Chats"
-                android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"
-                android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/ig_chat_unread_dot" android:layout_width="9dp" android:layout_height="9dp"
-                android:layout_gravity="top|end" android:background="@drawable/ingame_chat_badge"
-                android:visibility="gone" android:contentDescription="Unread friends or groups messages" />
-        </FrameLayout>
-    </LinearLayout>
-    <LinearLayout android:id="@+id/ig_chat_drawer" android:layout_width="300dp" android:layout_height="match_parent"
+    <FrameLayout android:id="@+id/ig_chat_drawer" android:layout_width="300dp" android:layout_height="match_parent"
         android:layout_gravity="end" android:layout_margin="6dp" android:background="@drawable/ingame_chat_panel"
-        android:orientation="vertical" android:padding="8dp" android:visibility="gone"
-        android:clickable="true" android:focusable="true">
+        android:clipToOutline="true" android:visibility="gone" android:clickable="true" android:focusable="true">
+        <net.kdt.pojavlaunch.ui.CrimsonAtmosphereView android:id="@+id/ig_chat_atmosphere"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical" android:padding="8dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center_vertical" android:orientation="horizontal">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:text="CHATS" android:textColor="#DC143C" android:textStyle="bold" android:textSize="15sp"/>
@@ -31,7 +17,7 @@
             <Button android:id="@+id/ig_chat_close" style="?android:attr/borderlessButtonStyle" android:layout_width="40dp"
                 android:layout_height="36dp" android:minWidth="0dp" android:minHeight="0dp" android:text="✕" android:textColor="#FFFFFF"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:background="@drawable/ingame_chat_segments">
             <Button android:id="@+id/ig_chat_tab_global" style="?android:attr/borderlessButtonStyle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:text="Global" android:textSize="10sp" android:textColor="#FFFFFF"/>
             <Button android:id="@+id/ig_chat_tab_friends" style="?android:attr/borderlessButtonStyle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:text="Friends" android:textSize="10sp" android:textColor="#FFFFFF"/>
             <Button android:id="@+id/ig_chat_tab_groups" style="?android:attr/borderlessButtonStyle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:minWidth="0dp" android:minHeight="0dp" android:text="Groups" android:textSize="10sp" android:textColor="#FFFFFF"/>
@@ -55,5 +41,6 @@
             <Button android:id="@+id/ig_chat_send" style="?android:attr/borderlessButtonStyle" android:layout_width="55dp" android:layout_height="match_parent"
                 android:minWidth="0dp" android:minHeight="0dp" android:text="Send" android:textColor="#DC143C" android:textSize="11sp"/>
         </LinearLayout>
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

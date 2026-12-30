@@ -42,6 +42,9 @@
         android:layout_height="match_parent"
         android:background="@drawable/bg_lh_scrim" />
 
+    <net.kdt.pojavlaunch.ui.CrimsonAtmosphereView android:id="@+id/home_atmosphere"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:tag="overlay" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/lh_content"
         android:layout_width="match_parent"

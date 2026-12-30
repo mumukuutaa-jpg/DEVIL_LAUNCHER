@@ -1,35 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- DEVIL LAUNCHER PRO — sidebar dock icon button: crimson pill when selected. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_selected="true">
-        <layer-list>
-            <item>
-                <shape android:shape="rectangle">
-                    <solid android:color="#FF2E3E" />
-                    <corners android:radius="13dp" />
-                    <stroke android:width="1dp" android:color="#FF8A93" />
-                </shape>
-            </item>
-            <!-- inner top gloss -->
-            <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="18dp">
-                <shape android:shape="rectangle">
-                    <solid android:color="#3BFFFFFF" />
-                    <corners android:topLeftRadius="12dp" android:topRightRadius="12dp" />
-                </shape>
-            </item>
-        </layer-list>
-    </item>
-    <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#2EE50914" />
-            <corners android:radius="13dp" />
-            <stroke android:width="1dp" android:color="#80FF3B4A" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#2429141A" />
-            <corners android:radius="13dp" />
-        </shape>
-    </item>
+    <item android:state_selected="true"><layer-list>
+        <item><shape><solid android:color="#A530141C"/><corners android:radius="10dp"/><stroke android:width="1dp" android:color="#88DC143C"/></shape></item>
+        <item android:gravity="left|center_vertical" android:width="3dp" android:height="28dp"><shape><solid android:color="#DC143C"/><corners android:radius="2dp"/></shape></item>
+    </layer-list></item>
+    <item android:state_pressed="true"><shape><solid android:color="#553C1722"/><corners android:radius="10dp"/></shape></item>
+    <item><shape><solid android:color="#10000000"/><corners android:radius="10dp"/></shape></item>
 </selector>

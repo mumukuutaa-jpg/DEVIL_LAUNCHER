@@ -1066,6 +1066,8 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        net.kdt.pojavlaunch.ui.CrimsonAtmosphereView atmosphere = findViewById(R.id.launcher_atmosphere);
+        if (atmosphere != null) atmosphere.start();
         ContextExecutor.setActivity(this);
         try {
             net.kdt.pojavlaunch.notifications.SocialNotifications.schedule(this);
@@ -1138,6 +1140,8 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        net.kdt.pojavlaunch.ui.CrimsonAtmosphereView atmosphere = findViewById(R.id.launcher_atmosphere);
+        if (atmosphere != null) atmosphere.stop();
         mStartupUpdateChecker.onPause();
         super.onPause();
         ContextExecutor.clearActivity();

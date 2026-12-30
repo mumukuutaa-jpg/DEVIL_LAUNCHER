@@ -9,7 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/au9_page"
+    android:background="#99050709"
     android:orientation="vertical">
 
     <!-- Top status & chat navigation bar -->
@@ -61,7 +61,7 @@
         <TextView
             android:id="@+id/chats_tab_direct"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_devil_tab"
             android:clickable="true"
             android:focusable="true"
@@ -77,7 +77,7 @@
         <TextView
             android:id="@+id/chats_tab_groups"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="36dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_devil_tab"
             android:clickable="true"
@@ -94,7 +94,7 @@
         <TextView
             android:id="@+id/chats_tab_global"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="36dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_devil_chip_subtle"
             android:clickable="true"

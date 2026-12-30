@@ -119,7 +119,7 @@ public class GlobalChatFragment extends Fragment {
         mSession = new FirebaseGlobalChatManager.Session(new FirebaseGlobalChatManager.MessageListListener() {
             @Override
             public void onMessages(@NonNull List<FirebaseGlobalChatManager.GlobalMessage> messages) {
-                if (!isAdded()) return;
+                if (!isResumed() || getView() == null) return;
                 int prev = mLastCount;
                 mMessages.clear();
                 mMessages.addAll(messages);
@@ -140,7 +140,16 @@ public class GlobalChatFragment extends Fragment {
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             }
         });
-        mSession.start();
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (mSession != null) mSession.start();
+    }
+    @Override public void onPause() {
+        if (mSession != null) mSession.stop();
+        mHandler.removeCallbacks(mCooldownTicker);
+        super.onPause();
     }
 
     private void sendCurrentMessage() {

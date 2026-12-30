@@ -102,6 +102,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private net.kdt.pojavlaunch.ingamechat.InGameChatOverlay mInGameChat;
     private DrawerLayout drawerLayout;
     private ListView navDrawer;
+    private View mInGameMenuActions;
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
@@ -359,13 +360,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Type a key the on-screen pad lacks",
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
-                            "Resource packs & shaders without leaving",
-                            "🔒 Coming Soon 🔜"
+                            "Resource packs & shaders without leaving"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
-                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
-                            R.drawable.ic_igm_lock
+                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -378,9 +377,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
-                    case 6: if (net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable())
-                                net.kdt.pojavlaunch.recorder.RecorderManager.toggle(this);
-                            break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -1127,7 +1123,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 t.setText(name);
                 sub.setText(ver.isEmpty() ? "in game" : ver + "  ·  running");
                 if (dot != null) dot.setSelected(true);
+                mInGameMenuActions = header.findViewById(R.id.igm_social_actions);
+                View chatAction = header.findViewById(R.id.ig_chat_button);
+                View recordAction = header.findViewById(R.id.ig_record_locked);
+                chatAction.setOnClickListener(v -> {
+                    if (isInEditor || mInGameChat == null) return;
+                    drawerLayout.closeDrawers();
+                    mInGameChat.open();
+                });
+                recordAction.setOnClickListener(v -> {
+                    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                            .setTitle("DEVIL Launcher Plus")
+                            .setMessage("Recording is coming soon in DEVIL Launcher Plus")
+                            .setPositiveButton("OK", null).create();
+                    dialog.setOnShowListener(ignored -> {
+                        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(R.drawable.ingame_chat_panel);
+                        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFDC143C);
+                    });
+                    dialog.show();
+                });
                 navDrawer.addHeaderView(header, null, false);
+                if (mInGameChat != null) mInGameChat.setMenuHeader(header);
             }
             drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
                 @Override public void onDrawerSlide(View drawerView, float slideOffset) {
@@ -1156,6 +1172,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         navDrawer.setOnItemClickListener(ingameControlsEditorListener);
         mDrawerPullButton.setVisibility(View.VISIBLE);
         isInEditor = true;
+        if (mInGameMenuActions != null) mInGameMenuActions.setVisibility(View.GONE);
         setDrawerKicker("CONTROL EDITOR");
     }
 
@@ -1333,6 +1350,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         navDrawer.setOnItemClickListener(gameActionClickListener);
         isInEditor = false;
         if (mInGameChat != null) mInGameChat.setEditorMode(false);
+        if (mInGameMenuActions != null) mInGameMenuActions.setVisibility(View.VISIBLE);
         setDrawerKicker("GAME MENU");
     }
 
