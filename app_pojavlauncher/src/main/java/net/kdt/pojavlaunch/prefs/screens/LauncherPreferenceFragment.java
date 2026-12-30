@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume",
+            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume", "pref_gif_autoplay",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -822,6 +822,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME, SettingItem.TYPE_SLIDER,
                         "UI sound volume", "Volume for button clicks and intro impact", 45)
                         .setSliderConfig(0, 100, 5, " %"));
+                items.add(new SettingItem(net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY, SettingItem.TYPE_SWITCH,
+                        "GIF autoplay", "Animate launcher profile GIFs and wallpapers", true));
                 items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
                         "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the
@@ -1940,6 +1942,11 @@ public class LauncherPreferenceFragment extends Fragment {
                                 if (checkedVal && getActivity() != null)
                                     net.kdt.pojavlaunch.notifications.SocialNotifications.requestPermission(getActivity());
                             }
+                        } else if (net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY.equals(item.key)) {
+                            mPrefs.edit().putBoolean(item.key, checkedVal).apply();
+                            markDirty();
+                            Activity act = getActivity();
+                            if (act != null) net.kdt.pojavlaunch.profiles.ProfileGifSupport.refreshVisibleGifViews(act.getWindow().getDecorView());
                         } else if ("discord_rpc".equals(item.key)) {
                             // Applies immediately: presence must stop the moment the
                             // switch goes off, not only after "Save" is pressed.

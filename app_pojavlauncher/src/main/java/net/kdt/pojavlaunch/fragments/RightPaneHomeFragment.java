@@ -334,6 +334,7 @@ public class RightPaneHomeFragment extends Fragment {
         if (d == null) return;
         net.kdt.pojavlaunch.profiles.ProfileGifSupport.stopDrawable(wallpaper.getDrawable());
         wallpaper.setImageDrawable(d);
+        net.kdt.pojavlaunch.profiles.ProfileGifSupport.resumeDrawable(d);
         wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);
         wallpaper.setBackground(null);
         if (wallpaper.getVisibility() != View.VISIBLE) {

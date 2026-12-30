@@ -177,6 +177,12 @@ public final class FirebaseChatManager {
     /** Deterministic conversation id for a pair of players. */
     @NonNull
     public static String directChatId(@NonNull String uidA, @NonNull String uidB) {
+        return uidA.compareTo(uidB) <= 0 ? uidA + "_" + uidB : uidB + "_" + uidA;
+    }
+
+    /** Existing conversations keep their original id; never silently orphan history. */
+    @NonNull
+    public static String legacyDirectChatId(@NonNull String uidA, @NonNull String uidB) {
         String first = uidA.compareTo(uidB) <= 0 ? uidA : uidB;
         String second = uidA.compareTo(uidB) <= 0 ? uidB : uidA;
         byte[] raw = (first + "|" + second).getBytes(StandardCharsets.UTF_8);
@@ -198,11 +204,26 @@ public final class FirebaseChatManager {
             callback.onError("That friend is missing a Firebase id.");
             return;
         }
-        final String chatId = directChatId(self.uid, friend.uid);
         if (self.uid.equals(friend.uid)) {
             callback.onError("You cannot start a direct chat with yourself.");
             return;
         }
+        // Probe the old id first. On failure, do not create a second thread.
+        final String legacyId = legacyDirectChatId(self.uid, friend.uid);
+        db().getReference(NODE_CHATS).child(legacyId).child("meta")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        openOrCreateDirectAt(self, friend,
+                                snapshot.exists() ? legacyId : directChatId(self.uid, friend.uid), callback);
+                    }
+                    @Override public void onCancelled(@NonNull DatabaseError error) {
+                        callback.onError(readable(error.getMessage()));
+                    }
+                });
+    }
+
+    private static void openOrCreateDirectAt(@NonNull Identity self, @NonNull FriendEntry friend,
+                                              @NonNull String chatId, @NonNull ChatReadyCallback callback) {
         final DatabaseReference metaRef = db().getReference(NODE_CHATS).child(chatId).child("meta");
         final String title = friend.displayName();
         Map<String, Object> initial = new HashMap<>();

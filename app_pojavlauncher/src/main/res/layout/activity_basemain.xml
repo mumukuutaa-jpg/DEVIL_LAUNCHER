@@ -194,6 +194,7 @@
 			android:textStyle="bold"
 			android:visibility="gone" />
 
+        <include layout="@layout/overlay_ingame_chats" />
 	</FrameLayout>
 
 	<!-- Req-4: obsidian glass control panel hosting Keyboard/Mouse/Logs/ForceClose -->
