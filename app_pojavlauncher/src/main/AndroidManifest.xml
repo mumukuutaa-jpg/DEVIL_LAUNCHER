@@ -41,6 +41,9 @@
         android:requestLegacyExternalStorage="true"
         android:resizeableActivity="true"
         android:theme="@style/AppTheme">
+        <activity android:name=".intro.StartupIntroActivity"
+            android:exported="false" android:hardwareAccelerated="true"
+            android:screenOrientation="sensorLandscape" android:theme="@style/StartupIntroTheme" />
         <activity
             android:name=".MissingStorageActivity"
             android:exported="false" />

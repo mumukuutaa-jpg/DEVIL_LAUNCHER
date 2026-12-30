@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc", "social_push_notifications", "button_click_sounds",
+            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -657,6 +657,8 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private void initializeDraft(Context context) {
+        // Migrate the former enabled switch before taking the settings draft snapshot.
+        net.kdt.pojavlaunch.sound.UiSoundManager.getInstance(context);
         // The game process may have changed shared settings (FPS chip, gyro, resolution…) while
         // the launcher was in the background. Pull those in first, otherwise the draft — and the
         // bulk save built from it — would silently roll them back.
@@ -813,8 +815,13 @@ public class LauncherPreferenceFragment extends Fragment {
                         .setSliderConfig(0, 500, 10, " ms"));
                 break;
             case "Extras":
-                items.add(new SettingItem(net.kdt.pojavlaunch.sound.LauncherClickSound.PREF_KEY, SettingItem.TYPE_SWITCH,
-                        "Button click sounds", "Play a short sound when tapping launcher buttons", true));
+                items.add(new SettingItem(net.kdt.pojavlaunch.intro.StartupIntroActivity.PREF_INTRO_ENABLED, SettingItem.TYPE_SWITCH,
+                        "Startup intro", "Show the skippable two-second intro on launcher startup", true));
+                items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_MUTED, SettingItem.TYPE_SWITCH,
+                        "Mute UI sounds", "Mute button clicks and the intro impact", false));
+                items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME, SettingItem.TYPE_SLIDER,
+                        "UI sound volume", "Volume for button clicks and intro impact", 45)
+                        .setSliderConfig(0, 100, 5, " %"));
                 items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
                         "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the
@@ -1976,7 +1983,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     tvTitle.setText(item.title);
                     tvSummary.setText(item.summary);
 
-                    int curVal = mPrefs.getInt(item.key, (Integer) item.defaultValue);
+                    boolean isSfxVolume = net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME.equals(item.key);
+                    int curVal = isSfxVolume
+                            ? Math.round(net.kdt.pojavlaunch.sound.UiSoundManager.clampVolume(mPrefs.getFloat(item.key, 0.45f)) * 100f)
+                            : mPrefs.getInt(item.key, (Integer) item.defaultValue);
                     tvVal.setText(curVal + item.unitSuffix);
 
                     seekBar.setMax((item.maxVal - item.minVal) / item.stepVal);
@@ -1995,7 +2005,8 @@ public class LauncherPreferenceFragment extends Fragment {
                         @Override
                         public void onStopTrackingTouch(SeekBar sb) {
                             int finalVal = item.minVal + sb.getProgress() * item.stepVal;
-                            mPrefs.edit().putInt(item.key, finalVal).apply();
+                            if (isSfxVolume) mPrefs.edit().putFloat(item.key, finalVal / 100f).apply();
+                            else mPrefs.edit().putInt(item.key, finalVal).apply();
                             net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, finalVal);
                             markDirty();
                         }
@@ -2009,7 +2020,9 @@ public class LauncherPreferenceFragment extends Fragment {
                     tvVal.setOnClickListener(v -> {
                         final EditText editText = new EditText(requireContext());
                         editText.setInputType(InputType.TYPE_CLASS_NUMBER);
-                        editText.setText(String.valueOf(mPrefs.getInt(item.key, (Integer) item.defaultValue)));
+                        editText.setText(String.valueOf(isSfxVolume
+                                ? Math.round(net.kdt.pojavlaunch.sound.UiSoundManager.clampVolume(mPrefs.getFloat(item.key, 0.45f)) * 100f)
+                                : mPrefs.getInt(item.key, (Integer) item.defaultValue)));
                         editText.setSelection(editText.getText().length());
                         new AlertDialog.Builder(requireContext())
                                 .setTitle(item.title)
@@ -2026,7 +2039,8 @@ public class LauncherPreferenceFragment extends Fragment {
                                     }
                                     if (newValue < item.minVal) newValue = item.minVal;
                                     if (newValue > item.maxVal) newValue = item.maxVal;
-                                    mPrefs.edit().putInt(item.key, newValue).apply();
+                                    if (isSfxVolume) mPrefs.edit().putFloat(item.key, newValue / 100f).apply();
+                                    else mPrefs.edit().putInt(item.key, newValue).apply();
                                     net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, newValue);
                                     tvVal.setText(newValue + item.unitSuffix);
                                     seekBar.setProgress((newValue - item.minVal) / item.stepVal);

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <style name="StartupIntroTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#DC143C</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
     <!-- ── Default (Dark) ───────────────────────────────────── -->
     <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
         <item name="windowNoTitle">true</item>

@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.graphics.Rect;
-import android.media.AudioAttributes;
-import android.media.SoundPool;
 import android.os.Bundle;
 import android.view.ActionMode;
 import android.view.KeyEvent;
@@ -38,49 +36,14 @@ import java.util.List;
 
 /** Launcher-process-only click feedback; never consumes input or requests audio focus. */
 public final class LauncherClickSound {
-    public static final String PREF_KEY = "button_click_sounds";
-    private static SoundPool pool;
-    private static int sample;
-    private static volatile boolean loaded;
     private LauncherClickSound() { }
-
-    public static boolean isEnabled(Context context) {
-        return context.getSharedPreferences("devillauncher_settings", Context.MODE_PRIVATE)
-                .getBoolean(PREF_KEY, true);
-    }
-
-    private static synchronized void prepare(Context context) {
-        if (pool != null) return;
-        try {
-            AudioAttributes attributes = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
-            SoundPool created = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attributes).build();
-            created.setOnLoadCompleteListener((soundPool, id, status) -> {
-                if (soundPool == pool && id == sample) loaded = status == 0;
-            });
-            pool = created;
-            sample = created.load(context.getApplicationContext(), R.raw.launcher_click, 1);
-        } catch (RuntimeException e) {
-            if (pool != null) pool.release();
-            pool = null; loaded = false;
-            android.util.Log.w("LauncherClickSound", "Click sound unavailable", e);
-        }
-    }
-    private static void play(Context context) {
-        if (!isEnabled(context)) return;
-        prepare(context);
-        if (pool != null && loaded) {
-            try { pool.play(sample, 0.45f, 0.45f, 1, 0, 1f); }
-            catch (RuntimeException e) { android.util.Log.w("LauncherClickSound", "Could not play click", e); }
-        }
-    }
 
     /** Register only in the launcher process: game controls must never make UI click sounds. */
     public static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle state) {
-                prepare(activity);
+                UiSoundManager.getInstance(activity);
+                if (activity instanceof net.kdt.pojavlaunch.intro.StartupIntroActivity) return;
                 wrap(activity.getWindow(), activity);
                 if (activity instanceof FragmentActivity) {
                     ((FragmentActivity) activity).getSupportFragmentManager().registerFragmentLifecycleCallbacks(
@@ -94,7 +57,9 @@ public final class LauncherClickSound {
                             }, true);
                 }
             }
-            @Override public void onActivityResumed(@NonNull Activity activity) { wrap(activity.getWindow(), activity); }
+            @Override public void onActivityResumed(@NonNull Activity activity) {
+                if (!(activity instanceof net.kdt.pojavlaunch.intro.StartupIntroActivity)) wrap(activity.getWindow(), activity);
+            }
             @Override public void onActivityStarted(@NonNull Activity a) { }
             @Override public void onActivityPaused(@NonNull Activity a) { }
             @Override public void onActivityStopped(@NonNull Activity a) { }
@@ -164,7 +129,9 @@ public final class LauncherClickSound {
             } else if (action == MotionEvent.ACTION_MOVE) gesture.move(event.getRawX(),event.getRawY());
             else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) { gesture.cancel(); target=null; }
             boolean tap=false;
+            boolean attached = false;
             if (action == MotionEvent.ACTION_UP && target != null) {
+                attached = Boolean.TRUE.equals(target.getTag(R.id.ui_sfx_attached));
                 Rect bounds = new Rect();
                 tap=target.isShown() && target.isEnabled() && target.getGlobalVisibleRect(bounds)
                         && bounds.contains((int)event.getRawX(), (int)event.getRawY())
@@ -172,7 +139,7 @@ public final class LauncherClickSound {
                 target=null;
             }
             boolean handled=wrapped.dispatchTouchEvent(event);
-            if (tap && handled) play(context);
+            if (tap && handled && !attached) UiSoundManager.getInstance(context).playClick();
             return handled;
         }
         @Override public boolean dispatchKeyEvent(KeyEvent e) { return wrapped.dispatchKeyEvent(e); }

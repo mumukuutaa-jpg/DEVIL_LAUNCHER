@@ -19,11 +19,39 @@ import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 
 public class TestStorageActivity extends Activity {
     private final int REQUEST_STORAGE_REQUEST_CODE = 1;
+    private static final int REQUEST_INTRO = 2;
+    private static final String STATE_WAITING_INTRO = "waiting_intro";
+    private boolean waitingIntro;
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        waitingIntro = savedInstanceState != null && savedInstanceState.getBoolean(STATE_WAITING_INTRO);
+        Intent source = getIntent();
+        if (savedInstanceState == null && source != null && Intent.ACTION_MAIN.equals(source.getAction())
+                && source.hasCategory(Intent.CATEGORY_LAUNCHER)
+                && net.kdt.pojavlaunch.intro.StartupIntroActivity.isEnabled(this)) {
+            waitingIntro = true;
+            startActivityForResult(new Intent(this, net.kdt.pojavlaunch.intro.StartupIntroActivity.class), REQUEST_INTRO);
+            overridePendingTransition(0, 0);
+        } else if (!waitingIntro) continueStartup();
+    }
+
+    private void continueStartup() {
         if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) requestStoragePermission();
         else exit();
+    }
+
+    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putBoolean(STATE_WAITING_INTRO, waitingIntro);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_INTRO && waitingIntro) {
+            waitingIntro = false;
+            continueStartup();
+        }
     }
 
     @Override
