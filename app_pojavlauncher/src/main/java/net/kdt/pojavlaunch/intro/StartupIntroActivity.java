@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 
@@ -19,6 +20,7 @@ public final class StartupIntroActivity extends Activity {
     private static final long IMPACT_MS = 750L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private View root, logo, sweep;
+    private ViewTreeObserver.OnPreDrawListener preDrawListener;
     private boolean ended;
 
     public static boolean isEnabled(Context context) {
@@ -39,7 +41,13 @@ public final class StartupIntroActivity extends Activity {
         sweep = findViewById(R.id.intro_sweep);
         root.setOnClickListener(v -> finishIntro());
         UiSoundManager.getInstance(this); // Begin asynchronous loading before impact.
-        root.post(this::startIntro);
+        // A posted runnable can run before the first layout and see zero-sized views.
+        preDrawListener = () -> {
+            removePreDrawListener();
+            startIntro();
+            return true;
+        };
+        root.getViewTreeObserver().addOnPreDrawListener(preDrawListener);
     }
 
     private void startIntro() {
@@ -64,9 +72,18 @@ public final class StartupIntroActivity extends Activity {
         handler.postDelayed(this::finishIntro, DURATION_MS);
     }
 
+    private void removePreDrawListener() {
+        if (root != null && preDrawListener != null) {
+            ViewTreeObserver observer = root.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnPreDrawListener(preDrawListener);
+            preDrawListener = null;
+        }
+    }
+
     private void finishIntro() {
         if (ended) return;
         ended = true;
+        removePreDrawListener();
         handler.removeCallbacksAndMessages(null);
         if (logo != null) logo.animate().cancel();
         if (sweep != null) sweep.animate().cancel();
@@ -81,6 +98,7 @@ public final class StartupIntroActivity extends Activity {
         if (!isFinishing()) finishIntro();
     }
     @Override protected void onDestroy() {
+        removePreDrawListener();
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }

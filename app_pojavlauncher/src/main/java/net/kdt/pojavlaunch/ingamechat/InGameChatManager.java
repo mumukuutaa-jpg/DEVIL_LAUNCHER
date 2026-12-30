@@ -201,16 +201,22 @@ public final class InGameChatManager {
         if (selected==null) { callback.onError("Select a conversation first."); return; }
         if (!threadVerified) { callback.onError("Waiting to verify chat membership."); return; }
         if (!selected.group && isBlocked(selected.otherUid)) { callback.onError("Unblock this friend before sending."); return; }
-        FirebaseChatManager.sendMessage(self,selected.id,text,new FirebaseSocialManager.SimpleCallback() {
-            @Override public void onSuccess() { callback.onSuccess(); }
-            @Override public void onError(@NonNull String error) { callback.onError(error); }
-        });
+        FirebaseChatManager.sendMessage(self,selected.id,text,new SendCallback(callback));
+    }
+
+    /** A pending Firebase write must not retain the manager and activity while offline. */
+    private static final class SendCallback implements FirebaseSocialManager.SimpleCallback {
+        private final FirebaseGlobalChatManager.SimpleCallback callback;
+        SendCallback(FirebaseGlobalChatManager.SimpleCallback callback) { this.callback=callback; }
+        @Override public void onSuccess() { callback.onSuccess(); }
+        @Override public void onError(@NonNull String error) { callback.onError(error); }
     }
     public boolean isBlocked(String uid) { return uid!=null && !uid.isEmpty() && prefs.getBoolean("block_"+uid,false); }
     public boolean isMuted(String id) { return prefs.getBoolean("mute_"+id,false); }
     public void setBlocked(String uid, boolean blocked) {
         if (uid==null || uid.isEmpty() || uid.equals(self.uid)) return;
         prefs.edit().putBoolean("block_"+uid,blocked).apply();
+        listener.onUnreadChanged(hasUnread());
         if (open) attachActiveTab();
     }
     public void setMuted(String id, boolean muted) {

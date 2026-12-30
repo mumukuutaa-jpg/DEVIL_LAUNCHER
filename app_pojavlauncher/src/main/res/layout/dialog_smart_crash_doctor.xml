@@ -113,6 +113,19 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/doctor_copy_report"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/cfm_btn_ghost"
+            android:gravity="center"
+            android:text="@string/crash_copy_report"
+            android:textColor="#D2D6DE"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/doctor_close"
             android:layout_width="0dp"
             android:layout_height="38dp"
