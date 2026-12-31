@@ -163,10 +163,11 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
                 return;
             }
             final String javaArgs = extras.getString("javaArgs");
+            final ArrayList<String> structuredArgs = extras.getStringArrayList(net.kdt.pojavlaunch.modloaders.InstallerArguments.EXTRA_ARGUMENTS);
             final Uri resourceUri = (Uri) extras.getParcelable("modUri");
             if(extras.getBoolean("openLogOutput", false)) openLogOutput(null);
-            if (javaArgs != null) {
-                startModInstaller(null, javaArgs);
+            if (structuredArgs != null || javaArgs != null) {
+                startModInstaller(null, javaArgs, structuredArgs);
             }else if(resourceUri != null) {
                 ProgressDialog barrierDialog = Tools.getWaitingDialog(this, R.string.multirt_progress_caching);
                 PojavApplication.sExecutorService.execute(()->{
@@ -188,16 +189,20 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     }
 
     private void startModInstallerWithUri(Uri uri) {
+        File cacheFile = null;
         try {
-            File cacheFile = new File(getCacheDir(), "mod-installer-temp");
-            InputStream contentStream = getContentResolver().openInputStream(uri);
-            if(contentStream == null) throw new IOException("Failed to open content stream");
-            try (FileOutputStream fileOutputStream = new FileOutputStream(cacheFile)) {
+            cacheFile = File.createTempFile("mod-installer-", ".jar", getCacheDir());
+            try (InputStream contentStream = getContentResolver().openInputStream(uri);
+                 FileOutputStream fileOutputStream = new FileOutputStream(cacheFile)) {
+                if (contentStream == null) throw new IOException("Failed to open content stream");
                 IOUtils.copy(contentStream, fileOutputStream);
             }
-            contentStream.close();
-            startModInstaller(cacheFile, null);
-        }catch (IOException e) {
+            net.kdt.pojavlaunch.modloaders.InstallerArchive.validate(cacheFile);
+            startModInstaller(cacheFile, null, null);
+            cacheFile = null; // installer owns the cached file
+        } catch (IOException e) {
+            if (cacheFile != null) cacheFile.delete();
+            Log.e("JavaGUILauncher", "Unable to cache installer", e);
             Tools.showError(this, e, true);
         }
     }
@@ -214,6 +219,10 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             return null;
         }
         Runtime selectedRuntime = MultiRTUtils.forceReread(nearestRuntime);
+        if (selectedRuntime == null || selectedRuntime.versionString == null) {
+            finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
+            return null;
+        }
         int selectedJavaVersion = Math.max(javaVersion, selectedRuntime.javaVersion);
         // The caciocavallo AWT shim only understands up to Java 17, BUT that cap
         // applies to the shim JVM — not to the user's runtime fleet. A Java 25
@@ -259,26 +268,36 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
         return null;
     }
 
-    private void startModInstaller(File modFile, String javaArgs) {
+    private void startModInstaller(File modFile, String javaArgs, List<String> structuredArgs) {
         new Thread(() -> {
-            // Maybe replace with more advanced arg parsing logic later
-            List<String> argList = javaArgs != null ? Arrays.asList(javaArgs.split(" ")) : null;
-            File selectedMod = modFile;
-            if(selectedMod == null && argList != null) {
-                // If modFile is not specified directly, try to extract the -jar argument from the javaArgs
-                selectedMod = findModPath(argList);
+            try {
+                List<String> argList = structuredArgs != null ? new ArrayList<>(structuredArgs)
+                        : javaArgs != null ? net.kdt.pojavlaunch.modloaders.InstallerArguments.parse(javaArgs) : null;
+                File selectedMod = modFile;
+                if (selectedMod == null && argList != null) {
+                    selectedMod = findModPath(argList);
+                    if (argList.contains("-jar") && selectedMod == null)
+                        throw new IOException("Missing installer path after -jar");
+                }
+                if (selectedMod != null) net.kdt.pojavlaunch.modloaders.InstallerArchive.validate(selectedMod);
+                Runtime selectedRuntime;
+                if (selectedMod == null || (DEFAULT_PREF != null && DEFAULT_PREF.getBoolean("disable_autojre_select", false))) {
+                    String name = LauncherPreferences.PREF_DEFAULT_RUNTIME;
+                    if (name == null || name.isEmpty()) throw new IOException("No default Java runtime is configured");
+                    selectedRuntime = MultiRTUtils.forceReread(name);
+                } else {
+                    selectedRuntime = selectRuntime(selectedMod);
+                    if (selectedRuntime == null) return;
+                }
+                if (selectedRuntime == null || selectedRuntime.versionString == null || selectedRuntime.javaVersion == 0)
+                    throw new IOException("Selected Java runtime is missing or invalid");
+                if (selectedRuntime.javaVersion > 17)
+                    throw new IOException("The installer UI supports Java 8–17. Select an installed compatible runtime.");
+                launchJavaRuntime(selectedRuntime, modFile, argList);
+            } catch (Exception e) {
+                Log.e("JavaGUILauncher", "Installer startup failed", e);
+                finalErrorDialog("Installer could not start: " + e.getMessage());
             }
-            Runtime selectedRuntime;
-            if(selectedMod == null || DEFAULT_PREF.getBoolean("disable_autojre_select", false)) {
-                // If we are unable to find out the path to the mod or the user explicitly desires so, we use the default runtime
-                selectedRuntime = MultiRTUtils.forceReread(LauncherPreferences.PREF_DEFAULT_RUNTIME);
-            }else {
-                // Autoselect it properly in the other case.
-                selectedRuntime = selectRuntime(selectedMod);
-                // If the selection failed, just return. The autoselect function has already shown the dialog.
-                if(selectedRuntime == null) return;
-            }
-            launchJavaRuntime(selectedRuntime, modFile, argList);
         }, "JREMainThread").start();
     }
 
@@ -426,21 +445,19 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     public int getJavaVersion(File modFile) {
         try (ZipFile zipFile = new ZipFile(modFile)){
             ZipEntry manifest = zipFile.getEntry("META-INF/MANIFEST.MF");
-            if(manifest == null) return -1;
-
-            String manifestString = Tools.read(zipFile.getInputStream(manifest));
-            String mainClass = Tools.extractUntilCharacter(manifestString, "Main-Class:", '\n');
-            if(mainClass == null) return -1;
-
-            mainClass = mainClass.trim().replace('.', '/') + ".class";
-            ZipEntry mainClassFile = zipFile.getEntry(mainClass);
-            if(mainClassFile == null) return -1;
-
-            InputStream classStream = zipFile.getInputStream(mainClassFile);
+            if (manifest == null) return -1;
+            String mainClass;
+            try (InputStream in = zipFile.getInputStream(manifest)) {
+                mainClass = new java.util.jar.Manifest(in).getMainAttributes()
+                        .getValue(java.util.jar.Attributes.Name.MAIN_CLASS);
+            }
+            if (mainClass == null) return -1;
+            ZipEntry mainClassFile = zipFile.getEntry(mainClass.trim().replace('.', '/') + ".class");
+            if (mainClassFile == null) return -1;
             byte[] bytesWeNeed = new byte[8];
-            int readCount = classStream.read(bytesWeNeed);
-            classStream.close();
-            if(readCount < 8) return -1;
+            try (java.io.DataInputStream in = new java.io.DataInputStream(zipFile.getInputStream(mainClassFile))) {
+                in.readFully(bytesWeNeed);
+            }
 
             ByteBuffer byteBuffer = ByteBuffer.wrap(bytesWeNeed);
             if(byteBuffer.getInt() != 0xCAFEBABE) return -1;

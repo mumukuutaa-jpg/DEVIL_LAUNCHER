@@ -10,7 +10,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#99050709">
+    android:background="@drawable/ss_page">
+
+    <!-- legacy rail (Phase 9) — kept for id compatibility, never shown -->
+    <ScrollView
+        android:id="@+id/settings_category_rail_scroll"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/settings_category_rail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/settings_rail_foot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
 
     <Space
         android:id="@+id/settings_dock_spacer"
@@ -140,15 +161,6 @@
                 android:textColorHint="#6B7280"
                 android:textSize="14sp" />
         </LinearLayout>
-
-        <HorizontalScrollView android:id="@+id/settings_category_rail_scroll"
-            android:layout_width="match_parent" android:layout_height="48dp"
-            android:fillViewport="false" android:scrollbars="none"
-            android:paddingStart="16dp" android:paddingEnd="16dp">
-            <LinearLayout android:id="@+id/settings_category_rail"
-                android:layout_width="wrap_content" android:layout_height="match_parent"
-                android:gravity="center_vertical" android:orientation="horizontal" />
-        </HorizontalScrollView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/settings_recycler_view"

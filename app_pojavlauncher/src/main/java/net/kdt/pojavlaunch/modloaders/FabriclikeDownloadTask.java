@@ -50,59 +50,100 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
         mProgressWrapper.extraString = mUtils.getName();
         ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.fabric_dl_progress, mUtils.getName());
         try {
-            if(runCatching()) mModloaderDownloadListener.onDownloadFinished(null);
-            else mModloaderDownloadListener.onDataNotAvailable();
-        }catch (IOException e) {
+            runCatching();
+            mModloaderDownloadListener.onDownloadFinished(null);
+        } catch (Exception e) {
+            android.util.Log.e("FabricInstall", "Loader installation failed", e);
             mModloaderDownloadListener.onDownloadError(e);
+        } finally {
+            ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
         }
-        ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
     }
 
-    private boolean runCatching() throws IOException{
+    private void runCatching() throws IOException {
+        if (mGameVersion == null || mGameVersion.trim().isEmpty()
+                || mLoaderVersion == null || mLoaderVersion.trim().isEmpty())
+            throw new IOException("Select both a Minecraft version and a loader version");
         String fabricJson = DownloadUtils.downloadString(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion));
         String versionId;
         try {
-            JSONObject fabricJsonObject = new JSONObject(fabricJson);
-            versionId = fabricJsonObject.getString("id");
-        }catch (JSONException e) {
-            e.printStackTrace();
-            return false;
+            JSONObject data = new JSONObject(fabricJson);
+            versionId = data.getString("id");
+            if (!versionId.matches("[A-Za-z0-9_+.-]+") || versionId.equals(".") || versionId.equals(".."))
+                throw new IOException("Loader returned an invalid version ID");
+            String parent = data.optString("inheritsFrom", "");
+            if (!mGameVersion.equals(parent)) throw new IOException("Loader metadata targets a different Minecraft version");
+        } catch (JSONException e) {
+            throw new IOException("Invalid loader profile metadata", e);
         }
         File versionJsonDir = new File(Tools.DIR_HOME_VERSION, versionId);
-        File versionJsonFile = new File(versionJsonDir, versionId+".json");
+        File versionJsonFile = new File(versionJsonDir, versionId + ".json");
         FileUtils.ensureDirectory(versionJsonDir);
-        Tools.write(versionJsonFile.getAbsolutePath(), fabricJson);
-        
-        // A loader installed from the Create Profile hub must always become a
-        // real, independent instance. Earlier code silently rewired whichever
-        // profile happened to be selected, which made a successful download look
-        // like no profile had been created and mixed mods into another instance.
-        if (mCreateProfile) {
-            LauncherProfiles.load();
-            String profileKey = LauncherProfiles.getFreeProfileKey();
-            MinecraftProfile installedProfile = MinecraftProfile.createTemplate();
-            installedProfile.lastVersionId = versionId;
-            installedProfile.name = (mProfileName != null && !mProfileName.trim().isEmpty())
-                    ? mProfileName : mUtils.getName() + " " + mGameVersion;
-            installedProfile.icon = (mProfileIcon != null)
-                    ? mProfileIcon : mUtils.getIconName();
-            installedProfile.type = "custom";
-            // Each created loader receives its own game directory. The UUID is
-            // safe as a directory name and prevents resource/mod collisions.
-            installedProfile.gameDir = "./custom_instances/" + profileKey;
-            String now = new java.text.SimpleDateFormat(
-                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
-                    .format(new java.util.Date());
-            installedProfile.created = now;
-            installedProfile.lastUsed = now;
+        boolean existed = versionJsonFile.exists();
+        String previousJson = existed ? Tools.read(versionJsonFile) : null;
+        writeVersionJson(versionJsonFile, fabricJson);
 
-            LauncherProfiles.mainProfileJson.profiles.put(profileKey, installedProfile);
-            LauncherPreferences.DEFAULT_PREF.edit()
-                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, profileKey)
-                    .apply();
-            LauncherProfiles.write();
+        if (mCreateProfile) {
+            boolean profilePersisted = false;
+            try {
+                synchronized (LauncherProfiles.class) {
+                    LauncherProfiles.load();
+                    if (LauncherProfiles.mainProfileJson == null || LauncherProfiles.mainProfileJson.profiles == null)
+                        throw new IOException("Could not load launcher profiles");
+                    android.content.SharedPreferences preferences = LauncherPreferences.DEFAULT_PREF;
+                    if (preferences == null) {
+                        android.content.Context context = net.kdt.pojavlaunch.PojavApplication.getInstance();
+                        if (context == null) throw new IOException("Launcher settings are unavailable");
+                        preferences = context.getSharedPreferences("devillauncher_settings", android.content.Context.MODE_PRIVATE);
+                    }
+                    String profileKey = LauncherProfiles.getFreeProfileKey();
+                    MinecraftProfile profile = MinecraftProfile.createTemplate();
+                    profile.lastVersionId = versionId;
+                    profile.name = mProfileName != null && !mProfileName.trim().isEmpty()
+                            ? mProfileName : mUtils.getName() + " " + mGameVersion;
+                    profile.icon = mProfileIcon != null ? mProfileIcon : mUtils.getIconName();
+                    profile.type = "custom";
+                    profile.gameDir = "./custom_instances/" + profileKey;
+                    java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US);
+                    format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                    profile.created = profile.lastUsed = format.format(new java.util.Date());
+                    LauncherProfiles.mainProfileJson.profiles.put(profileKey, profile);
+                    try { LauncherProfiles.write(); }
+                    catch (RuntimeException e) {
+                        LauncherProfiles.mainProfileJson.profiles.remove(profileKey);
+                        throw new IOException("Could not save the new launcher profile", e);
+                    }
+                    profilePersisted = true;
+                    preferences.edit().putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, profileKey).apply();
+                }
+            } catch (IOException | RuntimeException e) {
+                try {
+                    if (profilePersisted) {
+                        android.util.Log.w("FabricInstall", "Profile was saved; retaining its version metadata");
+                    } else if (existed) writeVersionJson(versionJsonFile, previousJson);
+                    else if (versionJsonFile.exists() && !versionJsonFile.delete())
+                        android.util.Log.w("FabricInstall", "Could not delete failed version metadata: " + versionJsonFile);
+                } catch (IOException rollback) {
+                    android.util.Log.e("FabricInstall", "Could not restore previous version metadata", rollback);
+                    e.addSuppressed(rollback);
+                }
+                if (e instanceof IOException) throw (IOException) e;
+                throw new IOException("Could not create the loader profile", e);
+            }
         }
-        return true;
+    }
+
+    private static void writeVersionJson(File file, String json) throws IOException {
+        android.util.AtomicFile atomic = new android.util.AtomicFile(file);
+        java.io.FileOutputStream out = null;
+        try {
+            out = atomic.startWrite();
+            out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            atomic.finishWrite(out);
+        } catch (IOException e) {
+            if (out != null) atomic.failWrite(out);
+            throw e;
+        }
     }
 
     /**

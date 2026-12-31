@@ -47,6 +47,12 @@ public class InGameMenuAdapter extends ArrayAdapter<String> {
         mArmedAt = System.currentTimeMillis();
     }
 
+    @Override public boolean areAllItemsEnabled() { return false; }
+
+    @Override public boolean isEnabled(int position) {
+        return position != 6 || net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable();
+    }
+
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -65,12 +71,15 @@ public class InGameMenuAdapter extends ArrayAdapter<String> {
         key.setText(String.valueOf(position + 1));
         if (position < mIcons.length) icon.setImageResource(mIcons[position]);
 
+        boolean locked = !isEnabled(position);
+        view.setEnabled(!locked);
+        view.setContentDescription(locked ? getItem(position) + " · Coming Soon" : null);
         boolean danger = position == mDangerIndex;
         view.setBackgroundResource(danger ? R.drawable.igm_card_danger : R.drawable.igm_card);
         well.setBackgroundResource(danger ? R.drawable.igm_icon_well_danger : R.drawable.igm_icon_well);
         icon.setColorFilter(danger ? 0xFFF08A92 : 0xFFE6E9EF);
         title.setTextColor(danger ? 0xFFFFD9DC : 0xFFF4F6F9);
-        subtitle.setTextColor(danger ? 0xFFB9868B : 0xFF8A909C);
+        subtitle.setTextColor(locked ? 0xFFFFBC64 : danger ? 0xFFB9868B : 0xFF8A909C);
 
         // Staggered slide-in from the right (drawer edge) for ~700ms after arming.
         if (mEntranceArmed && System.currentTimeMillis() - mArmedAt < 700) {

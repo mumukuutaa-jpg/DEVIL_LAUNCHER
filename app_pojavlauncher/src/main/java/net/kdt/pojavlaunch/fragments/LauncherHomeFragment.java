@@ -906,10 +906,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     @Override
     public void onResume() {
         super.onResume();
-        if (getView() != null) {
-            net.kdt.pojavlaunch.ui.CrimsonAtmosphereView atmosphere = getView().findViewById(R.id.home_atmosphere);
-            if (atmosphere != null) atmosphere.start();
-        }
         cancelLaunchVisuals();
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
@@ -932,10 +928,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
     @Override
     public void onPause() {
-        if (getView() != null) {
-            net.kdt.pojavlaunch.ui.CrimsonAtmosphereView atmosphere = getView().findViewById(R.id.home_atmosphere);
-            if (atmosphere != null) atmosphere.stop();
-        }
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
         stopPoseDriver();
         unregisterDlListeners();

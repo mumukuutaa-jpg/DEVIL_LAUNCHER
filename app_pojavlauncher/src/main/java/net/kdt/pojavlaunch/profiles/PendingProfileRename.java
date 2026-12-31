@@ -77,10 +77,10 @@ public final class PendingProfileRename {
         String icon = p.getString(KEY_ICON, null);
         if (icon != null && !icon.isEmpty()) prof.icon = icon;
         LauncherProfiles.mainProfileJson.profiles.put(bestKey, prof);
+        LauncherProfiles.write();
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, bestKey)
                 .apply();
-        LauncherProfiles.write();
         clear(ctx);
         return true;
     }

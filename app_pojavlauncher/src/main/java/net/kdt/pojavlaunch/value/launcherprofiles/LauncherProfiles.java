@@ -39,9 +39,9 @@ public class LauncherProfiles {
     private static boolean sRecoveredLenient;
 
     public static synchronized void load(){
-        if (launcherProfilesFile.exists()) {
+        if (launcherProfilesFile.exists() || new File(launcherProfilesFile.getPath() + ".bak").exists()) {
             try {
-                String json = Tools.read(launcherProfilesFile.getAbsolutePath());
+                String json = Tools.read(new android.util.AtomicFile(launcherProfilesFile).openRead());
                 try {
                     mainProfileJson = Tools.GLOBAL_GSON.fromJson(json, MinecraftLauncherProfiles.class);
                 } catch (Throwable strictFail) {
@@ -340,7 +340,18 @@ public class LauncherProfiles {
     public static synchronized void write() {
         try {
             ProfileOrderManager.ensure(mainProfileJson);
-            Tools.write(launcherProfilesFile.getAbsolutePath(), mainProfileJson.toJson());
+            net.kdt.pojavlaunch.utils.FileUtils.ensureParentDirectory(launcherProfilesFile);
+            String json = mainProfileJson.toJson();
+            android.util.AtomicFile atomic = new android.util.AtomicFile(launcherProfilesFile);
+            java.io.FileOutputStream out = null;
+            try {
+                out = atomic.startWrite();
+                out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                atomic.finishWrite(out);
+            } catch (IOException e) {
+                if (out != null) atomic.failWrite(out);
+                throw e;
+            }
             for (Runnable listener : new java.util.ArrayList<>(sProfileUpdateListeners)) {
                 if (listener != null) Tools.runOnUiThread(listener);
             }

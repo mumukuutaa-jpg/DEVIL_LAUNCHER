@@ -85,7 +85,8 @@ public class ModLoader {
                 return baseIntent;
             case MOD_LOADER_NEOFORGE:
                 return baseIntent
-                        .putExtra("javaArgs", "-jar "+modInstallerJar.getAbsolutePath()+" --install-client")
+                        .putStringArrayListExtra(net.kdt.pojavlaunch.modloaders.InstallerArguments.EXTRA_ARGUMENTS,
+                                net.kdt.pojavlaunch.modloaders.InstallerArguments.of("-jar", modInstallerJar.getAbsolutePath(), "--install-client"))
                         .putExtra("openLogOutput", true)
                         ;
             case MOD_LOADER_QUILT:

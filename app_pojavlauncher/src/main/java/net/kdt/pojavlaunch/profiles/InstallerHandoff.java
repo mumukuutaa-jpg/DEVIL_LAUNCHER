@@ -208,7 +208,18 @@ public final class InstallerHandoff {
         prefs(app).edit().clear().apply();
         stopWatcher();
         sSeenMtime = -1;
-        LauncherProfiles.loadAsync(() -> {
+        net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
+            try {
+                LauncherProfiles.load();
+            } catch (Throwable error) {
+                Log.e(TAG, "Could not reload installer profiles", error);
+                MAIN.post(() -> {
+                    sFinishing = false;
+                    CsNotifier.error("Installer profiles could not be loaded", "Check the launcher log", null, null);
+                });
+                return;
+            }
+            MAIN.post(() -> {
             sFinishing = false;
             String selectedKey = null;
             try {
@@ -216,6 +227,7 @@ public final class InstallerHandoff {
                 selectedKey = LauncherPreferences.DEFAULT_PREF.getString(
                         LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
                 if (!renamed) {
+                    selectedKey = null;
                     // Name already matched (or no rename recorded): still select the
                     // newest profile of this loader so the user lands on it.
                     String newest = newestProfileKey(loader);
@@ -225,6 +237,10 @@ public final class InstallerHandoff {
                                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, newest).apply();
                     }
                 }
+                if (selectedKey == null) {
+                    CsNotifier.error("Installer profile not found", "Check the installer log and try again", null, null);
+                    return;
+                }
                 boolean dirty = scrubInstallerArgs(selectedKey);
                 if (dirty) LauncherProfiles.write();
                 // Home's stage launches the FIRST profile in order — bring the new
@@ -232,13 +248,16 @@ public final class InstallerHandoff {
                 if (selectedKey != null) promoteToFront(selectedKey);
             } catch (Throwable t) {
                 Log.w(TAG, "post-install reconcile failed", t);
+                CsNotifier.error("Installer profile could not be selected", "Check the launcher log", null, null);
+                return;
             }
             if (selectedKey != null) {
                 ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, selectedKey);
             }
             // (load()/write() above already notified LauncherProfiles' update
             // listeners — Home rebinds its stage + library from them.)
-            CsNotifier.success(label + " ready", "Profile created and selected — press Play");
+            CsNotifier.info(label + " profile selected", "Check the installer log before launching");
+            });
         });
     }
 

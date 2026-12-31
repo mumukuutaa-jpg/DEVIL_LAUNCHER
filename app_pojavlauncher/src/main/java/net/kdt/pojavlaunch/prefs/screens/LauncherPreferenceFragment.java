@@ -100,7 +100,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private static final java.util.Set<String> SIMPLE_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
             "check_for_update_btn", "launcher_animations", "launcher_transition_style", "launcher_animate_speed",
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
-            "discord_rpc", "social_push_notifications", "pref_intro_enabled", "pref_sfx_muted", "pref_sfx_volume", "pref_gif_autoplay", "pref_release_channel",
+            "discord_rpc", "social_push_notifications", "button_click_sounds",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
             "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
@@ -219,7 +219,8 @@ public class LauncherPreferenceFragment extends Fragment {
         setupHeaderUi();
         setupCategoryRail();
         setupSettingsSearch(view);
-        // Let the settings glass span the landscape content area.
+        capColumnWidth(view.findViewById(R.id.settings_column));
+        capColumnWidth(view.findViewById(R.id.unsaved_changes_bar));
 
         View backButton = view.findViewById(R.id.settings_back_button);
         net.kdt.pojavlaunch.UiMotion.pressFeedback(backButton);
@@ -421,6 +422,12 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private void setupCategoryRail() {
+        // Phase 10 simple settings: the left rail is retired. One way to
+        // move around — tap a section, use the back arrow. The views stay
+        // in the layout only so old ids keep resolving.
+        if (mCategoryRailScroll != null) mCategoryRailScroll.setVisibility(View.GONE);
+        if (mDockSpacer != null) mDockSpacer.setVisibility(View.GONE);
+        if (true) return;
         if (mCategoryRail == null || mCategoryRailScroll == null) return;
         mCategoryRail.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
@@ -650,8 +657,6 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private void initializeDraft(Context context) {
-        // Migrate the former enabled switch before taking the settings draft snapshot.
-        net.kdt.pojavlaunch.sound.UiSoundManager.getInstance(context);
         // The game process may have changed shared settings (FPS chip, gyro, resolution…) while
         // the launcher was in the background. Pull those in first, otherwise the draft — and the
         // bulk save built from it — would silently roll them back.
@@ -808,18 +813,8 @@ public class LauncherPreferenceFragment extends Fragment {
                         .setSliderConfig(0, 500, 10, " ms"));
                 break;
             case "Extras":
-                items.add(new SettingItem(net.kdt.pojavlaunch.intro.StartupIntroActivity.PREF_INTRO_ENABLED, SettingItem.TYPE_SWITCH,
-                        "Startup intro", "Play the full spotlight intro on launcher startup", true));
-                items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_MUTED, SettingItem.TYPE_SWITCH,
-                        "Mute intro sound", "Mute the startup impact", false));
-                items.add(new SettingItem(net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME, SettingItem.TYPE_SLIDER,
-                        "Intro sound volume", "Volume for the startup impact", 45)
-                        .setSliderConfig(0, 100, 5, " %"));
-                items.add(new SettingItem(net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY, SettingItem.TYPE_SWITCH,
-                        "GIF autoplay", "Animate launcher profile GIFs and wallpapers", true));
-                items.add(new SettingItem(net.kdt.pojavlaunch.remote.ReleaseChannel.PREF_KEY, SettingItem.TYPE_DROPDOWN,
-                        "Release channel", "Beta when published; otherwise use stable updates", "stable")
-                        .setDropdownOptions(new String[]{"Stable", "Beta"}, new String[]{"stable", "beta"}));
+                items.add(new SettingItem(net.kdt.pojavlaunch.sound.LauncherClickSound.PREF_KEY, SettingItem.TYPE_SWITCH,
+                        "Button click sounds", "Play a short sound when tapping launcher buttons", true));
                 items.add(new SettingItem("social_push_notifications", SettingItem.TYPE_SWITCH,
                         "Push Notifications", "Messages and friend requests (background checks may be delayed)", true));
                 // Section 4: launcher extras. The Discord RPC switch is the
@@ -1938,11 +1933,6 @@ public class LauncherPreferenceFragment extends Fragment {
                                 if (checkedVal && getActivity() != null)
                                     net.kdt.pojavlaunch.notifications.SocialNotifications.requestPermission(getActivity());
                             }
-                        } else if (net.kdt.pojavlaunch.profiles.ProfileGifSupport.PREF_GIF_AUTOPLAY.equals(item.key)) {
-                            mPrefs.edit().putBoolean(item.key, checkedVal).apply();
-                            markDirty();
-                            Activity act = getActivity();
-                            if (act != null) net.kdt.pojavlaunch.profiles.ProfileGifSupport.refreshVisibleGifViews(act.getWindow().getDecorView());
                         } else if ("discord_rpc".equals(item.key)) {
                             // Applies immediately: presence must stop the moment the
                             // switch goes off, not only after "Save" is pressed.
@@ -1986,10 +1976,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     tvTitle.setText(item.title);
                     tvSummary.setText(item.summary);
 
-                    boolean isSfxVolume = net.kdt.pojavlaunch.sound.UiSoundManager.PREF_VOLUME.equals(item.key);
-                    int curVal = isSfxVolume
-                            ? Math.round(net.kdt.pojavlaunch.sound.UiSoundManager.clampVolume(mPrefs.getFloat(item.key, 0.45f)) * 100f)
-                            : mPrefs.getInt(item.key, (Integer) item.defaultValue);
+                    int curVal = mPrefs.getInt(item.key, (Integer) item.defaultValue);
                     tvVal.setText(curVal + item.unitSuffix);
 
                     seekBar.setMax((item.maxVal - item.minVal) / item.stepVal);
@@ -2008,8 +1995,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         @Override
                         public void onStopTrackingTouch(SeekBar sb) {
                             int finalVal = item.minVal + sb.getProgress() * item.stepVal;
-                            if (isSfxVolume) mPrefs.edit().putFloat(item.key, finalVal / 100f).apply();
-                            else mPrefs.edit().putInt(item.key, finalVal).apply();
+                            mPrefs.edit().putInt(item.key, finalVal).apply();
                             net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, finalVal);
                             markDirty();
                         }
@@ -2023,9 +2009,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     tvVal.setOnClickListener(v -> {
                         final EditText editText = new EditText(requireContext());
                         editText.setInputType(InputType.TYPE_CLASS_NUMBER);
-                        editText.setText(String.valueOf(isSfxVolume
-                                ? Math.round(net.kdt.pojavlaunch.sound.UiSoundManager.clampVolume(mPrefs.getFloat(item.key, 0.45f)) * 100f)
-                                : mPrefs.getInt(item.key, (Integer) item.defaultValue)));
+                        editText.setText(String.valueOf(mPrefs.getInt(item.key, (Integer) item.defaultValue)));
                         editText.setSelection(editText.getText().length());
                         new AlertDialog.Builder(requireContext())
                                 .setTitle(item.title)
@@ -2042,8 +2026,7 @@ public class LauncherPreferenceFragment extends Fragment {
                                     }
                                     if (newValue < item.minVal) newValue = item.minVal;
                                     if (newValue > item.maxVal) newValue = item.maxVal;
-                                    if (isSfxVolume) mPrefs.edit().putFloat(item.key, newValue / 100f).apply();
-                                    else mPrefs.edit().putInt(item.key, newValue).apply();
+                                    mPrefs.edit().putInt(item.key, newValue).apply();
                                     net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, newValue);
                                     tvVal.setText(newValue + item.unitSuffix);
                                     seekBar.setProgress((newValue - item.minVal) / item.stepVal);
@@ -2076,59 +2059,6 @@ public class LauncherPreferenceFragment extends Fragment {
                         tvSpinner.setText(item.dropdownEntries[selIndex]);
                     }
 
-                    boolean useSegments = item.dropdownEntries != null && item.dropdownValues != null
-                            && item.dropdownEntries.length >= 2 && item.dropdownEntries.length <= 3
-                            && item.dropdownEntries.length == item.dropdownValues.length;
-                    if (useSegments) {
-                        tvSpinner.setVisibility(View.GONE);
-                        View chevron = itemView.findViewById(R.id.setting_chevron);
-                        if (chevron != null) chevron.setVisibility(View.GONE);
-                        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(itemView.getContext());
-                        scroll.setHorizontalScrollBarEnabled(false);
-                        android.widget.LinearLayout segments = new android.widget.LinearLayout(itemView.getContext());
-                        segments.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-                        segments.setBackgroundResource(R.drawable.ingame_chat_segments);
-                        scroll.addView(segments);
-                        for (int i = 0; i < item.dropdownEntries.length; i++) {
-                            final int index = i;
-                            TextView segment = new TextView(itemView.getContext());
-                            segment.setText(item.dropdownEntries[i]);
-                            segment.setTextSize(12f);
-                            segment.setGravity(android.view.Gravity.CENTER);
-                            segment.setSingleLine(true);
-                            segment.setPadding(Math.round(12 * itemView.getResources().getDisplayMetrics().density), 0, Math.round(12 * itemView.getResources().getDisplayMetrics().density), 0);
-                            segment.setMinHeight(Math.round(36 * itemView.getResources().getDisplayMetrics().density));
-                            segment.setTextColor(Objects.equals(curVal, item.dropdownValues[i]) ? Color.WHITE : 0xFFB6B6BC);
-                            segment.setBackgroundResource(Objects.equals(curVal, item.dropdownValues[i])
-                                    ? R.drawable.ingame_chat_tab_selected : android.R.color.transparent);
-                            segment.setOnClickListener(v -> {
-                                String chosen = item.dropdownValues[index];
-                                Runnable apply = () -> {
-                                    mPrefs.edit().putString(item.key, chosen).apply();
-                                    for (int n = 0; n < segments.getChildCount(); n++) {
-                                        TextView child = (TextView) segments.getChildAt(n);
-                                        child.setSelected(n == index);
-                                        child.setTextColor(n == index ? Color.WHITE : 0xFFB6B6BC);
-                                        child.setBackgroundResource(n == index ? R.drawable.ingame_chat_tab_selected : android.R.color.transparent);
-                                    }
-                                    markDirty();
-                                    if (PerformanceMode.PREF_KEY.equals(item.key)) {
-                                        holder.itemView.post(() -> {
-                                            try { mAdapter.replaceCategories(buildCurrentCategories()); }
-                                            catch (Throwable ignored) { }
-                                        });
-                                    }
-                                };
-                                if (PerformanceMode.PREF_KEY.equals(item.key) && PerformanceMode.MAXIMUM.key.equals(chosen))
-                                    confirmMaximumMode(holder.itemView.getContext(), apply);
-                                else apply.run();
-                            });
-                            segment.setSelected(Objects.equals(curVal, item.dropdownValues[i]));
-                            segments.addView(segment);
-                        }
-                        ((android.widget.LinearLayout) itemView).addView(scroll);
-                        itemView.setClickable(false);
-                    } else {
                     final int selectedNow = selIndex;
                     itemView.setOnClickListener(v -> {
                         if (item.dropdownEntries == null) return;
@@ -2175,7 +2105,6 @@ public class LauncherPreferenceFragment extends Fragment {
                                 })
                                 .show();
                     });
-                    }
 
                 } else if (item.type == SettingItem.TYPE_INPUT) {
                     itemView = inflater.inflate(R.layout.item_setting_dropdown, holder.container, false);
@@ -2566,21 +2495,41 @@ public class LauncherPreferenceFragment extends Fragment {
         private void applyPreset(@NonNull View panel, int presetType, int highRam) {
             android.content.Context ctx = panel.getContext();
             int maxRam = Tools.getMaximumRamAllocation(ctx);
-            net.kdt.pojavlaunch.performance.PresetProfile preset =
-                    net.kdt.pojavlaunch.performance.PresetProfile.forIndex(presetType);
-            PerformanceMode mode = preset.mode;
-            int requestedRam = preset.requestedRam(maxRam, highRam);
-            int resolution = preset.resolution;
-            boolean vsync = preset.vsync;
-            String fsr = preset.fsr;
-            boolean altSurface = preset.alternateSurface;
-            String presetName = preset.key;
+            PerformanceMode mode;
+            int requestedRam;
+            int resolution;
+            boolean vsync;
+            String fsr;
+            boolean altSurface;
+            String presetName;
             String toastMsg;
-            if (presetType == 0) {
+
+            if (presetType == 0) { // 4GB Phone
+                mode = PerformanceMode.PERFORMANCE;
+                requestedRam = Math.min(1536, maxRam);
+                resolution = 70;
+                vsync = false;
+                fsr = "2"; // 50% FSR
+                altSurface = false;
+                presetName = "low";
                 toastMsg = "4GB Phone Preset Applied: " + requestedRam + " MB RAM, 70% Res, 50% FSR, Performance Mode";
-            } else if (presetType == 1) {
+            } else if (presetType == 1) { // 6GB Phone
+                mode = PerformanceMode.NORMAL;
+                requestedRam = Math.min(3072, maxRam);
+                resolution = 85;
+                vsync = true;
+                fsr = "1"; // 25% FSR
+                altSurface = true;
+                presetName = "med";
                 toastMsg = "6GB Phone Preset Applied: " + requestedRam + " MB RAM, 85% Res, 25% FSR, Balanced Mode";
-            } else {
+            } else { // 8GB+ Phone
+                mode = PerformanceMode.MAXIMUM;
+                requestedRam = Math.max(4096, Math.min(highRam, maxRam));
+                resolution = 100;
+                vsync = true;
+                fsr = "0"; // Native / Disabled
+                altSurface = true;
+                presetName = "high";
                 toastMsg = "8GB+ Phone Preset Applied: " + requestedRam + " MB RAM, 100% Native Res, Native Quality, Maximum Mode";
             }
 

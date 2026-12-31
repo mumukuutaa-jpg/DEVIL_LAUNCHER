@@ -1,4 +1,4 @@
-name: Build DEVIL-LAUNCHER-1.0.8 APK
+name: Build DEVIL-LAUNCHER-1.0.7 APK
 
 on:
   push:
@@ -204,7 +204,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app_pojavlauncher:testReleaseUnitTest --no-daemon --console=plain --stacktrace
 
-      - name: Build release APK (DEVIL-LAUNCHER-1.0.8.apk)
+      - name: Build release APK (fixed-v1.0.7-release.apk)
         id: gradle_build
         run: |
           chmod +x gradlew
@@ -264,7 +264,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.8-build-reports
+          name: DEVIL-LAUNCHER-1.0.7-build-reports
           path: |
             /tmp/gradle_build.log
             /tmp/gradle_lint.log
@@ -274,10 +274,10 @@ jobs:
 
       - name: Verify APK output, package ID & bundled LWJGL/renderer binaries
         run: |
-          APK_PATH="app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.8.apk"
+          APK_PATH="app_pojavlauncher/build/outputs/apk/release/fixed-v1.0.7-release.apk"
           if [ ! -f "$APK_PATH" ]; then
-            FOUND=$(find app_pojavlauncher/build/outputs/apk/release -name "*.apk" | head -n 1)
-            cp "$FOUND" "$APK_PATH"
+            echo "::error::Expected release APK not found: $APK_PATH"
+            exit 1
           fi
           ls -lh "$APK_PATH"
           sha256sum "$APK_PATH"
@@ -285,6 +285,10 @@ jobs:
           AAPT2="${ANDROID_HOME}/build-tools/34.0.0/aapt2"
           PKG_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^package:')"
           LABEL_LINE="$("$AAPT2" dump badging "$APK_PATH" | grep '^application-label:')"
+          if "$AAPT2" dump badging "$APK_PATH" | grep -q '^application-debuggable'; then
+            echo "::error::Release APK is debuggable"
+            exit 1
+          fi
           echo "$PKG_LINE"
           echo "$LABEL_LINE"
           echo "::notice::APK badging: $PKG_LINE | $LABEL_LINE"
@@ -292,13 +296,13 @@ jobs:
             echo "::error::Expected applicationId com.devillauncher.pro, got: $PKG_LINE"
             exit 1
           fi
-          if ! echo "$PKG_LINE" | grep -q "versionCode='10010011' versionName='1.0.8'"; then
-            echo "::error::Expected version 1.0.8 (10010011), got: $PKG_LINE"
+          if ! echo "$PKG_LINE" | grep -q "versionCode='10010010' versionName='1.0.7'"; then
+            echo "::error::Expected version 1.0.7 (10010010), got: $PKG_LINE"
             exit 1
           fi
           python3 - <<'PY'
           import os, sys, zipfile
-          apk = "app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.8.apk"
+          apk = "app_pojavlauncher/build/outputs/apk/release/fixed-v1.0.7-release.apk"
           required = [
               "lib/arm64-v8a/libpojavexec.so",
               "lib/arm64-v8a/libmobileglues.so",
@@ -344,11 +348,11 @@ jobs:
                   sys.exit(1)
           PY
 
-      - name: Upload DEVIL-LAUNCHER-1.0.8.apk artifact
+      - name: Upload fixed-v1.0.7-release.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DEVIL-LAUNCHER-1.0.8
-          path: app_pojavlauncher/build/outputs/apk/release/DEVIL-LAUNCHER-1.0.8.apk
+          name: fixed-v1.0.7-release
+          path: app_pojavlauncher/build/outputs/apk/release/fixed-v1.0.7-release.apk
           if-no-files-found: error
           retention-days: 30
           

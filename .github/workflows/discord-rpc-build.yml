@@ -3,10 +3,7 @@ name: Discord RPC build
 # Compiles the Discord Rich Presence integration on its own branch. Nothing here
 # touches main: the workflow only ever runs for arena/ae3288ae-devil-launcher.
 #
-# The debug variant is not used because it appends ".debug" to the application
-# id and google-services.json only declares com.devillauncher.pro; the release
-# variant is signed with the keystore that is already committed to the repo, so
-# it needs no secrets.
+# The app exposes only the release variant, signed with its configured keystore.
 on:
   workflow_dispatch:
   push:

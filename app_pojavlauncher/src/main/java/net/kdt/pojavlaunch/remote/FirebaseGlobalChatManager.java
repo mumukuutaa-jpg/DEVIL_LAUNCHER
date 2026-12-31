@@ -43,7 +43,7 @@ public final class FirebaseGlobalChatManager {
     private static final String NODE_USERS = "users";
     private static final String TAG = "DevilGlobalChat";
     public static final int MAX_MESSAGE_LENGTH = 250;
-    public static final long SEND_COOLDOWN_MS = 2500L;
+    public static final long SEND_COOLDOWN_MS = 2000L;
     private static final int MAX_LIVE_MESSAGES = 80;
     public static final String DEFAULT_NAME_COLOR = "#FFFFFF";
 
@@ -104,19 +104,6 @@ public final class FirebaseGlobalChatManager {
     public static void sendMessage(@NonNull FirebaseSocialManager.Identity self,
                                    @Nullable String rawText,
                                    @NonNull SimpleCallback callback) {
-        sendMessageInternal(self, rawText, callback, true);
-    }
-
-    /** Overlay avoids a separate color lookup listener that could outlive a closed drawer. */
-    public static void sendMessageInGame(@NonNull FirebaseSocialManager.Identity self,
-                                         @Nullable String rawText,
-                                         @NonNull SimpleCallback callback) {
-        sendMessageInternal(self, rawText, callback, false);
-    }
-
-    private static void sendMessageInternal(@NonNull FirebaseSocialManager.Identity self,
-                                            @Nullable String rawText,
-                                            @NonNull SimpleCallback callback, boolean loadColor) {
         final String text = trimMessage(rawText);
         if (TextUtils.isEmpty(text)) {
             callback.onError("Type a message first.");
@@ -127,12 +114,7 @@ public final class FirebaseGlobalChatManager {
             return;
         }
 
-        android.content.Context app = net.kdt.pojavlaunch.PojavApplication.getInstance();
-        if (app == null || !net.kdt.pojavlaunch.ingamechat.GlobalRateLimit.tryAcquire(app, self.uid)) {
-            callback.onError("Please wait 2.5 seconds between global messages.");
-            return;
-        }
-        ColorCallback send = colorHex -> {
+        resolveNameColor(self.uid, colorHex -> {
             DatabaseReference ref = db().getReference(NODE_GLOBAL_CHAT).child(NODE_MESSAGES);
             String key = ref.push().getKey();
             if (TextUtils.isEmpty(key)) {
@@ -156,9 +138,7 @@ public final class FirebaseGlobalChatManager {
                     callback.onError(readable(error));
                 }
             });
-        };
-        if (loadColor) resolveNameColor(self.uid, send);
-        else send.onColor(DEFAULT_NAME_COLOR);
+        });
     }
 
     /** Live subscription to the latest global messages. */

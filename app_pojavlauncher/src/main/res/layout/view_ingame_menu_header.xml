@@ -70,30 +70,6 @@
         android:textColor="#8A909C"
         android:textSize="10.5sp" />
 
-    <LinearLayout android:id="@+id/igm_social_actions" android:layout_width="match_parent"
-        android:layout_height="56dp" android:layout_marginTop="12dp" android:orientation="horizontal">
-        <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:layout_marginEnd="4dp">
-            <TextView android:id="@+id/ig_chat_button" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:background="@drawable/ingame_chat_panel" android:gravity="center" android:text="Chats"
-                android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp"
-                android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/ig_chat_unread_dot" android:layout_width="9dp" android:layout_height="9dp"
-                android:layout_gravity="top|end" android:layout_margin="5dp"
-                android:background="@drawable/ingame_chat_badge" android:visibility="gone"
-                android:contentDescription="Unread friends or groups messages" />
-        </FrameLayout>
-        <LinearLayout android:id="@+id/ig_record_locked" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="match_parent" android:layout_marginStart="4dp" android:orientation="vertical"
-            android:gravity="center" android:background="@drawable/ingame_chat_panel"
-            android:clickable="true" android:focusable="true" android:contentDescription="Recording locked. Plus, coming soon">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="🔒 Recording" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="PLUS • COMING SOON" android:textColor="#FF758D" android:textSize="8sp" />
-        </LinearLayout>
-    </LinearLayout>
-
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"

@@ -280,6 +280,16 @@ public class MinecraftDownloader {
         if(files.length()==0)throw new IOException("Native extraction produced no files");o.put("files",files);Tools.write(nativeManifest(target).getAbsolutePath(),o.toString());
     }
 
+    /** An archive with no checksum must at least have a readable ZIP directory. */
+    private static boolean isUsableUnverifiedFile(File file, boolean library) {
+        if (!file.isFile() || !file.canRead() || file.length() == 0) return false;
+        if (!library) return true;
+        String name = file.getName().toLowerCase(java.util.Locale.ROOT);
+        if (!name.endsWith(".jar") && !name.endsWith(".zip") && !name.endsWith(".aar")) return true;
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(file)) { return zip.size() > 0; }
+        catch (IOException e) { Log.w("MinecraftDownloader", "Discarding invalid library archive " + file, e); return false; }
+    }
+
     private void extractNatives(String versionName) throws IOException {
         if(mDeclaredNatives.isEmpty()) return;
         int totalCount=mDeclaredNatives.size();
@@ -291,22 +301,28 @@ public class MinecraftDownloader {
         File parent=targetDirectory.getParentFile();FileUtils.ensureDirectory(parent);
         File tempDirectory=new File(parent,"."+versionName+".extracting");
         File backupDirectory=new File(parent,"."+versionName+".backup");
+        // Recover a previously interrupted replacement before clearing stale staging.
+        if (!targetDirectory.exists() && backupDirectory.exists() && !backupDirectory.renameTo(targetDirectory))
+            throw new IOException("Could not restore previous native cache: " + backupDirectory);
         org.apache.commons.io.FileUtils.deleteDirectory(tempDirectory);FileUtils.ensureDirectory(tempDirectory);
+        boolean replacingTarget = false;
         try{
             NativesExtractor extractor=new NativesExtractor(tempDirectory);int count=0;
             for(File source:mDeclaredNatives){extractor.extractFromAar(source);count++;ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT,count*100/totalCount,R.string.newdl_extracting_native_libraries,count,totalCount);}
             writeNativeManifest(tempDirectory,versionName);
             org.apache.commons.io.FileUtils.deleteDirectory(backupDirectory);
             if(targetDirectory.exists()&&!targetDirectory.renameTo(backupDirectory))throw new IOException("Could not stage old native cache");
+            replacingTarget = true;
             if(!tempDirectory.renameTo(targetDirectory)){
                 org.apache.commons.io.FileUtils.copyDirectory(tempDirectory,targetDirectory);org.apache.commons.io.FileUtils.deleteDirectory(tempDirectory);
             }
-            org.apache.commons.io.FileUtils.deleteDirectory(backupDirectory);
+            try { org.apache.commons.io.FileUtils.deleteDirectory(backupDirectory); }
+            catch (IOException cleanup) { Log.w("NativeCache", "Could not remove old native backup", cleanup); }
         }catch(Throwable error){
             org.apache.commons.io.FileUtils.deleteDirectory(tempDirectory);
-            if(backupDirectory.exists()){
-                org.apache.commons.io.FileUtils.deleteDirectory(targetDirectory);
-                backupDirectory.renameTo(targetDirectory);
+            if(replacingTarget && targetDirectory.exists()) org.apache.commons.io.FileUtils.deleteDirectory(targetDirectory);
+            if(backupDirectory.exists() && !backupDirectory.renameTo(targetDirectory)) {
+                Log.e("NativeCache", "Could not restore native cache backup: " + backupDirectory);
             }
             if(error instanceof IOException)throw(IOException)error;throw new IOException("Native extraction cache update failed",error);
         }
@@ -836,8 +852,13 @@ public class MinecraftDownloader {
             }else {
                 mTargetSha1 = null; // Nullify SHA1 as DownloadUtils.ensureSha1 only checks for null,
                                     // not for string validity
-                if(mTargetPath.exists()) finishWithoutDownloading();
-                else downloadFile();
+                if (isUsableUnverifiedFile(mTargetPath, mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_LIBRARIES)) {
+                    finishWithoutDownloading();
+                } else {
+                    // Delete old preallocated/partial files so ensureSha1(null) will fetch them.
+                    if (mTargetPath.exists() && !mTargetPath.delete()) throw new IOException("Cannot replace invalid file: " + mTargetPath);
+                    downloadFile();
+                }
             }
         }
         
@@ -856,6 +877,11 @@ public class MinecraftDownloader {
                 DownloadUtils.ensureSha1(mTargetPath, mTargetSha1, () -> {
                     DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, mTargetPath,
                             getLocalBuffer(), this);
+                    if (mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_LIBRARIES
+                            && !isUsableUnverifiedFile(mTargetPath, true)) {
+                        mTargetPath.delete();
+                        throw new IOException("Downloaded library is corrupt: " + mTargetPath);
+                    }
                     return null;
                 });
             }catch (Exception e) {

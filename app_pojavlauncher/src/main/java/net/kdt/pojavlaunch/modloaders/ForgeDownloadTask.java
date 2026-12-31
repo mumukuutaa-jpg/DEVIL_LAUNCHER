@@ -32,10 +32,12 @@ public class ForgeDownloadTask implements Runnable, Tools.DownloaderFeedback {
     }
     @Override
     public void run() {
-        if(determineDownloadUrl()) {
-            downloadForge();
-        }
-        ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
+        try {
+            if (determineDownloadUrl()) downloadForge();
+        } catch (Exception e) {
+            android.util.Log.e("ModloaderInstall", "Installer setup failed", e);
+            mListener.onDownloadError(e);
+        } finally { ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK); }
     }
 
     @Override
@@ -47,15 +49,21 @@ public class ForgeDownloadTask implements Runnable, Tools.DownloaderFeedback {
         mProgressWrapper = new net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper(R.string.forge_dl_progress, ProgressLayout.INSTALL_MODPACK);
         mProgressWrapper.extraString = mFullVersion;
         ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.forge_dl_progress, mFullVersion);
+        File destinationFile = null;
         try {
-            File destinationFile = new File(Tools.DIR_CACHE, "forge-installer.jar");
-            byte[] buffer = new byte[8192];
-            DownloadUtils.downloadFileMonitored(mDownloadUrl, destinationFile, buffer, this);
+            net.kdt.pojavlaunch.utils.FileUtils.ensureDirectory(Tools.DIR_CACHE);
+            destinationFile = File.createTempFile("forge-installer-", ".jar", Tools.DIR_CACHE);
+            DownloadUtils.downloadFileMonitored(mDownloadUrl, destinationFile, new byte[8192], this);
+            InstallerArchive.validate(destinationFile);
             mListener.onDownloadFinished(destinationFile);
-        }catch (FileNotFoundException e) {
+            destinationFile = null; // retained for the installer activity
+        } catch (FileNotFoundException e) {
             mListener.onDataNotAvailable();
-        } catch (IOException e) {
+        } catch (Exception e) {
+            android.util.Log.e("ModloaderInstall", "Installer download failed", e);
             mListener.onDownloadError(e);
+        } finally {
+            if (destinationFile != null) destinationFile.delete();
         }
     }
 
@@ -79,7 +87,7 @@ public class ForgeDownloadTask implements Runnable, Tools.DownloaderFeedback {
         if(forgeVersions == null) return false;
         String versionStart = mGameVersion+"-"+mLoaderVersion;
         for(String versionName : forgeVersions) {
-            if(!versionName.startsWith(versionStart)) continue;
+            if (!versionName.equals(versionStart) && !versionName.startsWith(versionStart + "-")) continue;
             mFullVersion = versionName;
             mDownloadUrl = ForgeUtils.getInstallerUrl(mFullVersion);
             return true;

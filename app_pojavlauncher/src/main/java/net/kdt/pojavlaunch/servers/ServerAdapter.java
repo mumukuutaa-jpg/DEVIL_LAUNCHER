@@ -89,7 +89,18 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         else h.icon.setImageResource(item != null && item.logoRes != 0
                 ? item.logoRes : R.drawable.ic_server_leaf);
 
-        SmpStatusCard.bind(e, h.players, h.ping);
+        if (e.online && e.playersOnline >= 0) {
+            h.players.setVisibility(View.VISIBLE);
+            net.kdt.pojavlaunch.UiMotion.countUp(h.players, e.playersOnline, 750, "\u25cf ", " online");
+        } else h.players.setVisibility(View.GONE);
+
+        if (e.online && e.pingMs >= 0) {
+            h.ping.setText(e.pingMs + " ms");
+            h.ping.setTextColor(pingColor(e.pingMs));
+        } else {
+            h.ping.setText(e.lastPingEpoch > 0 ? "Offline" : "Connecting…");
+            h.ping.setTextColor(0xFFFFD166);
+        }
 
         if (e.versionName != null && !e.versionName.isEmpty()) {
             h.version.setVisibility(View.VISIBLE);
@@ -153,6 +164,12 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         v.setTranslationY(10f);
         v.animate().alpha(1f).translationY(0f).setStartDelay(delay)
                 .setInterpolator(new DecelerateInterpolator()).setDuration(300).start();
+    }
+
+    private static int pingColor(long ping) {
+        if (ping < 120) return 0xFFB6F5C6;
+        if (ping < 260) return 0xFFFFE28A;
+        return 0xFFFFB3B3;
     }
 
     /** Light sweep travelling across the artwork, restarted every few seconds. */

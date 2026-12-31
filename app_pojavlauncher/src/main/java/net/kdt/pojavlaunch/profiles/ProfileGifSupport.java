@@ -144,7 +144,6 @@ public final class ProfileGifSupport {
             builder.sampleSize(computeGifSampleSize(data));
             GifDrawable drawable = builder.build();
             drawable.setLoopCount(0); // loop forever while the profile is on screen
-            if (!isAutoplayEnabled()) drawable.stop();
             return drawable;
         } catch (Exception | OutOfMemoryError e) {
             Log.w(TAG, "GifDrawable build failed (" + data.length + " bytes)", e);
@@ -297,32 +296,10 @@ public final class ProfileGifSupport {
      * - never starts a recycled drawable.
      * Call right after binding a drawable to an ImageView.
      */
-    public static final String PREF_GIF_AUTOPLAY = "pref_gif_autoplay";
-
-    public static boolean isAutoplayEnabled() {
-        android.content.Context app = net.kdt.pojavlaunch.PojavApplication.getInstance();
-        return app == null || app.getSharedPreferences("devillauncher_settings", android.content.Context.MODE_PRIVATE)
-                .getBoolean(PREF_GIF_AUTOPLAY, true);
-    }
-
     public static void resumeDrawable(@Nullable Drawable drawable) {
         if (drawable instanceof GifDrawable) {
             GifDrawable gif = (GifDrawable) drawable;
-            if (gif.isRecycled()) return;
-            if (isAutoplayEnabled()) { if (!gif.isRunning()) gif.start(); }
-            else if (gif.isRunning()) gif.stop();
-        }
-    }
-
-    /** Apply a changed preference to launcher views already visible on screen. */
-    public static void refreshVisibleGifViews(@Nullable android.view.View view) {
-        if (view == null) return;
-        resumeDrawable(view.getBackground());
-        if (view instanceof android.widget.ImageView)
-            resumeDrawable(((android.widget.ImageView) view).getDrawable());
-        if (view instanceof android.view.ViewGroup) {
-            android.view.ViewGroup group = (android.view.ViewGroup) view;
-            for (int i=0; i<group.getChildCount(); i++) refreshVisibleGifViews(group.getChildAt(i));
+            if (!gif.isRecycled() && !gif.isRunning()) gif.start();
         }
     }
 

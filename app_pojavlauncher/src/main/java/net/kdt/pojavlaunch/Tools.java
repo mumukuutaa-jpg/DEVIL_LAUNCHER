@@ -868,7 +868,7 @@ public final class Tools {
 
     public static String[] getMinecraftJVMArgs(String versionName, File gameDir) {
         JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionName, true);
-        if (versionInfo.arguments == null || versionInfo.arguments.jvm == null)
+        if (versionInfo == null || versionInfo.arguments == null || versionInfo.arguments.jvm == null)
             return new String[0];
 
         Map<String, String> varArgMap = new ArrayMap<>();
@@ -974,7 +974,7 @@ public final class Tools {
         varArgMap.put("version_type", versionInfo.type);
 
         List<String> minecraftArgs = new ArrayList<>();
-        if (versionInfo.arguments != null) {
+        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
             // Support Minecraft 1.13+
             for (Object arg : versionInfo.arguments.game) {
                 if (arg instanceof String) {
@@ -1842,9 +1842,8 @@ public final class Tools {
         String runtime = LauncherPreferences.PREF_DEFAULT_RUNTIME;
         String profileRuntime = getRuntimeName(minecraftProfile.javaDir);
         if(profileRuntime != null) {
-            if(MultiRTUtils.forceReread(profileRuntime).versionString != null) {
-                runtime = profileRuntime;
-            }
+            Runtime selected = MultiRTUtils.forceReread(profileRuntime);
+            if (selected != null && selected.versionString != null) runtime = profileRuntime;
         }
         return runtime;
     }
@@ -1856,10 +1855,10 @@ public final class Tools {
     public static @NonNull String pickRuntime(MinecraftProfile minecraftProfile, int targetJavaVersion) {
         String runtime = getSelectedRuntime(minecraftProfile);
         String profileRuntime = getRuntimeName(minecraftProfile.javaDir);
-        Runtime pickedRuntime = MultiRTUtils.read(runtime);
-        if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+        Runtime pickedRuntime = runtime == null ? null : MultiRTUtils.read(runtime);
+        if(runtime == null || pickedRuntime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
-            if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
+            if(preferredRuntime == null) throw new RuntimeException("No compatible Java runtime installed. This Minecraft version requires Java " + targetJavaVersion + ".");
             if(profileRuntime != null) minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX+preferredRuntime;
             runtime = preferredRuntime;
         }

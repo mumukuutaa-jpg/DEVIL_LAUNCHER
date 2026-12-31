@@ -99,10 +99,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private LoggerView loggerView;
     /** Phase 8: left-side mini boot log (auto-hides on the first presented frame). */
     private net.kdt.pojavlaunch.launch.BootLogOverlay mBootLog;
-    private net.kdt.pojavlaunch.ingamechat.InGameChatOverlay mInGameChat;
     private DrawerLayout drawerLayout;
     private ListView navDrawer;
-    private View mInGameMenuActions;
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
@@ -281,7 +279,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void initLayout(int resId) {
         setContentView(resId);
         bindValues();
-        mInGameChat = new net.kdt.pojavlaunch.ingamechat.InGameChatOverlay(this, mLaunchAccountName);
         // Shortcut-booted launches land on the Game Launch Logs screen first;
         // the normal game start continues right behind it.
         if (getIntent().getBooleanExtra(EXTRA_AUTO_SHOW_LOGS, false)) {
@@ -360,11 +357,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Type a key the on-screen pad lacks",
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
-                            "Resource packs & shaders without leaving"
+                            "Resource packs & shaders without leaving",
+                            "🔒 Coming Soon 🔜"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
-                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs
+                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
+                            R.drawable.ic_igm_lock
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -377,6 +376,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
+                    case 6: if (net.kdt.pojavlaunch.recorder.RecorderAvailability.isAvailable())
+                                net.kdt.pojavlaunch.recorder.RecorderManager.toggle(this);
+                            break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -509,7 +511,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
-        if (mInGameChat != null) mInGameChat.close();
         mPlayForeground = false;
         if (mPlayTimeRecorder != null) mPlayTimeRecorder.pause();
         // Capture only while this window can display its watermark.
@@ -560,7 +561,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
-        if (mInGameChat != null) mInGameChat.close();
         if (mPlayTimeRecorder != null) mPlayTimeRecorder.pause();
         super.onDestroy();
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
@@ -1123,27 +1123,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 t.setText(name);
                 sub.setText(ver.isEmpty() ? "in game" : ver + "  ·  running");
                 if (dot != null) dot.setSelected(true);
-                mInGameMenuActions = header.findViewById(R.id.igm_social_actions);
-                View chatAction = header.findViewById(R.id.ig_chat_button);
-                View recordAction = header.findViewById(R.id.ig_record_locked);
-                chatAction.setOnClickListener(v -> {
-                    if (isInEditor || mInGameChat == null) return;
-                    drawerLayout.closeDrawers();
-                    mInGameChat.open();
-                });
-                recordAction.setOnClickListener(v -> {
-                    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
-                            .setTitle("DEVIL Launcher Plus")
-                            .setMessage("Recording is coming soon in DEVIL Launcher Plus")
-                            .setPositiveButton("OK", null).create();
-                    dialog.setOnShowListener(ignored -> {
-                        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(R.drawable.ingame_chat_panel);
-                        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFDC143C);
-                    });
-                    dialog.show();
-                });
                 navDrawer.addHeaderView(header, null, false);
-                if (mInGameChat != null) mInGameChat.setMenuHeader(header);
             }
             drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
                 @Override public void onDrawerSlide(View drawerView, float slideOffset) {
@@ -1166,13 +1146,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private void openCustomControls() {
         if(ingameControlsEditorListener == null || ingameControlsEditorArrayAdapter == null) return;
 
-        if (mInGameChat != null) mInGameChat.setEditorMode(true);
         mControlLayout.setModifiable(true);
         navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
         navDrawer.setOnItemClickListener(ingameControlsEditorListener);
         mDrawerPullButton.setVisibility(View.VISIBLE);
         isInEditor = true;
-        if (mInGameMenuActions != null) mInGameMenuActions.setVisibility(View.GONE);
         setDrawerKicker("CONTROL EDITOR");
     }
 
@@ -1229,13 +1207,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (mInGameChat != null && mInGameChat.isOpen()) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                if (event.getAction() == KeyEvent.ACTION_UP) mInGameChat.close();
-                return true;
-            }
-            return super.dispatchKeyEvent(event);
-        }
         if(isInEditor) {
             if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
                 if(event.getAction() == KeyEvent.ACTION_DOWN) mControlLayout.askToExit(this);
@@ -1349,8 +1320,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         navDrawer.setAdapter(gameActionArrayAdapter);
         navDrawer.setOnItemClickListener(gameActionClickListener);
         isInEditor = false;
-        if (mInGameChat != null) mInGameChat.setEditorMode(false);
-        if (mInGameMenuActions != null) mInGameMenuActions.setVisibility(View.VISIBLE);
         setDrawerKicker("GAME MENU");
     }
 

@@ -1315,7 +1315,8 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
                 if (loader == LDR_FORGE) {
                     ForgeUtils.addAutoInstallArgs(intent, downloadedFile, true);
                 } else if (loader == LDR_NEOFORGE) {
-                    intent.putExtra("javaArgs", "-jar " + downloadedFile.getAbsolutePath() + " --install-client");
+                    intent.putStringArrayListExtra(net.kdt.pojavlaunch.modloaders.InstallerArguments.EXTRA_ARGUMENTS,
+                            net.kdt.pojavlaunch.modloaders.InstallerArguments.of("-jar", downloadedFile.getAbsolutePath(), "--install-client"));
                     intent.putExtra("openLogOutput", true);
                 } else {
                     OptiFineUtils.addAutoInstallArgs(intent, downloadedFile);

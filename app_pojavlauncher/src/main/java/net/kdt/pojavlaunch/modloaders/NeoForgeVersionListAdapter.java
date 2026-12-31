@@ -23,7 +23,9 @@ public class NeoForgeVersionListAdapter extends BaseExpandableListAdapter implem
         mGameVersions = new ArrayList<>();
         mNeoForgeVersions = new ArrayList<>();
         for(String version : neoforgeVersions) {
+            if (version == null) continue;
             String[] parts = version.split("\\.");
+            if (parts.length < 2) continue;
             String gameVersion;
             try {
                 if (Integer.parseInt(parts[1]) < 25) { // Actual logic for normal mcvers

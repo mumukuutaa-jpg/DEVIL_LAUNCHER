@@ -1,17 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="StartupIntroTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:soundEffectsEnabled">false</item>
-        <item name="android:windowBackground">#000000</item>
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#DC143C</item>
-        <item name="android:windowAnimationStyle">@null</item>
-    </style>
     <!-- ── Default (Dark) ───────────────────────────────────── -->
     <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
-        <item name="android:soundEffectsEnabled">false</item>
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -32,7 +23,7 @@
         <item name="bgMainDrawable">@drawable/bg_premium_cosmic_gradient</item>
         <item name="android:windowBackground">@drawable/bg_premium_cosmic_gradient</item>
         <!-- DEVIL LAUNCHER PRO Material 3 palette (obsidian + crimson). -->
-        <item name="colorPrimary">#DC143C</item>
+        <item name="colorPrimary">#E50914</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryContainer">#8F0610</item>
         <item name="colorOnPrimaryContainer">#FFFFFF</item>
@@ -42,7 +33,7 @@
         <item name="colorOnSecondaryContainer">#FFFFFF</item>
         <item name="colorTertiary">#C4B1B6</item>
         <item name="colorOnTertiary">#0E080A</item>
-        <item name="colorAccent">#DC143C</item>
+        <item name="colorAccent">#E50914</item>
         <item name="colorOnSurface">@color/text_primary_white</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
         <item name="colorSurface">#140B0E</item>

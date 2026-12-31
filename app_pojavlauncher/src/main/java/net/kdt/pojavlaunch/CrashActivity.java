@@ -38,7 +38,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.lang.ref.WeakReference;
 
 /** Landscape crash mission-control: local diagnosis, fixes, raw log and mclo.gs sharing. */
 public class CrashActivity extends AppCompatActivity {
@@ -85,7 +84,6 @@ public class CrashActivity extends AppCompatActivity {
         findViewById(R.id.btn_home).setOnClickListener(v -> goHome());
         mUploadBtn.setOnClickListener(v -> analyseUploadAndShare());
         findViewById(R.id.btn_copy_log).setOnClickListener(v -> copyLog());
-        findViewById(R.id.btn_copy_report).setOnClickListener(v -> copyText(buildLocalReport(), "Report copied"));
         findViewById(R.id.btn_copy_url).setOnClickListener(v ->
                 copyText(mResultUrl.getText().toString(), "Link copied"));
         findViewById(R.id.btn_share_url).setOnClickListener(v -> shareCrashLink());
@@ -124,7 +122,7 @@ public class CrashActivity extends AppCompatActivity {
         } else {
             mLogView.setText("No crash log was found.");
         }
-        mAnalysis = net.kdt.pojavlaunch.utils.SmartCrashParser.parse(mFullLog, mExitCode);
+        mAnalysis = CrashAnalyzer.analyse(mFullLog, mExitCode);
         renderAnalysis();
     }
 
@@ -272,9 +270,6 @@ public class CrashActivity extends AppCompatActivity {
             dialog.dismiss();
             showRawLog();
         });
-        dialog.findViewById(R.id.doctor_copy_report).setOnClickListener(v ->
-                copyText(buildLocalReport() + "\n\nSmart Crash Doctor\nCause: " + result.rootCause
-                        + "\nQuick fix: " + result.quickFix, "Report copied"));
         dialog.findViewById(R.id.doctor_close).setOnClickListener(v -> dialog.dismiss());
         dialog.show();
         if (window != null) {
@@ -301,33 +296,25 @@ public class CrashActivity extends AppCompatActivity {
         mUploadBtn.setText("ANALYSING…");
         mLoading.setVisibility(View.VISIBLE);
         mUploadResultCard.setVisibility(View.GONE);
-        final String log = mFullLog;
-        final int exitCode = mExitCode;
-        final WeakReference<CrashActivity> host = new WeakReference<>(this);
-        final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             try {
-                UploadResult result = uploadToMclogs(log, exitCode);
-                main.post(() -> {
-                    CrashActivity activity = host.get();
-                    if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-                    activity.resetUploadUi();
+                UploadResult result = uploadToMclogs(mFullLog, mExitCode);
+                if (result != null && result.insight != null && !result.insight.isEmpty()) {
+                    mAnalysis.suggestions.add(0, "mclo.gs insight: " + result.insight);
+                }
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    resetUploadUi();
                     if (result != null && result.url != null) {
-                        if (result.insight != null && !result.insight.isEmpty()) {
-                            activity.mAnalysis.suggestions.add(0, "mclo.gs insight: " + result.insight);
-                        }
-                        activity.renderAnalysis();
-                        activity.mResultUrl.setText(result.url);
-                        activity.mUploadResultCard.setVisibility(View.VISIBLE);
-                        activity.shareText(activity.buildShareText(result.url), "Share crash analysis");
-                    } else Toast.makeText(activity, "Upload failed. Check your connection.", Toast.LENGTH_LONG).show();
+                        renderAnalysis();
+                        mResultUrl.setText(result.url);
+                        mUploadResultCard.setVisibility(View.VISIBLE);
+                        shareText(buildShareText(result.url), "Share crash analysis");
+                    } else Toast.makeText(this, "Upload failed. Check your connection.", Toast.LENGTH_LONG).show();
                 });
             } catch (Exception e) {
-                main.post(() -> {
-                    CrashActivity activity = host.get();
-                    if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-                    activity.resetUploadUi();
-                    Toast.makeText(activity, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    resetUploadUi();
+                    Toast.makeText(this, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
             }
         }, "CrashAnalysisUpload").start();
@@ -419,11 +406,6 @@ public class CrashActivity extends AppCompatActivity {
         reader.close();
         if (response.length() == 0) return new JSONObject();
         return new JSONObject(response.toString());
-    }
-
-    /** Copies the local diagnosis, not the raw log, which can contain personal data. */
-    private String buildLocalReport() {
-        return net.kdt.pojavlaunch.utils.SmartCrashParser.formatReport(mAnalysis, mExitCode);
     }
 
     private void copyLog() {

@@ -237,6 +237,7 @@ public class PojavApplication extends Application {
 			// inside the service was. Register it in the launcher process only; the
 			// game process does not own download notifications.
 			if (isLauncherProcess) {
+                net.kdt.pojavlaunch.sound.LauncherClickSound.install(this);
 				net.kdt.pojavlaunch.progresskeeper.ProgressKeeper.addTaskCountListener(
 						new net.kdt.pojavlaunch.services.ProgressServiceKeeper(this), false);
 			}

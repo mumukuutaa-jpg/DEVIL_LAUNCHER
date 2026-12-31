@@ -97,7 +97,6 @@ public final class StartupUpdateChecker {
     }
 
     private void showIfNeeded(JSONObject data) {
-        data = ReleaseChannel.fromContext(activity).select(data);
         // The old admin schema remains readable; new keys take precedence.
         String latest = string(data, "latestVersion", string(data, "version", ""));
         String minimum = string(data, "minVersion", "");

@@ -18,6 +18,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.sound.CsSoundPlayer;
 
 /**
  * Devil Launcher Pro — first-launch thank-you popup.
@@ -121,6 +122,10 @@ public final class PlusWelcomeDialog extends DialogFragment {
                         .start();
             }
         }
+
+        // The welcome chime plays as the card lands (a no-op until the sound
+        // file is dropped into res/raw/cs_plus_welcome.*).
+        CsSoundPlayer.playWelcome(requireContext());
 
         View cancel = view.findViewById(R.id.plus_welcome_btn_cancel);
         if (cancel != null) {

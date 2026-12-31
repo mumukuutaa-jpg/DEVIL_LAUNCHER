@@ -108,7 +108,8 @@ public class NeoForgeInstallFragment extends ModVersionListFragment<List<String>
     public void onDownloadFinished(Context context, File downloadedFile) {
         Intent modInstallerStartIntent = new Intent(context, JavaGUILauncherActivity.class);
         modInstallerStartIntent
-                .putExtra("javaArgs", "-jar "+downloadedFile.getAbsolutePath()+" --install-client")
+                .putStringArrayListExtra(net.kdt.pojavlaunch.modloaders.InstallerArguments.EXTRA_ARGUMENTS,
+                        net.kdt.pojavlaunch.modloaders.InstallerArguments.of("-jar", downloadedFile.getAbsolutePath(), "--install-client"))
                 .putExtra("openLogOutput", true);
         context.startActivity(modInstallerStartIntent);
     }
