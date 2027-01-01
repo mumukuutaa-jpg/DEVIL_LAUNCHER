@@ -19,9 +19,10 @@ public class FileUtils {
      * @return the file's name
      */
     public static String getFileName(String pathOrUrl) {
+        if (pathOrUrl == null) return null;
         int lastSlashIndex = pathOrUrl.lastIndexOf('/');
-        if(lastSlashIndex == -1) return null;
-        return pathOrUrl.substring(lastSlashIndex);
+        if (lastSlashIndex == -1 || lastSlashIndex == pathOrUrl.length() - 1) return null;
+        return pathOrUrl.substring(lastSlashIndex + 1);
     }
 
     /**
@@ -64,10 +65,11 @@ public class FileUtils {
      * @throws IOException when the checks fail
      */
     public static void ensureDirectory(File targetFile) throws IOException{
+        if(targetFile == null) throw new IOException("Target directory is unavailable");
         if(targetFile.isFile()) throw new IOException("Target directory is a file");
         if(targetFile.exists()) {
             if(!targetFile.canWrite()) throw new IOException("Target directory is not writable");
-        }else if(!targetFile.mkdirs()) throw new IOException("Unable to create target directory");
+        }else if(!targetFile.mkdirs() && !targetFile.isDirectory()) throw new IOException("Unable to create target directory: " + targetFile);
     }
 
     /**

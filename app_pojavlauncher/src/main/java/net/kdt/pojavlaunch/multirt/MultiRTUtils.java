@@ -156,6 +156,7 @@ public class MultiRTUtils {
     }
 
     public static File getRuntimeHome(String name) {
+        if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("No Java runtime selected. Install or select a runtime in settings.");
         File dest = new File(RUNTIME_FOLDER, name);
         Log.i("MiltiRTUitls", "Dest exists? "+dest.exists());
         if((!dest.exists()) || MultiRTUtils.forceReread(name).versionString == null) throw new RuntimeException("Selected runtime is broken!");
@@ -190,8 +191,9 @@ public class MultiRTUtils {
             }else{
                 returnRuntime =  new Runtime(name);
             }
-        }catch(IOException e) {
-            returnRuntime =  new Runtime(name);
+        } catch (IOException | RuntimeException e) {
+            Log.w("MultiRTUtils", "Invalid Java runtime metadata for " + name, e);
+            returnRuntime = new Runtime(name);
         }
         sCache.put(name, returnRuntime);
         return returnRuntime;

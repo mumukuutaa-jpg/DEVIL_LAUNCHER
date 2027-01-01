@@ -80,6 +80,7 @@ public class GlobalChatFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        mSending = false;
         mIdentity = FirebaseSocialManager.resolveIdentity(requireContext());
         FirebaseSocialManager.registerSelf(requireContext(), mIdentity, null);
 
@@ -115,11 +116,12 @@ public class GlobalChatFragment extends Fragment {
 
         setStatus("Connecting to global chat…");
         updateCooldownUi();
+        if (remainingCooldownMs() > 0) mHandler.post(mCooldownTicker);
 
         mSession = new FirebaseGlobalChatManager.Session(new FirebaseGlobalChatManager.MessageListListener() {
             @Override
             public void onMessages(@NonNull List<FirebaseGlobalChatManager.GlobalMessage> messages) {
-                if (!isAdded()) return;
+                if (!isAdded() || getView() != view || mAdapter == null) return;
                 int prev = mLastCount;
                 mMessages.clear();
                 mMessages.addAll(messages);
@@ -135,7 +137,7 @@ public class GlobalChatFragment extends Fragment {
 
             @Override
             public void onError(@NonNull String message) {
-                if (!isAdded()) return;
+                if (!isAdded() || getView() != view) return;
                 setStatus("Connection issue");
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             }
@@ -144,7 +146,7 @@ public class GlobalChatFragment extends Fragment {
     }
 
     private void sendCurrentMessage() {
-        if (!isAdded() || mIdentity == null || mSending) return;
+        if (!isAdded() || getView() == null || mComposer == null || mSendButton == null || mIdentity == null || mSending) return;
         String text = mComposer.getText().toString().trim();
         if (TextUtils.isEmpty(text)) {
             Toast.makeText(requireContext(), "Type a message first.", Toast.LENGTH_SHORT).show();
@@ -168,11 +170,15 @@ public class GlobalChatFragment extends Fragment {
         mSendButton.setEnabled(false);
         mSendButton.setAlpha(0.55f);
         final String toSend = text;
+        final View requestView = getView();
+        mHandler.postDelayed(() -> {
+            if (getView() == requestView && mSending) setStatus("Waiting for connection…");
+        }, 8000L);
         FirebaseGlobalChatManager.sendMessage(mIdentity, toSend, new FirebaseGlobalChatManager.SimpleCallback() {
             @Override
             public void onSuccess() {
+                if (!isAdded() || getView() != requestView || mSendButton == null || mComposer == null) return;
                 mSending = false;
-                if (!isAdded()) return;
                 mLastSendAtMs = System.currentTimeMillis();
                 mSendButton.setEnabled(true);
                 mSendButton.setAlpha(1f);
@@ -186,8 +192,8 @@ public class GlobalChatFragment extends Fragment {
 
             @Override
             public void onError(@NonNull String message) {
+                if (!isAdded() || getView() != requestView || mSendButton == null) return;
                 mSending = false;
-                if (!isAdded()) return;
                 mSendButton.setEnabled(true);
                 mSendButton.setAlpha(1f);
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
@@ -232,6 +238,10 @@ public class GlobalChatFragment extends Fragment {
             mSession.stop();
             mSession = null;
         }
+        if (mRecycler != null) mRecycler.setAdapter(null);
+        mAdapter = null; mRecycler = null; mEmptyState = null; mStatus = null;
+        mComposer = null; mSendButton = null; mCooldownText = null;
+        mSending = false;
         super.onDestroyView();
     }
 

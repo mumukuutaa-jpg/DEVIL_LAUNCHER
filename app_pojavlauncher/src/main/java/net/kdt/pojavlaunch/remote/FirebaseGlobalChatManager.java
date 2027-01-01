@@ -1,6 +1,8 @@
 package net.kdt.pojavlaunch.remote;
 
 import android.text.TextUtils;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -82,23 +84,34 @@ public final class FirebaseGlobalChatManager {
 
     /** Reads the user's active Coin Shop name color, falling back to white. */
     public static void resolveNameColor(@NonNull String uid, @NonNull ColorCallback callback) {
-        if (TextUtils.isEmpty(uid)) {
-            callback.onColor(DEFAULT_NAME_COLOR);
-            return;
+        Handler main = new Handler(Looper.getMainLooper());
+        java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
+        Runnable timeout = () -> {
+            if (finished.compareAndSet(false, true)) callback.onColor(DEFAULT_NAME_COLOR);
+        };
+        ColorCallback once = color -> main.post(() -> {
+            if (finished.compareAndSet(false, true)) {
+                main.removeCallbacks(timeout);
+                callback.onColor(color);
+            }
+        });
+        main.postDelayed(timeout, 5000L);
+        if (TextUtils.isEmpty(uid)) { once.onColor(DEFAULT_NAME_COLOR); return; }
+        try {
+            db().getReference(NODE_USERS).child(uid).child("profile").child("active_name_color")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            once.onColor(sanitizeColor(valueOf(snapshot)));
+                        }
+                        @Override public void onCancelled(@NonNull DatabaseError error) {
+                            Log.w(TAG, "resolveNameColor failed: " + error.getMessage());
+                            once.onColor(DEFAULT_NAME_COLOR);
+                        }
+                    });
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Name color unavailable", e);
+            once.onColor(DEFAULT_NAME_COLOR);
         }
-        db().getReference(NODE_USERS).child(uid).child("profile").child("active_name_color")
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        callback.onColor(sanitizeColor(valueOf(snapshot)));
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Log.w(TAG, "resolveNameColor failed: " + error.getMessage());
-                        callback.onColor(DEFAULT_NAME_COLOR);
-                    }
-                });
     }
 
     public static void sendMessage(@NonNull FirebaseSocialManager.Identity self,
@@ -115,6 +128,7 @@ public final class FirebaseGlobalChatManager {
         }
 
         resolveNameColor(self.uid, colorHex -> {
+            try {
             DatabaseReference ref = db().getReference(NODE_GLOBAL_CHAT).child(NODE_MESSAGES);
             String key = ref.push().getKey();
             if (TextUtils.isEmpty(key)) {
@@ -138,6 +152,10 @@ public final class FirebaseGlobalChatManager {
                     callback.onError(readable(error));
                 }
             });
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not send global chat message", e);
+                callback.onError("Could not send message. Check your connection.");
+            }
         });
     }
 
@@ -155,11 +173,13 @@ public final class FirebaseGlobalChatManager {
         public void start() {
             if (started) return;
             started = true;
+            try {
             query = db().getReference(NODE_GLOBAL_CHAT).child(NODE_MESSAGES)
                     .limitToLast(MAX_LIVE_MESSAGES);
             valueListener = new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (!started) return;
                     List<GlobalMessage> messages = new ArrayList<>();
                     for (DataSnapshot child : snapshot.getChildren()) {
                         GlobalMessage msg = fromSnapshot(child);
@@ -174,18 +194,27 @@ public final class FirebaseGlobalChatManager {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
+                    if (!started) return;
                     Log.e(TAG, "global chat read failed: " + error.getMessage());
                     listener.onError(readable(error));
                 }
             };
             query.addValueEventListener(valueListener);
+            } catch (RuntimeException e) {
+                started = false;
+                query = null;
+                valueListener = null;
+                Log.w(TAG, "Global chat unavailable", e);
+                listener.onError("Global chat is unavailable. Check your connection.");
+            }
         }
 
         public void stop() {
             if (!started) return;
             started = false;
             if (query != null && valueListener != null) {
-                query.removeEventListener(valueListener);
+                try { query.removeEventListener(valueListener); }
+                catch (RuntimeException e) { Log.w(TAG, "Could not detach chat listener", e); }
             }
             query = null;
             valueListener = null;

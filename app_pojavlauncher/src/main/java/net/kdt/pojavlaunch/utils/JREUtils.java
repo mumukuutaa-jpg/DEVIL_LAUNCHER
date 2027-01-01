@@ -377,6 +377,11 @@ public class JREUtils {
                                     File gameDirectory, final List<String> JVMArgs,
                                     final String userArgsString,
                                     @Nullable MinecraftAccount resolvedAccount) throws Throwable {
+        if (runtime == null || runtime.name == null || runtime.name.trim().isEmpty())
+            throw new IllegalArgumentException("No Java runtime selected. Install or select one in settings.");
+        if (JVMArgs == null) throw new IllegalArgumentException("Game launch arguments are unavailable.");
+        if (gameDirectory != null && (!gameDirectory.isDirectory() || !gameDirectory.canRead()))
+            throw new java.io.IOException("Game folder is missing or inaccessible: " + gameDirectory);
         // Never re-guess an account when the game launcher already resolved one.
         MinecraftAccount activeAccount = resolvedAccount != null ? resolvedAccount
                 : PojavProfile.getCurrentProfileContent(activity, null);

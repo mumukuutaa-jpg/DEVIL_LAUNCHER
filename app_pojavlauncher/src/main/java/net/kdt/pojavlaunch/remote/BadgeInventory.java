@@ -10,20 +10,27 @@ public final class BadgeInventory {
 
     /** Role ownership never implies ownership of a different collectible badge. */
     public static boolean hasBadge(String role, List<String> unlocked, String id) {
-        return id != null && !id.isEmpty() && (id.equals(role) || unlocked.contains(id));
+        return id != null && !id.isEmpty() && (id.equals(role) || (unlocked != null && unlocked.contains(id)));
     }
 
-    /** Only an unowned event badge inside its availability window can be claimed. */
-    public static boolean canClaimEvent(boolean owned, long now, long availableUntil) {
-        return !owned && now < availableUntil;
+    /** Legacy collectibles are hidden from catalogs unless already owned. */
+    public static boolean isVisibleInCatalog(boolean legacy, boolean owned) {
+        return !legacy || owned;
     }
 
     public static List<String> owned(String role, List<String> unlocked) {
         LinkedHashSet<String> ids = new LinkedHashSet<>();
         if (role != null && !role.isEmpty()) ids.add(role);
-        for (String id : unlocked) {
+        if (unlocked != null) for (String id : unlocked) {
             if (id != null && !id.isEmpty()) ids.add(id);
         }
         return new ArrayList<>(ids);
+    }
+
+    /** Visibility is independent of permanent ownership. */
+    public static List<String> displayed(String role, List<String> unlocked, String legacyId, boolean enabled) {
+        List<String> result = owned(role, unlocked);
+        if (!enabled && legacyId != null) result.remove(legacyId);
+        return result;
     }
 }

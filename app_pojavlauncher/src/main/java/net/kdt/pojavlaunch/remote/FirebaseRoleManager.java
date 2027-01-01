@@ -1,6 +1,9 @@
 package net.kdt.pojavlaunch.remote;
 
 import android.text.TextUtils;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.util.LruCache;
 
 import androidx.annotation.NonNull;
@@ -9,10 +12,7 @@ import androidx.annotation.Nullable;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.MutableData;
 import com.google.firebase.database.Query;
-import com.google.firebase.database.ServerValue;
-import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ public final class FirebaseRoleManager {
     public static final String KEY_UNLOCKED_BADGES = "unlockedBadges";
     public static final String KEY_FEATURED_BADGES = "featuredBadges";
     public static final String BADGE_XMAS_2026 = "xmas_2026";
-    /** 2027-01-01T00:00:00Z — xmas_2026 can be claimed until this server-time instant. */
+    /** Retained for compatibility with previously recorded event metadata. */
     public static final long XMAS_2026_AVAILABLE_UNTIL_MS = 1798761600000L;
 
     private static final String[] LEGACY_BADGE_KEYS = {
@@ -114,6 +114,8 @@ public final class FirebaseRoleManager {
         public String role = ROLE_MEMBER;
         public final List<String> unlocked = new ArrayList<>();
         public final List<String> featured = new ArrayList<>();
+        // Missing profile preference preserves the existing equipped state.
+        public boolean xmasEnabled = true;
 
         /** True when the role badge matches or the collectible id is unlocked/legacy. */
         public boolean hasBadge(@Nullable Object rawId) {
@@ -124,7 +126,7 @@ public final class FirebaseRoleManager {
         /** Role first, then collectibles in unlock order. */
         @NonNull
         public List<String> effectiveBadgeIds() {
-            return BadgeInventory.owned(normalizeRole(role), unlocked);
+            return BadgeInventory.displayed(normalizeRole(role), unlocked, BADGE_XMAS_2026, xmasEnabled);
         }
 
         /** All owned badges remain visible even when a legacy featured list is present. */
@@ -149,6 +151,7 @@ public final class FirebaseRoleManager {
             callback.onRole(cached);
             return;
         }
+        try {
         FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key).child("role")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
@@ -163,6 +166,10 @@ public final class FirebaseRoleManager {
                         callback.onRole(ROLE_MEMBER);
                     }
                 });
+        } catch (RuntimeException e) {
+            Log.w("FirebaseRole", "Role lookup unavailable", e);
+            callback.onRole(ROLE_MEMBER);
+        }
     }
 
     /**
@@ -449,26 +456,78 @@ public final class FirebaseRoleManager {
      */
     public static void loadBadgeCollection(@Nullable final String uid,
                                            @NonNull final BadgeCollectionCallback callback) {
+        final Handler main = new Handler(Looper.getMainLooper());
+        final AtomicBoolean delivered = new AtomicBoolean(false);
+        final java.util.concurrent.atomic.AtomicReference<BadgeCollection> latest =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        Runnable timeout = () -> {
+            if (delivered.compareAndSet(false, true)) {
+                Log.w("FirebaseRole", "Badge lookup timed out; using a safe fallback");
+                BadgeCollection partial = latest.get();
+                callback.onResult(partial == null ? new BadgeCollection() : partial);
+            }
+        };
+        BadgeCollectionCallback finish = collection -> main.post(() -> {
+            if (delivered.compareAndSet(false, true)) {
+                main.removeCallbacks(timeout);
+                callback.onResult(collection);
+            }
+        });
+        main.postDelayed(timeout, 8000L);
         if (TextUtils.isEmpty(uid)) {
-            callback.onResult(new BadgeCollection());
+            finish.onResult(new BadgeCollection());
             return;
         }
         final String key = uid.trim();
+        BadgeCollectionCallback withVisibility = collection -> {
+            latest.set(collection);
+            if (!collection.hasBadge(BADGE_XMAS_2026)) { finish.onResult(collection); return; }
+            try {
+                FirebaseSocialManager.db().getReference("users").child(key).child("profile")
+                        .child("xmas_badge_enabled").addListenerForSingleValueEvent(new ValueEventListener() {
+                            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                                Object value = snapshot.getValue();
+                                if (value instanceof Boolean) collection.xmasEnabled = (Boolean) value;
+                                finish.onResult(collection);
+                            }
+                            @Override public void onCancelled(@NonNull DatabaseError error) { finish.onResult(collection); }
+                        });
+            } catch (RuntimeException e) { finish.onResult(collection); }
+        };
         try {
             FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
                     .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            callback.onResult(parseBadgeCollection(snapshot));
+                        @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            try { withVisibility.onResult(parseBadgeCollection(snapshot)); }
+                            catch (RuntimeException e) {
+                                Log.w("FirebaseRole", "Invalid badge collection", e);
+                                loadBadgeCollectionFallback(key, withVisibility);
+                            }
                         }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            loadBadgeCollectionFallback(key, callback);
+                        @Override public void onCancelled(@NonNull DatabaseError error) {
+                            loadBadgeCollectionFallback(key, withVisibility);
                         }
                     });
-        } catch (Throwable ignored) {
-            loadBadgeCollectionFallback(key, callback);
+        } catch (RuntimeException e) {
+            loadBadgeCollectionFallback(key, withVisibility);
+        }
+    }
+
+    /** Updates the owner's existing profile preference without modifying ownership. */
+    public static void setXmasBadgeEnabled(@NonNull String uid, @NonNull BadgeCollection collection,
+                                           boolean enabled, @NonNull ActionCallback callback) {
+        if (TextUtils.isEmpty(uid) || !collection.hasBadge(BADGE_XMAS_2026)) {
+            callback.onResult(false, "This badge is not owned.");
+            return;
+        }
+        try {
+            FirebaseSocialManager.db().getReference("users").child(uid).child("profile")
+                    .child("xmas_badge_enabled").setValue(enabled, (error, ref) -> {
+                        if (error == null) callback.onResult(true, enabled ? "Badge equipped" : "Badge disabled");
+                        else callback.onResult(false, "Could not update badge: " + error.getMessage());
+                    });
+        } catch (RuntimeException e) {
+            callback.onResult(false, "Could not update badge. Check your connection.");
         }
     }
 
@@ -641,90 +700,10 @@ public final class FirebaseRoleManager {
         }
     }
 
-    /**
-     * Claims {@code xmas_2026} once, only before the server-time cutoff. The
-     * transaction writes only {@code unlockedBadges/xmas_2026}, leaving
-     * {@code role}/{@code secret} and every other child untouched. Once written
-     * the badge is permanent: later calls report already-owned and do not fail
-     * just because the event window has closed.
-     */
+    /** Legacy entry point: claims are permanently closed, ownership is never changed. */
     public static void claimXmas2026(@Nullable final String uid,
                                      @NonNull final BadgeClaimCallback callback) {
-        if (TextUtils.isEmpty(uid)) {
-            callback.onResult(false, false, "Sign in with a profile first.");
-            return;
-        }
-        final String key = uid.trim();
-        // Duplicate guard for already-owned badges even after the cutoff.
-        loadBadgeCollection(key, collection -> {
-            if (collection.hasBadge(BADGE_XMAS_2026)) {
-                callback.onResult(true, false, "You already own the Xmas 2026 badge.");
-                return;
-            }
-            getServerTimeNow(serverNowMs -> {
-                if (serverNowMs >= XMAS_2026_AVAILABLE_UNTIL_MS) {
-                    callback.onResult(false, false,
-                            "The Xmas 2026 event has ended. This badge can no longer be claimed.");
-                    return;
-                }
-                runXmasClaimTransaction(key, callback);
-            });
-        });
-    }
-
-    private static void runXmasClaimTransaction(@NonNull String key,
-                                                @NonNull final BadgeClaimCallback callback) {
-        final AtomicBoolean alreadyOwned = new AtomicBoolean(false);
-        try {
-            DatabaseReference badgeRef = FirebaseSocialManager.db()
-                    .getReference(NODE_USER_BADGES).child(key)
-                    .child(KEY_UNLOCKED_BADGES).child(BADGE_XMAS_2026);
-            badgeRef.runTransaction(new Transaction.Handler() {
-                @NonNull
-                @Override
-                public Transaction.Result doTransaction(@NonNull MutableData data) {
-                    if (data.getValue() != null) {
-                        alreadyOwned.set(true);
-                        return Transaction.abort();
-                    }
-                    Map<String, Object> badge = new HashMap<>();
-                    badge.put("id", BADGE_XMAS_2026);
-                    badge.put("badgeId", BADGE_XMAS_2026);
-                    badge.put("source", "limited_event");
-                    badge.put("permanent", true);
-                    badge.put("unlockedAt", ServerValue.TIMESTAMP);
-                    badge.put("unlockedAtLocal", System.currentTimeMillis());
-                    data.setValue(badge);
-                    return Transaction.success(data);
-                }
-
-                @Override
-                public void onComplete(@Nullable DatabaseError error,
-                                       boolean committed,
-                                       @Nullable DataSnapshot snapshot) {
-                    if (error != null) {
-                        callback.onResult(false, false, "Could not claim badge: "
-                                + error.getMessage());
-                        return;
-                    }
-                    if (!committed) {
-                        if (alreadyOwned.get()
-                                || (snapshot != null && snapshot.exists())) {
-                            callback.onResult(true, false,
-                                    "You already own the Xmas 2026 badge.");
-                        } else {
-                            callback.onResult(false, false,
-                                    "Claim conflict — please try again.");
-                        }
-                        return;
-                    }
-                    callback.onResult(true, true,
-                            "Xmas 2026 badge claimed — permanently yours!");
-                }
-            });
-        } catch (Throwable t) {
-            callback.onResult(false, false, "Could not claim badge: " + t.getMessage());
-        }
+        callback.onResult(false, false, "This legacy badge can no longer be claimed.");
     }
 
     @NonNull

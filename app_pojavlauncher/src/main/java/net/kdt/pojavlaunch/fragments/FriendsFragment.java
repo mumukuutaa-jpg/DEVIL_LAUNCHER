@@ -102,6 +102,7 @@ public class FriendsFragment extends Fragment {
     private String mSelfUsername = "Player";
     private String mSelfFriendCode = "Player#0000";
     private FirebaseSocialManager.UserProfileV2 mSelfProfileV2;
+    private FirebaseRoleManager.BadgeCollection mSelfBadges;
     private String mActiveProfileKey = "default";
     private int mPingRequestId;
     private int mCurrentTab = 0;
@@ -397,11 +398,30 @@ public class FriendsFragment extends Fragment {
         }
         if (pinned != null) {
             List<String> ids = p == null ? new ArrayList<>() : p.pinnedList();
-            renderPinnedBadges(pinned, ids, 20f);
+            renderPinnedBadges(pinned, ids, 20f, mIdentity == null ? "" : mIdentity.uid);
         }
     }
 
-    private void renderPinnedBadges(@NonNull LinearLayout strip, @NonNull List<String> ids, float sizeDp) {
+    private void renderPinnedBadges(@NonNull LinearLayout strip, @NonNull List<String> ids,
+                                    float sizeDp, @NonNull String uid) {
+        strip.setTag(R.id.devil_badge_uid, uid);
+        final Object requestTag = new Object();
+        strip.setTag(R.id.devil_badge_role, requestTag);
+        List<String> safeIds = new ArrayList<>(ids);
+        boolean hasLegacy = safeIds.remove(FirebaseRoleManager.BADGE_XMAS_2026);
+        renderVerifiedPinnedBadges(strip, safeIds, sizeDp);
+        if (!hasLegacy || uid.isEmpty()) return;
+        FirebaseRoleManager.loadBadgeCollection(uid, collection -> {
+            if (!isAdded() || !uid.equals(strip.getTag(R.id.devil_badge_uid))
+                    || strip.getTag(R.id.devil_badge_role) != requestTag) return;
+            if (collection.hasBadge(FirebaseRoleManager.BADGE_XMAS_2026) && collection.xmasEnabled) {
+                List<String> verified = new ArrayList<>(ids);
+                renderVerifiedPinnedBadges(strip, verified, sizeDp);
+            }
+        });
+    }
+
+    private void renderVerifiedPinnedBadges(@NonNull LinearLayout strip, @NonNull List<String> ids, float sizeDp) {
         strip.removeAllViews();
         if (ids.isEmpty()) {
             TextView none = new TextView(requireContext());
@@ -539,6 +559,8 @@ public class FriendsFragment extends Fragment {
         List<RoleBadgeUi.BadgeDef> catalog = RoleBadgeUi.catalog();
         List<CheckBox> boxes = new ArrayList<>();
         for (RoleBadgeUi.BadgeDef def : catalog) {
+            if (FirebaseRoleManager.BADGE_XMAS_2026.equals(def.id)
+                    && (mSelfBadges == null || !mSelfBadges.hasBadge(def.id))) continue;
             CheckBox cb = new CheckBox(requireContext());
             cb.setText(def.label);
             cb.setTextColor(0xFFF4F4F5);
@@ -644,6 +666,8 @@ public class FriendsFragment extends Fragment {
         List<String> pinned = FirebaseSocialManager.parsePinnedBadges(f.pinnedBadges);
         StringBuilder badges = new StringBuilder();
         for (String id : pinned) {
+            // Pinned profile text is untrusted; the legacy badge requires an ownership read.
+            if (FirebaseRoleManager.BADGE_XMAS_2026.equals(id)) continue;
             if (RoleBadgeUi.badgeDef(id) == null) continue;
             if (badges.length() > 0) badges.append(" · ");
             badges.append(RoleBadgeUi.labelForBadge(id));
@@ -662,6 +686,7 @@ public class FriendsFragment extends Fragment {
         if (mIdentity == null || mBadgeStrip == null) return;
         FirebaseRoleManager.loadBadgeCollection(mIdentity.uid, collection -> {
             if (!isAdded() || mBadgeStrip == null) return;
+            mSelfBadges = collection;
             renderBadgeStrip(collection);
         });
     }
@@ -670,12 +695,16 @@ public class FriendsFragment extends Fragment {
         if (mBadgeStrip == null) return;
         mBadgeStrip.removeAllViews();
         List<RoleBadgeUi.BadgeDef> catalog = RoleBadgeUi.catalog();
-        int owned = 0;
+        int owned = 0, visible = 0;
         for (RoleBadgeUi.BadgeDef def : catalog) {
-            if (collection.hasBadge(def.id)) owned++;
+            boolean has = collection.hasBadge(def.id);
+            if (!net.kdt.pojavlaunch.remote.BadgeInventory.isVisibleInCatalog(
+                    FirebaseRoleManager.BADGE_XMAS_2026.equals(def.id), has)) continue;
+            visible++;
+            if (has) owned++;
         }
         if (mBadgeCount != null) {
-            mBadgeCount.setText(owned + "/" + catalog.size());
+            mBadgeCount.setText(owned + "/" + visible);
         }
 
         List<String> ids = collection.featuredOrEffective();
@@ -1725,7 +1754,7 @@ public class FriendsFragment extends Fragment {
                 if (!pinned.isEmpty()) {
                     h.pinnedBadges.setVisibility(View.VISIBLE);
                     h.badgesScroll.setVisibility(View.GONE);
-                    renderPinnedBadges(h.pinnedBadges, pinned, 18f);
+                    renderPinnedBadges(h.pinnedBadges, pinned, 18f, f.uid);
                 } else {
                     h.pinnedBadges.setVisibility(View.GONE);
                     h.badgesScroll.setVisibility(View.VISIBLE);
@@ -1766,7 +1795,11 @@ public class FriendsFragment extends Fragment {
         public void onViewRecycled(@NonNull FriendVH holder) {
             super.onViewRecycled(holder);
             RoleBadgeUi.clearCollection(holder.badges);
-            if (holder.pinnedBadges != null) holder.pinnedBadges.removeAllViews();
+            if (holder.pinnedBadges != null) {
+                holder.pinnedBadges.setTag(R.id.devil_badge_uid, null);
+                holder.pinnedBadges.setTag(R.id.devil_badge_role, null);
+                holder.pinnedBadges.removeAllViews();
+            }
             AvatarThumbLoader.clear(holder.avatar);
         }
 

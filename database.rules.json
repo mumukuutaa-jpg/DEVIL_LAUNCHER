@@ -39,7 +39,8 @@
           "owned_colors": {
             "$colorKey": { ".validate": "newData.isBoolean()" }
           },
-          "active_name_color": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32" }
+          "active_name_color": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32" },
+          "xmas_badge_enabled": { ".validate": "newData.isBoolean()" }
         },
         "daily_rewards": {
           "last_claim_timestamp": { ".validate": "newData.isNumber() && newData.val() > 0" },
@@ -72,7 +73,7 @@
         "unlockedBadges": {
           ".read": true,
           "xmas_2026": {
-            ".write": "!data.exists() && newData.exists() && now < 1798761600000",
+            ".write": false,
             ".validate": "newData.hasChildren(['id','badgeId','source','permanent','unlockedAt','unlockedAtLocal']) && newData.child('id').val() === 'xmas_2026' && newData.child('badgeId').val() === 'xmas_2026' && newData.child('source').val() === 'limited_event' && newData.child('permanent').val() === true && newData.child('unlockedAt').isNumber() && newData.child('unlockedAt').val() === now && newData.child('unlockedAtLocal').isNumber()",
             "id": { ".validate": true },
             "badgeId": { ".validate": true },

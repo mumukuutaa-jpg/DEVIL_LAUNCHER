@@ -84,7 +84,7 @@ public final class RoleBadgeUi {
         list.add(new BadgeDef(FirebaseRoleManager.ROLE_MEMBER, "MEMBER",
                 "Devil Launcher community member badge.", R.drawable.ic_badge_member, true, false, 0L));
         list.add(new BadgeDef(FirebaseRoleManager.BADGE_XMAS_2026, "XMAS 2026",
-                "Limited-time Winter 2026 event badge. Claim before Jan 1, 2027 — permanent once owned.",
+                "Legacy Winter 2026 badge, permanently owned.",
                 R.drawable.ic_badge_xmas_2026, false, true,
                 FirebaseRoleManager.XMAS_2026_AVAILABLE_UNTIL_MS));
         return Collections.unmodifiableList(list);
@@ -222,7 +222,12 @@ public final class RoleBadgeUi {
     public static void applyBadge(@NonNull ImageView badge, @Nullable String badgeId) {
         String normalized = FirebaseRoleManager.normalizeBadgeId(badgeId);
         if (normalized.isEmpty()) normalized = FirebaseRoleManager.ROLE_MEMBER;
-        badge.setImageResource(iconForBadge(normalized));
+        try { badge.setImageResource(iconForBadge(normalized)); }
+        catch (RuntimeException e) {
+            android.util.Log.w("RoleBadgeUi", "Badge icon unavailable", e);
+            try { badge.setImageResource(R.drawable.ic_badge_member); }
+            catch (RuntimeException fallbackError) { badge.setImageDrawable(null); }
+        }
         badge.setTag(TAG_ROLE, normalized);
         badge.setContentDescription(labelForBadge(normalized));
         badge.setOnClickListener(BADGE_CLICK);
@@ -240,7 +245,11 @@ public final class RoleBadgeUi {
     private static void apply(@NonNull ImageView badge, @NonNull String role) {
         String normalized = FirebaseRoleManager.normalizeRole(role);
         if (FirebaseRoleManager.ROLE_PARTNER.equals(normalized)) normalized = FirebaseRoleManager.ROLE_MEMBER;
-        badge.setImageResource(iconForRole(normalized));
+        try { badge.setImageResource(iconForRole(normalized)); }
+        catch (RuntimeException e) {
+            android.util.Log.w("RoleBadgeUi", "Role icon unavailable", e);
+            badge.setImageDrawable(null);
+        }
         badge.setTag(TAG_ROLE, normalized);
         badge.setContentDescription(FirebaseRoleManager.label(normalized));
     }
@@ -299,7 +308,13 @@ public final class RoleBadgeUi {
         int yOffset = spaceAbove >= popupHeight + dp(context, 10)
                 ? -(popupHeight + anchor.getHeight() + dp(context, 6))
                 : anchor.getHeight() + dp(context, 4);
-        popup.showAsDropDown(anchor, 0, yOffset, Gravity.CENTER_HORIZONTAL);
+        if (!anchor.isAttachedToWindow()) { sTooltip = null; return; }
+        try { popup.showAsDropDown(anchor, 0, yOffset, Gravity.CENTER_HORIZONTAL); }
+        catch (RuntimeException e) {
+            android.util.Log.w("RoleBadgeUi", "Badge tooltip could not be shown", e);
+            sTooltip = null;
+            return;
+        }
 
         MAIN.postDelayed(() -> {
             if (sTooltip == popup) dismissTooltip();

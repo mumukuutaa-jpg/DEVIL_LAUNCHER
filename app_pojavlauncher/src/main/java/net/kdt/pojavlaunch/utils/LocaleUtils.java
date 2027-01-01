@@ -30,7 +30,12 @@ public class LocaleUtils extends ContextWrapper {
             // Too early to initialize all prefs here, as this is called by PojavApplication
             // before storage checks are done and before the storage paths are initialized.
             // So only initialize PREF_FORCE_ENGLISH for the check below.
-            PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
+            try {
+                PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
+            } catch (ClassCastException e) {
+                android.util.Log.w("LocaleUtils", "Invalid saved locale preference; using device locale", e);
+                PREF_FORCE_ENGLISH = false;
+            }
         }
 
         if(PREF_FORCE_ENGLISH){

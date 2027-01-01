@@ -426,6 +426,10 @@ public final class Tools {
         }
         LauncherProfiles.load();
         File gamedir = Tools.getGameDirPath(minecraftProfile);
+        try { FileUtils.ensureDirectory(gamedir); }
+        catch (IOException | SecurityException e) {
+            throw new IOException("Cannot access the game folder. Check storage permissions: " + gamedir, e);
+        }
         String runtimeName = Tools.pickRuntime(minecraftProfile, versionJavaRequirement);
         Runtime runtime = MultiRTUtils.forceReread(runtimeName);
         File controlFile = minecraftProfile.controlFile == null ? new File(Tools.CTRLDEF_FILE)
@@ -462,7 +466,8 @@ public final class Tools {
 
 
         JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
-
+        if (versionInfo == null || !isValidString(versionInfo.mainClass))
+            throw new IOException("Minecraft version metadata is incomplete. Reinstall the selected version: " + versionId);
 
         // Pre-process specific files
         disableSplash(gamedir);
@@ -543,7 +548,8 @@ public final class Tools {
 
         getCacioJavaArgs(javaArgList, runtime.javaVersion == 8, activity);
 
-        if (versionInfo.logging != null) {
+        if (versionInfo.logging != null && versionInfo.logging.client != null
+                && versionInfo.logging.client.file != null && isValidString(versionInfo.logging.client.file.id)) {
             String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
             if (!new File(configFile).exists()) {
                 configFile = Tools.DIR_GAME_NEW + "/" + versionInfo.logging.client.file.id;

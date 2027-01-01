@@ -27,14 +27,25 @@ public class BadgeInventoryTest {
         for (String role : Arrays.asList("MEMBER", "TESTER")) {
             boolean owned = BadgeInventory.hasBadge(role, Collections.emptyList(), "xmas_2026");
             assertFalse(owned);
-            assertTrue(BadgeInventory.canClaimEvent(owned, 999L, 1000L));
+            assertFalse(BadgeInventory.isVisibleInCatalog(true, owned));
             assertTrue(BadgeInventory.hasBadge(role, Collections.emptyList(), role));
         }
     }
 
-    @Test public void christmasOwnershipAndCutoffControlClaimability() {
+    @Test public void christmasVisibilityRequiresOwnership() {
         assertTrue(BadgeInventory.hasBadge("TESTER", Collections.singletonList("xmas_2026"), "xmas_2026"));
-        assertFalse(BadgeInventory.canClaimEvent(true, 999L, 1000L));
-        assertFalse(BadgeInventory.canClaimEvent(false, 1000L, 1000L));
+        assertTrue(BadgeInventory.isVisibleInCatalog(true, true));
+        assertFalse(BadgeInventory.isVisibleInCatalog(true, false));
+    }
+    @Test public void disablingDoesNotRevokeOwnership() {
+        java.util.List<String> unlocked = Collections.singletonList("xmas_2026");
+        assertEquals(Collections.singletonList("MEMBER"), BadgeInventory.displayed("MEMBER", unlocked, "xmas_2026", false));
+        assertTrue(BadgeInventory.hasBadge("MEMBER", unlocked, "xmas_2026"));
+        assertEquals(Arrays.asList("MEMBER", "xmas_2026"), BadgeInventory.displayed("MEMBER", unlocked, "xmas_2026", true));
+    }
+    @Test public void malformedMissingUnlocksFailClosed() {
+        assertFalse(BadgeInventory.hasBadge("MEMBER", null, "xmas_2026"));
+        assertEquals(Collections.singletonList("MEMBER"), BadgeInventory.owned("MEMBER", null));
+        assertTrue(BadgeInventory.isVisibleInCatalog(false, false));
     }
 }

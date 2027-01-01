@@ -30,6 +30,7 @@ public class NativesExtractor {
      * @return the resulting blacklist of library file names
      */
     private static ArrayList<String> createLibraryBlacklist() {
+        if (Tools.NATIVE_LIB_DIR == null) return new ArrayList<>(0);
         String[] includedLibraryNames = new File(Tools.NATIVE_LIB_DIR).list();
         if (includedLibraryNames == null) return new ArrayList<>(0);
         ArrayList<String> blacklist = new ArrayList<>(includedLibraryNames.length);
