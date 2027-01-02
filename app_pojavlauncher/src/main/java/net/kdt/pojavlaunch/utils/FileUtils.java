@@ -42,9 +42,11 @@ public class FileUtils {
      * @return if the check has succeeded
      */
     public static boolean ensureDirectorySilently(File targetFile) {
-        if(targetFile.isFile()) return false;
-        if(targetFile.exists()) return targetFile.canWrite();
-        else return targetFile.mkdirs();
+        if (targetFile == null) return false;
+        try {
+            if (!targetFile.exists() && !targetFile.mkdirs() && !targetFile.isDirectory()) return false;
+            return targetFile.isDirectory() && targetFile.canWrite();
+        } catch (SecurityException e) { return false; }
 
     }
 
@@ -54,6 +56,7 @@ public class FileUtils {
      * @return if the check as succeeded
      */
     public static boolean ensureParentDirectorySilently(File targetFile) {
+        if (targetFile == null) return false;
         File parentFile = targetFile.getParentFile();
         if(parentFile == null) return false;
         return ensureDirectorySilently(parentFile);
@@ -69,7 +72,10 @@ public class FileUtils {
         if(targetFile.isFile()) throw new IOException("Target directory is a file");
         if(targetFile.exists()) {
             if(!targetFile.canWrite()) throw new IOException("Target directory is not writable");
-        }else if(!targetFile.mkdirs() && !targetFile.isDirectory()) throw new IOException("Unable to create target directory: " + targetFile);
+        } else {
+            if (!targetFile.mkdirs() && !targetFile.isDirectory()) throw new IOException("Unable to create target directory: " + targetFile);
+            if (!targetFile.canWrite()) throw new IOException("Target directory is not writable: " + targetFile);
+        }
     }
 
     /**
@@ -78,6 +84,7 @@ public class FileUtils {
      * @throws IOException when the checks fail
      */
     public static void ensureParentDirectory(File targetFile) throws IOException{
+        if (targetFile == null) throw new IOException("Target file is unavailable");
         File parentFile = targetFile.getParentFile();
         if(parentFile == null) throw new IOException("targetFile does not have a parent");
         ensureDirectory(parentFile);

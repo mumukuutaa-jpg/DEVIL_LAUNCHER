@@ -48,4 +48,13 @@ public class BadgeInventoryTest {
         assertEquals(Collections.singletonList("MEMBER"), BadgeInventory.owned("MEMBER", null));
         assertTrue(BadgeInventory.isVisibleInCatalog(false, false));
     }
+    @Test public void falseOrMalformedLegacyUnlockValuesDoNotGrantOwnership() {
+        assertFalse(BadgeInventory.hasUnlockValue(null));
+        assertFalse(BadgeInventory.hasUnlockValue(false));
+        assertFalse(BadgeInventory.hasUnlockValue(0));
+        assertFalse(BadgeInventory.hasUnlockValue("false"));
+        assertFalse(BadgeInventory.hasUnlockValue(""));
+        assertTrue(BadgeInventory.hasUnlockValue(true));
+        assertTrue(BadgeInventory.hasUnlockValue(Collections.singletonMap("id", "xmas_2026")));
+    }
 }

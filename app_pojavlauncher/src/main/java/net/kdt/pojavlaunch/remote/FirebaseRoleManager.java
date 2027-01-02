@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * DEVIL LAUNCHER PRO — role badges and hidden founder access.
@@ -141,31 +140,49 @@ public final class FirebaseRoleManager {
 
     /** Reads one role. Missing/null/invalid values resolve to {@code MEMBER}. */
     public static void getRole(@Nullable final String uid, @NonNull final RoleCallback callback) {
-        if (TextUtils.isEmpty(uid)) {
-            callback.onRole(ROLE_MEMBER);
+        final Handler main = new Handler(Looper.getMainLooper());
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post(() -> getRole(uid, callback));
             return;
         }
-        final String key = uid.trim();
+        final String key = uid == null ? "" : uid.trim();
+        if (key.isEmpty()) { callback.onRole(ROLE_MEMBER); return; }
         String cached = ROLE_CACHE.get(key);
-        if (cached != null) {
-            callback.onRole(cached);
-            return;
-        }
+        if (cached != null) { callback.onRole(cached); return; }
         try {
-        FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key).child("role")
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        String role = normalizeRole(snapshot.getValue());
-                        ROLE_CACHE.put(key, role);
-                        callback.onRole(role);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callback.onRole(ROLE_MEMBER);
-                    }
-                });
+            final DatabaseReference ref = FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key).child("role");
+            final boolean[] completed = {false};
+            final ValueEventListener[] listener = new ValueEventListener[1];
+            final Runnable timeout = () -> {
+                if (completed[0]) return;
+                completed[0] = true;
+                try { ref.removeEventListener(listener[0]); }
+                catch (RuntimeException e) { Log.w("FirebaseRole", "Could not detach role listener", e); }
+                callback.onRole(ROLE_MEMBER);
+            };
+            listener[0] = new ValueEventListener() {
+                @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (completed[0]) return;
+                    completed[0] = true;
+                    main.removeCallbacks(timeout);
+                    String role = normalizeRole(snapshot.getValue());
+                    ROLE_CACHE.put(key, role);
+                    callback.onRole(role);
+                }
+                @Override public void onCancelled(@NonNull DatabaseError error) {
+                    if (completed[0]) return;
+                    completed[0] = true;
+                    main.removeCallbacks(timeout);
+                    callback.onRole(ROLE_MEMBER);
+                }
+            };
+            main.postDelayed(timeout, 8000L);
+            try { ref.addListenerForSingleValueEvent(listener[0]); }
+            catch (RuntimeException e) {
+                main.removeCallbacks(timeout);
+                completed[0] = true;
+                throw e;
+            }
         } catch (RuntimeException e) {
             Log.w("FirebaseRole", "Role lookup unavailable", e);
             callback.onRole(ROLE_MEMBER);
@@ -454,63 +471,100 @@ public final class FirebaseRoleManager {
      * single-badge keys, while preserving the existing {@code role}/{@code secret}
      * schema. No persistent listener is registered.
      */
+    private interface SnapshotAction { void accept(DataSnapshot snapshot); }
+
     public static void loadBadgeCollection(@Nullable final String uid,
                                            @NonNull final BadgeCollectionCallback callback) {
         final Handler main = new Handler(Looper.getMainLooper());
-        final AtomicBoolean delivered = new AtomicBoolean(false);
-        final java.util.concurrent.atomic.AtomicReference<BadgeCollection> latest =
-                new java.util.concurrent.atomic.AtomicReference<>();
-        Runnable timeout = () -> {
-            if (delivered.compareAndSet(false, true)) {
-                Log.w("FirebaseRole", "Badge lookup timed out; using a safe fallback");
-                BadgeCollection partial = latest.get();
-                callback.onResult(partial == null ? new BadgeCollection() : partial);
-            }
-        };
-        BadgeCollectionCallback finish = collection -> main.post(() -> {
-            if (delivered.compareAndSet(false, true)) {
-                main.removeCallbacks(timeout);
-                callback.onResult(collection);
-            }
-        });
-        main.postDelayed(timeout, 8000L);
-        if (TextUtils.isEmpty(uid)) {
-            finish.onResult(new BadgeCollection());
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post(() -> loadBadgeCollection(uid, callback));
             return;
         }
-        final String key = uid.trim();
-        BadgeCollectionCallback withVisibility = collection -> {
-            latest.set(collection);
-            if (!collection.hasBadge(BADGE_XMAS_2026)) { finish.onResult(collection); return; }
-            try {
-                FirebaseSocialManager.db().getReference("users").child(key).child("profile")
-                        .child("xmas_badge_enabled").addListenerForSingleValueEvent(new ValueEventListener() {
-                            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
-                                Object value = snapshot.getValue();
-                                if (value instanceof Boolean) collection.xmasEnabled = (Boolean) value;
-                                finish.onResult(collection);
-                            }
-                            @Override public void onCancelled(@NonNull DatabaseError error) { finish.onResult(collection); }
-                        });
-            } catch (RuntimeException e) { finish.onResult(collection); }
-        };
-        try {
-            FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
-                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            try { withVisibility.onResult(parseBadgeCollection(snapshot)); }
-                            catch (RuntimeException e) {
-                                Log.w("FirebaseRole", "Invalid badge collection", e);
-                                loadBadgeCollectionFallback(key, withVisibility);
-                            }
-                        }
-                        @Override public void onCancelled(@NonNull DatabaseError error) {
-                            loadBadgeCollectionFallback(key, withVisibility);
-                        }
-                    });
-        } catch (RuntimeException e) {
-            loadBadgeCollectionFallback(key, withVisibility);
+        final String key = uid == null ? "" : uid.trim();
+        if (key.isEmpty()) { callback.onResult(new BadgeCollection()); return; }
+
+        // All reads and cancellation run on the Firebase/UI thread. A timed-out read
+        // must be detached: single-value listeners can otherwise live indefinitely offline.
+        class BadgeLoad {
+            boolean finished;
+            BadgeCollection collection = new BadgeCollection();
+            final Map<DatabaseReference, ValueEventListener> pending = new HashMap<>();
+            final Runnable timeout = () -> {
+                Log.w("FirebaseRole", "Badge lookup timed out; using available data");
+                finish();
+            };
+            void finish() {
+                if (finished) return;
+                finished = true;
+                main.removeCallbacks(timeout);
+                for (Map.Entry<DatabaseReference, ValueEventListener> entry : new ArrayList<>(pending.entrySet())) {
+                    try { entry.getKey().removeEventListener(entry.getValue()); }
+                    catch (RuntimeException e) { Log.w("FirebaseRole", "Could not detach badge listener", e); }
+                }
+                pending.clear();
+                callback.onResult(collection);
+            }
+            void read(DatabaseReference ref, SnapshotAction success, Runnable failure) {
+                if (finished) return;
+                ValueEventListener listener = new ValueEventListener() {
+                    @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        pending.remove(ref);
+                        if (finished) return;
+                        try { success.accept(snapshot); }
+                        catch (RuntimeException e) { Log.w("FirebaseRole", "Invalid badge response", e); failure.run(); }
+                    }
+                    @Override public void onCancelled(@NonNull DatabaseError error) {
+                        pending.remove(ref);
+                        if (!finished) failure.run();
+                    }
+                };
+                pending.put(ref, listener);
+                try { ref.addListenerForSingleValueEvent(listener); }
+                catch (RuntimeException e) { pending.remove(ref); if (!finished) failure.run(); }
+            }
+            void visibility() {
+                if (finished) return;
+                if (!collection.hasBadge(BADGE_XMAS_2026)) { finish(); return; }
+                try {
+                    DatabaseReference ref = FirebaseSocialManager.db().getReference("users").child(key)
+                            .child("profile").child("xmas_badge_enabled");
+                    read(ref, snapshot -> {
+                        Object value = snapshot.getValue();
+                        if (value instanceof Boolean) collection.xmasEnabled = (Boolean) value;
+                        finish();
+                    }, this::finish);
+                } catch (RuntimeException e) { finish(); }
+            }
+            void featured() {
+                try {
+                    DatabaseReference ref = FirebaseSocialManager.db().getReference(NODE_USER_BADGES)
+                            .child(key).child(KEY_FEATURED_BADGES);
+                    read(ref, snapshot -> { addParsedSet(snapshot, collection.featured); visibility(); }, this::visibility);
+                } catch (RuntimeException e) { visibility(); }
+            }
+            void unlocked() {
+                try {
+                    DatabaseReference ref = FirebaseSocialManager.db().getReference(NODE_USER_BADGES)
+                            .child(key).child(KEY_UNLOCKED_BADGES);
+                    read(ref, snapshot -> { addParsedSet(snapshot, collection.unlocked); featured(); }, this::visibility);
+                } catch (RuntimeException e) { visibility(); }
+            }
+            void fallback() {
+                try {
+                    DatabaseReference ref = FirebaseSocialManager.db().getReference(NODE_USER_BADGES)
+                            .child(key).child("role");
+                    read(ref, snapshot -> { collection.role = normalizeRole(snapshot.getValue()); unlocked(); }, this::unlocked);
+                } catch (RuntimeException e) { unlocked(); }
+            }
+            void start() {
+                main.postDelayed(timeout, 8000L);
+                try {
+                    DatabaseReference ref = FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key);
+                    read(ref, snapshot -> { collection = parseBadgeCollection(snapshot); visibility(); }, this::fallback);
+                } catch (RuntimeException e) { fallback(); }
+            }
         }
+        new BadgeLoad().start();
     }
 
     /** Updates the owner's existing profile preference without modifying ownership. */
@@ -528,55 +582,6 @@ public final class FirebaseRoleManager {
                     });
         } catch (RuntimeException e) {
             callback.onResult(false, "Could not update badge. Check your connection.");
-        }
-    }
-
-    private static void loadBadgeCollectionFallback(@NonNull final String key,
-                                                    @NonNull final BadgeCollectionCallback callback) {
-        getRole(key, role -> {
-            final BadgeCollection collection = new BadgeCollection();
-            collection.role = role;
-            try {
-                FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
-                        .child(KEY_UNLOCKED_BADGES)
-                        .addListenerForSingleValueEvent(new ValueEventListener() {
-                            @Override
-                            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                                addParsedSet(snapshot, collection.unlocked);
-                                loadFeaturedFallback(key, collection, callback);
-                            }
-
-                            @Override
-                            public void onCancelled(@NonNull DatabaseError error) {
-                                callback.onResult(collection);
-                            }
-                        });
-            } catch (Throwable ignored) {
-                callback.onResult(collection);
-            }
-        });
-    }
-
-    private static void loadFeaturedFallback(@NonNull String key,
-                                             @NonNull final BadgeCollection collection,
-                                             @NonNull final BadgeCollectionCallback callback) {
-        try {
-            FirebaseSocialManager.db().getReference(NODE_USER_BADGES).child(key)
-                    .child(KEY_FEATURED_BADGES)
-                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            addParsedSet(snapshot, collection.featured);
-                            callback.onResult(collection);
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            callback.onResult(collection);
-                        }
-                    });
-        } catch (Throwable ignored) {
-            callback.onResult(collection);
         }
     }
 
@@ -628,6 +633,14 @@ public final class FirebaseRoleManager {
                     && "false".equalsIgnoreCase(((String) value).trim())) continue;
             // Map form: { xmas_2026: true } or { xmas_2026: { ...metadata } }
             String id = normalizeBadgeId(key);
+            if (BADGE_XMAS_2026.equals(id)) {
+                if (!BadgeInventory.hasUnlockValue(value)) continue;
+                if (value instanceof Map) {
+                    Map<?, ?> metadata = (Map<?, ?>) value;
+                    Object declaredId = metadata.containsKey("badgeId") ? metadata.get("badgeId") : metadata.get("id");
+                    if (declaredId != null && !id.equals(normalizeBadgeId(declaredId))) continue;
+                }
+            }
             if (!TextUtils.isEmpty(id)) {
                 addUnique(out, id);
             } else {

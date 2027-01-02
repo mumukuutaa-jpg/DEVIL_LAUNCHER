@@ -815,9 +815,13 @@ public class MinecraftDownloader {
                 mInternetUsageCounter.getAndAdd(40);
             } catch (IOException e) {
                 Log.i("MinecraftDownloader", "Failed to download hash", e);
-                if (cacheFile.exists() && new BufferedReader(new FileReader(cacheFile)).readLine() == null) {
-                    Log.i("MinecraftDownloader", "Deleting failed hash download from cache: " + cacheFile);
-                    cacheFile.delete();
+                if (cacheFile.exists()) {
+                    try (BufferedReader reader = new BufferedReader(new FileReader(cacheFile))) {
+                        if (reader.readLine() == null) {
+                            Log.i("MinecraftDownloader", "Deleting failed hash download from cache: " + cacheFile);
+                            cacheFile.delete();
+                        }
+                    }
                 }
             }
             if (resultHash != null) {

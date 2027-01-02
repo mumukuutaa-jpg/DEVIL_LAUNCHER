@@ -17,9 +17,14 @@ import java.util.UUID;
 
 public class LauncherProfiles {
     public static MinecraftLauncherProfiles mainProfileJson;
-    private static final File launcherProfilesFile = new File(Tools.DIR_GAME_NEW, "launcher_profiles.json");
+    private static File launcherProfilesFile() {
+        String directory = Tools.DIR_GAME_NEW;
+        if (directory == null || directory.trim().isEmpty())
+            throw new IllegalStateException("Profile storage is not initialized. Restart the launcher.");
+        return new File(directory, "launcher_profiles.json");
+    }
 
-    public static final java.util.List<Runnable> sProfileUpdateListeners = new java.util.ArrayList<>();
+    public static final java.util.List<Runnable> sProfileUpdateListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static void addUpdateListener(Runnable listener) {
         if (!sProfileUpdateListeners.contains(listener)) {
@@ -39,12 +44,28 @@ public class LauncherProfiles {
     private static boolean sRecoveredLenient;
 
     public static synchronized void load(){
+        File launcherProfilesFile = launcherProfilesFile();
         if (launcherProfilesFile.exists() || new File(launcherProfilesFile.getPath() + ".bak").exists()) {
             try {
-                String json = Tools.read(new android.util.AtomicFile(launcherProfilesFile).openRead());
+                android.util.AtomicFile atomicFile = new android.util.AtomicFile(launcherProfilesFile);
+                String json;
+                byte[] originalBytes;
+                try (java.io.InputStream in = atomicFile.openRead();
+                     net.kdt.pojavlaunch.utils.LimitedByteArrayOutputStream out =
+                             new net.kdt.pojavlaunch.utils.LimitedByteArrayOutputStream(16 * 1024 * 1024)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) {
+                        if (count == 0) throw new IOException("Profile file read made no progress");
+                        out.write(buffer, 0, count);
+                    }
+                    originalBytes = out.toByteArray();
+                    json = new String(originalBytes, java.nio.charset.StandardCharsets.UTF_8);
+                }
                 try {
                     mainProfileJson = Tools.GLOBAL_GSON.fromJson(json, MinecraftLauncherProfiles.class);
-                } catch (Throwable strictFail) {
+                    if (mainProfileJson == null) throw new com.google.gson.JsonParseException("Profile document is null");
+                } catch (Exception strictFail) {
                     // Interrupted/corrupted writes leave trailing garbage behind (the strict
                     // parser dies on it). Retry with a lenient reader before giving up.
                     Log.w(LauncherProfiles.class.toString(), "Strict profiles parse failed, retrying lenient", strictFail);
@@ -53,18 +74,22 @@ public class LauncherProfiles {
                                 new com.google.gson.stream.JsonReader(new java.io.StringReader(json));
                         reader.setLenient(true);
                         mainProfileJson = Tools.GLOBAL_GSON.fromJson(reader, MinecraftLauncherProfiles.class);
+                        if (mainProfileJson == null) throw new com.google.gson.JsonParseException("Profile document is null");
                         sRecoveredLenient = true;
                         Log.i(LauncherProfiles.class.toString(), "launcher_profiles.json recovered via lenient parse");
-                    } catch (Throwable lenientFail) {
+                    } catch (Exception lenientFail) {
                         Log.e(LauncherProfiles.class.toString(), "Unrecoverable launcher_profiles.json — backing it up and starting clean", lenientFail);
                         try {
                             File backup = new File(launcherProfilesFile.getParentFile(),
                                     "launcher_profiles.json.corrupt-" + System.currentTimeMillis() + ".bak");
-                            Tools.write(backup.getAbsolutePath(), json);
-                            //noinspection ResultOfMethodCallIgnored
-                            launcherProfilesFile.delete();
-                        } catch (Throwable backupFail) {
+                            try (java.io.FileOutputStream backupOut = new java.io.FileOutputStream(backup)) {
+                                backupOut.write(originalBytes);
+                                backupOut.getFD().sync();
+                            }
+                            if (!launcherProfilesFile.delete()) throw new IOException("Could not preserve and replace the corrupt profile file");
+                        } catch (Exception backupFail) {
                             Log.e(LauncherProfiles.class.toString(), "Failed to back up the corrupt profiles file", backupFail);
+                            throw new IllegalStateException("Could not back up corrupt profiles. The original file was not overwritten.", backupFail);
                         }
                         mainProfileJson = null;
                     }
@@ -168,9 +193,16 @@ public class LauncherProfiles {
      */
     public static void loadAsync(@androidx.annotation.Nullable Runnable onComplete) {
         net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
-            load();
-            if (onComplete != null) {
-                net.kdt.pojavlaunch.Tools.runOnUiThread(onComplete);
+            try {
+                load();
+                if (onComplete != null) net.kdt.pojavlaunch.Tools.runOnUiThread(onComplete);
+            } catch (RuntimeException e) {
+                Log.e("LauncherProfiles", "Could not load launcher profiles", e);
+                net.kdt.pojavlaunch.Tools.runOnUiThread(() -> {
+                    android.app.Activity activity = net.kdt.pojavlaunch.lifecycle.ContextExecutor.peekActivity();
+                    if (activity != null && !activity.isFinishing() && !activity.isDestroyed())
+                        Tools.showError(activity, e);
+                });
             }
         });
     }
@@ -338,6 +370,7 @@ public class LauncherProfiles {
 
     /** Apply the current configuration into a file */
     public static synchronized void write() {
+        File launcherProfilesFile = launcherProfilesFile();
         try {
             ProfileOrderManager.ensure(mainProfileJson);
             net.kdt.pojavlaunch.utils.FileUtils.ensureParentDirectory(launcherProfilesFile);

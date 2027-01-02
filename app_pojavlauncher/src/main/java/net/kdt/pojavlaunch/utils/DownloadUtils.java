@@ -18,6 +18,7 @@ public class DownloadUtils {
     private static final int READ_TIME_OUT = 30000;   // read: patient — parallel streams share the radio
 
     private static final int TURBO_BUFFER = 131072; // 128 KB
+    private static final int MAX_TEXT_BYTES = 32 * 1024 * 1024;
 
     public static void download(String url, OutputStream os) throws IOException {
         download(new URL(url), os);
@@ -42,10 +43,9 @@ public class DownloadUtils {
     }
 
     public static String downloadString(String url) throws IOException {
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        download(url, bos);
-        bos.close();
-        return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+        LimitedByteArrayOutputStream out = new LimitedByteArrayOutputStream(MAX_TEXT_BYTES);
+        download(url, out);
+        return out.asUtf8();
     }
 
     public static void downloadFile(String url, File out) throws IOException {
@@ -162,11 +162,9 @@ public class DownloadUtils {
                 throw new IOException("Server returned HTTP " + code + " for " + urlInput);
             }
             try (InputStream in = new BufferedInputStream(conn.getInputStream(), TURBO_BUFFER);
-                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
-                byte[] buf = new byte[TURBO_BUFFER];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                return out.toString("UTF-8");
+                 LimitedByteArrayOutputStream out = new LimitedByteArrayOutputStream(MAX_TEXT_BYTES)) {
+                VerifiedTransfer.copy(in, out, new byte[TURBO_BUFFER], contentLength(conn), null);
+                return out.asUtf8();
             }
         } finally {
             if (conn != null) conn.disconnect();

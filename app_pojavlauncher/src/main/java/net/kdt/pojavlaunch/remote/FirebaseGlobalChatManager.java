@@ -85,32 +85,46 @@ public final class FirebaseGlobalChatManager {
     /** Reads the user's active Coin Shop name color, falling back to white. */
     public static void resolveNameColor(@NonNull String uid, @NonNull ColorCallback callback) {
         Handler main = new Handler(Looper.getMainLooper());
-        java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
-        Runnable timeout = () -> {
-            if (finished.compareAndSet(false, true)) callback.onColor(DEFAULT_NAME_COLOR);
-        };
-        ColorCallback once = color -> main.post(() -> {
-            if (finished.compareAndSet(false, true)) {
-                main.removeCallbacks(timeout);
-                callback.onColor(color);
-            }
-        });
-        main.postDelayed(timeout, 5000L);
-        if (TextUtils.isEmpty(uid)) { once.onColor(DEFAULT_NAME_COLOR); return; }
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post(() -> resolveNameColor(uid, callback));
+            return;
+        }
+        if (TextUtils.isEmpty(uid)) { callback.onColor(DEFAULT_NAME_COLOR); return; }
         try {
-            db().getReference(NODE_USERS).child(uid).child("profile").child("active_name_color")
-                    .addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            once.onColor(sanitizeColor(valueOf(snapshot)));
-                        }
-                        @Override public void onCancelled(@NonNull DatabaseError error) {
-                            Log.w(TAG, "resolveNameColor failed: " + error.getMessage());
-                            once.onColor(DEFAULT_NAME_COLOR);
-                        }
-                    });
+            DatabaseReference ref = db().getReference(NODE_USERS).child(uid).child("profile").child("active_name_color");
+            final boolean[] finished = {false};
+            final ValueEventListener[] listener = new ValueEventListener[1];
+            Runnable timeout = () -> {
+                if (finished[0]) return;
+                finished[0] = true;
+                try { ref.removeEventListener(listener[0]); }
+                catch (RuntimeException e) { Log.w(TAG, "Could not detach name-color listener", e); }
+                callback.onColor(DEFAULT_NAME_COLOR);
+            };
+            listener[0] = new ValueEventListener() {
+                @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (finished[0]) return;
+                    finished[0] = true;
+                    main.removeCallbacks(timeout);
+                    callback.onColor(sanitizeColor(valueOf(snapshot)));
+                }
+                @Override public void onCancelled(@NonNull DatabaseError error) {
+                    if (finished[0]) return;
+                    finished[0] = true;
+                    main.removeCallbacks(timeout);
+                    callback.onColor(DEFAULT_NAME_COLOR);
+                }
+            };
+            main.postDelayed(timeout, 5000L);
+            try { ref.addListenerForSingleValueEvent(listener[0]); }
+            catch (RuntimeException e) {
+                finished[0] = true;
+                main.removeCallbacks(timeout);
+                throw e;
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "Name color unavailable", e);
-            once.onColor(DEFAULT_NAME_COLOR);
+            callback.onColor(DEFAULT_NAME_COLOR);
         }
     }
 

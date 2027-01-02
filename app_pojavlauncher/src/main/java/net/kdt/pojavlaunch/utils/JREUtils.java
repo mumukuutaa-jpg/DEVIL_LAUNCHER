@@ -85,25 +85,39 @@ public class JREUtils {
     }
 
     public static ArrayList<File> locateLibs(File path) {
-        ArrayList<File> returnValue = new ArrayList<>();
-        File[] list = path.listFiles();
-        if(list != null) {
-            for(File f : list) {
-                if(f.isFile() && f.getName().endsWith(".so")) {
-                    returnValue.add(f);
-                }else if(f.isDirectory()) {
-                    returnValue.addAll(locateLibs(f));
-                }
+        ArrayList<File> libraries = new ArrayList<>();
+        if (path == null) return libraries;
+        java.util.ArrayDeque<File> directories = new java.util.ArrayDeque<>();
+        java.util.HashSet<String> visited = new java.util.HashSet<>();
+        directories.add(path);
+        while (!directories.isEmpty()) {
+            File entry = directories.removeLast();
+            if (entry.isFile()) {
+                if (entry.getName().endsWith(".so")) libraries.add(entry);
+                continue;
             }
+            if (!entry.isDirectory()) continue;
+            try {
+                if (!visited.add(entry.getCanonicalPath())) continue;
+            } catch (IOException e) {
+                Log.w("JREUtils", "Skipping unreadable runtime directory " + entry, e);
+                continue;
+            }
+            if (visited.size() > 10000) throw new IllegalStateException("Java runtime contains too many directories");
+            File[] list = entry.listFiles();
+            if (list == null) continue;
+            // Reverse the push order so traversal matches the previous recursive DFS.
+            for (int i = list.length - 1; i >= 0; i--) directories.addLast(list[i]);
         }
-        return returnValue;
+        return libraries;
     }
 
     public static void initJavaRuntime(String jreHome) {
         dlopen(findInLdLibPath("libjli.so"));
         if(!dlopen("libjvm.so")){
             Log.w("DynamicLoader","Failed to load with no path, trying with full path");
-            dlopen(jvmLibraryPath+"/libjvm.so");
+            if (!dlopen(jvmLibraryPath+"/libjvm.so"))
+                throw new IllegalStateException("Unable to load Java runtime. Reinstall or select a compatible runtime.");
         }
         dlopen(findInLdLibPath("libverify.so"));
         dlopen(findInLdLibPath("libjava.so"));

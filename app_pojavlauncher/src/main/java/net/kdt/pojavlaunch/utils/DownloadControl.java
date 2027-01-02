@@ -62,15 +62,18 @@ public final class DownloadControl {
     }
 
     public static void requestPause(String key, boolean pause) {
+        if (key == null) return;
         stateFor(key).pauseRequested = pause;
     }
 
     public static boolean isPaused(String key) {
+        if (key == null) return false;
         State s = sStates.get(key);
         return s != null && s.pauseRequested;
     }
 
     public static void requestCancel(String key) {
+        if (key == null) return;
         stateFor(key).cancelRequested = true;
         // also release any paused waiters so the loop can exit immediately
         stateFor(key).pauseRequested = false;
@@ -78,13 +81,14 @@ public final class DownloadControl {
 
     /** Mark that this record ended because the user stopped it. */
     public static void noteCancelled(String key) {
+        if (key == null) return;
         sCancelledRecords.add(key);
         sStates.remove(key);
     }
 
     /** Consumes the "recently cancelled" marker for a record. */
     public static boolean consumeCancelledNote(String key) {
-        return sCancelledRecords.remove(key);
+        return key != null && sCancelledRecords.remove(key);
     }
 
     /** True when the throwable chain contains a user-stop event. */

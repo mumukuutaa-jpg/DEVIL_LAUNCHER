@@ -17,4 +17,16 @@ public class VerifiedTransferTest {
             catch (IOException expected) { }
         }
     }
+    @Test public void rejectsAnEmptyBufferInsteadOfLooping() throws Exception {
+        try { VerifiedTransfer.copy(new ByteArrayInputStream(new byte[]{1}), new ByteArrayOutputStream(), new byte[0], 1, null); fail(); }
+        catch (IOException expected) { assertTrue(expected.getMessage().contains("buffer")); }
+    }
+    @Test public void rejectsStalledStreams() throws Exception {
+        InputStream stalled = new InputStream() {
+            @Override public int read() { return 0; }
+            @Override public int read(byte[] b, int off, int len) { return 0; }
+        };
+        try { VerifiedTransfer.copy(stalled, new ByteArrayOutputStream(), new byte[2], -1, null); fail(); }
+        catch (IOException expected) { assertTrue(expected.getMessage().contains("progress")); }
+    }
 }

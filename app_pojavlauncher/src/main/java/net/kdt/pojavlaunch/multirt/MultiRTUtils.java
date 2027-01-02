@@ -28,24 +28,28 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 
 public class MultiRTUtils {
 
-    private static final HashMap<String,Runtime> sCache = new HashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String,Runtime> sCache = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static final File RUNTIME_FOLDER = new File(Tools.MULTIRT_HOME);
+    private static File runtimeFolder() {
+        String path = Tools.MULTIRT_HOME;
+        if (path == null || path.trim().isEmpty())
+            throw new IllegalStateException("Java runtime storage is not initialized. Restart the launcher.");
+        return new File(path);
+    }
     private static final String JAVA_VERSION_STR = "JAVA_VERSION=\"";
     private static final String OS_ARCH_STR = "OS_ARCH=\"";
 
     public static List<Runtime> getInstalledRuntimes() {
-        if(!RUNTIME_FOLDER.exists() && !RUNTIME_FOLDER.mkdirs()) {
+        if(!runtimeFolder().exists() && !runtimeFolder().mkdirs() && !runtimeFolder().isDirectory()) {
             throw new RuntimeException("Failed to create runtime directory");
         }
 
         ArrayList<Runtime> runtimes = new ArrayList<>();
-        File[] files = RUNTIME_FOLDER.listFiles();
+        File[] files = runtimeFolder().listFiles();
         if(files != null) for(File f : files) {
             runtimes.add(read(f.getName()));
         }
@@ -89,17 +93,17 @@ public class MultiRTUtils {
     }
 
     public static void installRuntimeNamed(String nativeLibDir, InputStream runtimeInputStream, String name) throws IOException {
-        File dest = new File(RUNTIME_FOLDER,"/"+name);
+        File dest = new File(runtimeFolder(),"/"+name);
         if(dest.exists()) FileUtils.deleteDirectory(dest);
         uncompressTarXZ(runtimeInputStream,dest);
         runtimeInputStream.close();
-        unpack200(nativeLibDir,RUNTIME_FOLDER + "/" + name);
+        unpack200(nativeLibDir,runtimeFolder() + "/" + name);
         ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
         read(name);
     }
 
     public static void postPrepare(String name) throws IOException {
-        File dest = new File(RUNTIME_FOLDER,"/" + name);
+        File dest = new File(runtimeFolder(),"/" + name);
         if(!dest.exists()) return;
         Runtime runtime = read(name);
         String libFolder = "lib";
@@ -115,14 +119,14 @@ public class MultiRTUtils {
     }
 
     public static void installRuntimeNamedBinpack(InputStream universalFileInputStream, InputStream platformBinsInputStream, String name, String binpackVersion) throws IOException {
-        File dest = new File(RUNTIME_FOLDER,"/"+name);
+        File dest = new File(runtimeFolder(),"/"+name);
         if(dest.exists()) FileUtils.deleteDirectory(dest);
         installRuntimeNamedNoRemove(universalFileInputStream,dest);
         installRuntimeNamedNoRemove(platformBinsInputStream,dest);
 
-        unpack200(NATIVE_LIB_DIR,RUNTIME_FOLDER + "/" + name);
+        unpack200(NATIVE_LIB_DIR,runtimeFolder() + "/" + name);
 
-        File binpack_verfile = new File(RUNTIME_FOLDER,"/"+name+"/pojav_version");
+        File binpack_verfile = new File(runtimeFolder(),"/"+name+"/pojav_version");
         FileOutputStream fos = new FileOutputStream(binpack_verfile);
         fos.write(binpackVersion.getBytes());
         fos.close();
@@ -134,7 +138,7 @@ public class MultiRTUtils {
 
 
     public static String readInternalRuntimeVersion(String name) {
-        File versionFile = new File(RUNTIME_FOLDER,"/" + name + "/pojav_version");
+        File versionFile = new File(runtimeFolder(),"/" + name + "/pojav_version");
         try {
             if (versionFile.exists()) {
                 return Tools.read(versionFile.getAbsolutePath());
@@ -148,7 +152,7 @@ public class MultiRTUtils {
     }
 
     public static void removeRuntimeNamed(String name) throws IOException {
-        File dest = new File(RUNTIME_FOLDER,"/"+name);
+        File dest = new File(runtimeFolder(),"/"+name);
         if(dest.exists()) {
             FileUtils.deleteDirectory(dest);
             sCache.remove(name);
@@ -157,26 +161,34 @@ public class MultiRTUtils {
 
     public static File getRuntimeHome(String name) {
         if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("No Java runtime selected. Install or select a runtime in settings.");
-        File dest = new File(RUNTIME_FOLDER, name);
+        File dest = new File(runtimeFolder(), name);
         Log.i("MiltiRTUitls", "Dest exists? "+dest.exists());
         if((!dest.exists()) || MultiRTUtils.forceReread(name).versionString == null) throw new RuntimeException("Selected runtime is broken!");
         return dest;
     }
 
     public static Runtime forceReread(String name) {
+        if (name == null || name.trim().isEmpty()) return new Runtime("");
         sCache.remove(name);
         return read(name);
     }
 
     public static Runtime read(String name) {
+        if (name == null || name.trim().isEmpty()) return new Runtime("");
         Runtime returnRuntime = sCache.get(name);
         if(returnRuntime != null) return returnRuntime;
-        File release = new File(RUNTIME_FOLDER,name+"/release");
+        File release = new File(runtimeFolder(),name+"/release");
         if(!release.exists()) {
             return new Runtime(name);
         }
         try {
-            String content = Tools.read(release.getAbsolutePath());
+            String content;
+            try (java.io.InputStream in = new java.io.FileInputStream(release);
+                 net.kdt.pojavlaunch.utils.LimitedByteArrayOutputStream out =
+                         new net.kdt.pojavlaunch.utils.LimitedByteArrayOutputStream(1024 * 1024)) {
+                net.kdt.pojavlaunch.utils.VerifiedTransfer.copy(in, out, new byte[8192], -1, null);
+                content = out.asUtf8();
+            }
             String javaVersion = Tools.extractUntilCharacter(content, JAVA_VERSION_STR, '"');
             String osArch = Tools.extractUntilCharacter(content, OS_ARCH_STR, '"');
             if(javaVersion != null && osArch != null) {

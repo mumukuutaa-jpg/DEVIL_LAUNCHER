@@ -18,6 +18,19 @@ public final class BadgeInventory {
         return !legacy || owned;
     }
 
+    /** Reject explicit false/empty unlock entries while retaining legacy metadata maps. */
+    public static boolean hasUnlockValue(Object value) {
+        if (value == null) return false;
+        if (value instanceof Boolean) return (Boolean) value;
+        if (value instanceof Number) return ((Number) value).doubleValue() > 0;
+        if (value instanceof String) {
+            String text = ((String) value).trim();
+            return !text.isEmpty() && !"false".equalsIgnoreCase(text) && !"0".equals(text);
+        }
+        if (value instanceof java.util.Map) return !((java.util.Map<?, ?>) value).isEmpty();
+        return false;
+    }
+
     public static List<String> owned(String role, List<String> unlocked) {
         LinkedHashSet<String> ids = new LinkedHashSet<>();
         if (role != null && !role.isEmpty()) ids.add(role);

@@ -20,6 +20,9 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.remote.FirebaseRoleManager;
 
 import java.util.List;
+import java.lang.ref.WeakReference;
+import android.os.Handler;
+import android.os.Looper;
 
 /**
  * DEVIL LAUNCHER PRO — badge collection showcase.
@@ -99,21 +102,19 @@ public final class BadgeShowcaseDialog {
                         action.setEnabled(false);
                         state.setText("SAVING…");
                         boolean next = !collection.xmasEnabled;
-                        FirebaseRoleManager.setXmasBadgeEnabled(targetUid, collection, next, (success, message) ->
-                                activity.runOnUiThread(() -> {
-                                    if (activity.isFinishing() || activity.isDestroyed() || !dialog.isShowing()) return;
-                                    if (success) {
-                                        collection.xmasEnabled = next;
-                                        RoleBadgeUi.invalidateCollection(targetUid);
-                                        if (onBadgesChanged != null) onBadgesChanged.run();
-                                        renderer[0].run();
-                                    } else {
-                                        action.setEnabled(true);
-                                        state.setText(message);
-                                    }
-                                }));
+                        FirebaseRoleManager.setXmasBadgeEnabled(targetUid, collection, next,
+                                new VisibilityCallback(activity, dialog, action, state, collection,
+                                        next, targetUid, renderer[0], onBadgesChanged));
+                        final WeakReference<TextView> actionRef = new WeakReference<>(action);
+                        final WeakReference<TextView> stateRef = new WeakReference<>(state);
+                        final WeakReference<AlertDialog> dialogRef = new WeakReference<>(dialog);
                         action.postDelayed(() -> {
-                            if (!action.isEnabled() && dialog.isShowing()) state.setText("WAITING FOR CONNECTION");
+                            TextView pendingAction = actionRef.get();
+                            TextView pendingState = stateRef.get();
+                            AlertDialog active = dialogRef.get();
+                            if (pendingAction != null && pendingState != null && active != null
+                                    && !pendingAction.isEnabled() && active.isShowing())
+                                pendingState.setText("WAITING FOR CONNECTION");
                         }, 8000L);
                     });
                 }
@@ -121,7 +122,16 @@ public final class BadgeShowcaseDialog {
             }
         };
 
-        dialog.show();
+        // The dialog owns its UI callbacks only until dismissal; queued Firebase writes
+        // hold weak references and therefore cannot keep a destroyed Activity alive.
+        dialog.setOnDismissListener(ignored -> {
+            renderer[0] = null;
+        });
+        try { dialog.show(); }
+        catch (android.view.WindowManager.BadTokenException e) {
+            android.util.Log.w("BadgeShowcase", "Activity is no longer available", e);
+            return;
+        }
         FirebaseRoleManager.loadBadgeCollection(targetUid, collection -> {
             if (activity.isFinishing() || activity.isDestroyed() || !dialog.isShowing()) return;
             collectionRef[0] = collection;
@@ -136,4 +146,49 @@ public final class BadgeShowcaseDialog {
             window.setLayout(Math.max(width, 1), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
     }
+    /** A queued Firebase write must not retain a destroyed Activity or its views. */
+    private static final class VisibilityCallback implements FirebaseRoleManager.ActionCallback {
+        private final WeakReference<FragmentActivity> activity;
+        private final WeakReference<AlertDialog> dialog;
+        private final WeakReference<TextView> action, state;
+        private final WeakReference<Runnable> renderer, onChanged;
+        private final FirebaseRoleManager.BadgeCollection collection;
+        private final boolean next;
+        private final String uid;
+        VisibilityCallback(FragmentActivity activity, AlertDialog dialog, TextView action, TextView state,
+                           FirebaseRoleManager.BadgeCollection collection, boolean next, String uid,
+                           Runnable renderer, @Nullable Runnable onChanged) {
+            this.activity = new WeakReference<>(activity);
+            this.dialog = new WeakReference<>(dialog);
+            this.action = new WeakReference<>(action);
+            this.state = new WeakReference<>(state);
+            this.renderer = new WeakReference<>(renderer);
+            this.onChanged = new WeakReference<>(onChanged);
+            this.collection = collection;
+            this.next = next;
+            this.uid = uid;
+        }
+        @Override public void onResult(boolean success, @NonNull String message) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (success) {
+                    collection.xmasEnabled = next;
+                    RoleBadgeUi.invalidateCollection(uid);
+                }
+                FragmentActivity host = activity.get();
+                AlertDialog active = dialog.get();
+                if (host == null || host.isFinishing() || host.isDestroyed() || active == null || !active.isShowing()) return;
+                if (success) {
+                    Runnable changed = onChanged.get();
+                    if (changed != null) changed.run();
+                    Runnable render = renderer.get();
+                    if (render != null) render.run();
+                } else {
+                    TextView button = action.get(), label = state.get();
+                    if (button != null) button.setEnabled(true);
+                    if (label != null) label.setText(message);
+                }
+            });
+        }
+    }
+
 }

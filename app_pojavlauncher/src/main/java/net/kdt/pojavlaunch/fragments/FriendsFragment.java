@@ -103,6 +103,7 @@ public class FriendsFragment extends Fragment {
     private String mSelfFriendCode = "Player#0000";
     private FirebaseSocialManager.UserProfileV2 mSelfProfileV2;
     private FirebaseRoleManager.BadgeCollection mSelfBadges;
+    private long mBadgeRequestGeneration;
     private String mActiveProfileKey = "default";
     private int mPingRequestId;
     private int mCurrentTab = 0;
@@ -406,13 +407,14 @@ public class FriendsFragment extends Fragment {
                                     float sizeDp, @NonNull String uid) {
         strip.setTag(R.id.devil_badge_uid, uid);
         final Object requestTag = new Object();
+        final View ownerView = getView();
         strip.setTag(R.id.devil_badge_role, requestTag);
         List<String> safeIds = new ArrayList<>(ids);
         boolean hasLegacy = safeIds.remove(FirebaseRoleManager.BADGE_XMAS_2026);
         renderVerifiedPinnedBadges(strip, safeIds, sizeDp);
         if (!hasLegacy || uid.isEmpty()) return;
         FirebaseRoleManager.loadBadgeCollection(uid, collection -> {
-            if (!isAdded() || !uid.equals(strip.getTag(R.id.devil_badge_uid))
+            if (!isAdded() || getView() != ownerView || !uid.equals(strip.getTag(R.id.devil_badge_uid))
                     || strip.getTag(R.id.devil_badge_role) != requestTag) return;
             if (collection.hasBadge(FirebaseRoleManager.BADGE_XMAS_2026) && collection.xmasEnabled) {
                 List<String> verified = new ArrayList<>(ids);
@@ -684,8 +686,13 @@ public class FriendsFragment extends Fragment {
 
     private void refreshSelfBadges() {
         if (mIdentity == null || mBadgeStrip == null) return;
-        FirebaseRoleManager.loadBadgeCollection(mIdentity.uid, collection -> {
-            if (!isAdded() || mBadgeStrip == null) return;
+        final long generation = ++mBadgeRequestGeneration;
+        final String uid = mIdentity.uid;
+        final View targetView = getView();
+        FirebaseRoleManager.loadBadgeCollection(uid, collection -> {
+            if (!isAdded() || getView() != targetView || mBadgeStrip == null
+                    || mIdentity == null || !uid.equals(mIdentity.uid)
+                    || generation != mBadgeRequestGeneration) return;
             mSelfBadges = collection;
             renderBadgeStrip(collection);
         });
@@ -1552,6 +1559,8 @@ public class FriendsFragment extends Fragment {
         if (mInvitesSession != null) { mInvitesSession.stop(); mInvitesSession = null; }
         if (mMyWorldStatusSession != null) { mMyWorldStatusSession.stop(); mMyWorldStatusSession = null; }
         if (mFriendWorldStatusSession != null) { mFriendWorldStatusSession.stop(); mFriendWorldStatusSession = null; }
+        mBadgeRequestGeneration++;
+        mSelfBadges = null;
         mBadgeStrip = null;
         mBadgeCount = null;
         mBadgeViewAll = null;
@@ -1756,6 +1765,8 @@ public class FriendsFragment extends Fragment {
                     h.badgesScroll.setVisibility(View.GONE);
                     renderPinnedBadges(h.pinnedBadges, pinned, 18f, f.uid);
                 } else {
+                    h.pinnedBadges.setTag(R.id.devil_badge_uid, null);
+                    h.pinnedBadges.setTag(R.id.devil_badge_role, null);
                     h.pinnedBadges.setVisibility(View.GONE);
                     h.badgesScroll.setVisibility(View.VISIBLE);
                     RoleBadgeUi.bindCollection(h.badges, f.uid);

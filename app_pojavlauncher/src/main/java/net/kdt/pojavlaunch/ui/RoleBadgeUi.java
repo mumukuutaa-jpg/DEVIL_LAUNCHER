@@ -174,8 +174,17 @@ public final class RoleBadgeUi {
 
     public static void invalidateCollection(@Nullable String uid) {
         if (uid == null) return;
-        COLLECTIONS.remove(uid.trim());
-        PENDING.remove(uid.trim());
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            MAIN.post(() -> invalidateCollection(uid));
+            return;
+        }
+        String key = uid.trim();
+        COLLECTIONS.remove(key);
+        List<WeakReference<LinearLayout>> waiting = PENDING.remove(key);
+        if (waiting != null) for (WeakReference<LinearLayout> ref : waiting) {
+            LinearLayout strip = ref.get();
+            if (strip != null && key.equals(strip.getTag(TAG_UID))) bindCollection(strip, key);
+        }
     }
 
     private static void renderCollection(@NonNull LinearLayout strip, @NonNull List<String> ids) {
