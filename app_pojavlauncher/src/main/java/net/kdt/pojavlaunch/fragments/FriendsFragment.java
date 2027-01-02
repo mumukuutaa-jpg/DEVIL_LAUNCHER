@@ -666,22 +666,36 @@ public class FriendsFragment extends Fragment {
                 .append(TextUtils.isEmpty(f.equippedTheme) ? "Default Crimson & Black" : f.equippedTheme)
                 .append("\n\n");
         List<String> pinned = FirebaseSocialManager.parsePinnedBadges(f.pinnedBadges);
+        final String prefix = msg.append("PINNED BADGES\n").toString();
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(FirebaseSocialManager.displayNameWithoutTag(f.displayName()))
+                .setMessage(prefix + pinnedBadgeLabels(pinned, false))
+                .setNegativeButton("Close", null)
+                .setPositiveButton("EDIT NOTE", (d, w) -> showFriendDialog(f))
+                .show();
+        if (pinned.contains(FirebaseRoleManager.BADGE_XMAS_2026) && !TextUtils.isEmpty(f.uid)) {
+            java.lang.ref.WeakReference<androidx.appcompat.app.AlertDialog> dialogRef =
+                    new java.lang.ref.WeakReference<>(dialog);
+            FirebaseRoleManager.loadBadgeCollection(f.uid, collection -> {
+                androidx.appcompat.app.AlertDialog active = dialogRef.get();
+                if (active != null && active.isShowing()) {
+                    boolean verified = collection.hasBadge(FirebaseRoleManager.BADGE_XMAS_2026)
+                            && collection.xmasEnabled;
+                    active.setMessage(prefix + pinnedBadgeLabels(pinned, verified));
+                }
+            });
+        }
+    }
+
+    private static String pinnedBadgeLabels(List<String> pinned, boolean verifiedXmas) {
         StringBuilder badges = new StringBuilder();
         for (String id : pinned) {
-            // Pinned profile text is untrusted; the legacy badge requires an ownership read.
-            if (FirebaseRoleManager.BADGE_XMAS_2026.equals(id)) continue;
+            if (FirebaseRoleManager.BADGE_XMAS_2026.equals(id) && !verifiedXmas) continue;
             if (RoleBadgeUi.badgeDef(id) == null) continue;
             if (badges.length() > 0) badges.append(" · ");
             badges.append(RoleBadgeUi.labelForBadge(id));
         }
-        msg.append("PINNED BADGES\n")
-                .append(badges.length() == 0 ? "No pinned badges." : badges.toString());
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle(FirebaseSocialManager.displayNameWithoutTag(f.displayName()))
-                .setMessage(msg.toString())
-                .setNegativeButton("Close", null)
-                .setPositiveButton("EDIT NOTE", (d, w) -> showFriendDialog(f))
-                .show();
+        return badges.length() == 0 ? "No pinned badges." : badges.toString();
     }
 
     private void refreshSelfBadges() {
